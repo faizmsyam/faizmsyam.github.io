@@ -1,281 +1,360 @@
-<!DOCTYPE html>
-<html>
-
+<!doctype html>
+<html lang="id">
 <head>
-   <!--Import Google Icon Font-->
-   <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-   <!--Import materialize.css-->
-   <link type="text/css" rel="stylesheet" href="css/materialize.min.css" media="screen,projection" />
-
-   <!-- My CSS -->
-   <link rel="stylesheet" href="css/style.css">
-
-   <!--Let browser know website is optimized for mobile-->
-   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-   <title>SyamsCorp</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Faiz Muhammad Syam, software developer di Tangerang</title>
+<meta name="description" content="Portofolio Faiz Muhammad Syam. Undangan, surat dinas, berkas kependudukan, dan struk kasir yang dipindahkan dari kertas ke aplikasi: Kadaku, e-Office, Sobat Dukcapil, POS Garuda Jaya, dan Pos Jaga.">
+<link rel="canonical" href="https://faizmsyam.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://faizmsyam.github.io/">
+<meta property="og:title" content="Dulunya kertas. Portofolio Faiz Muhammad Syam">
+<meta property="og:description" content="Undangan, surat dinas, berkas kependudukan, dan struk kasir yang dipindahkan dari kertas ke aplikasi. Kertasnya bisa dilempar.">
+<meta property="og:image" content="https://faizmsyam.github.io/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="id_ID">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#cfd9e1">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/Bonum-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Gantari.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<script>
+  // Before first paint, so the page never flashes in the wrong light.
+  (() => {
+    let night = matchMedia('(prefers-color-scheme: dark)').matches;
+    try { night = JSON.parse(localStorage.getItem('fms.night')) ?? night; } catch { /* storage blocked */ }
+    document.documentElement.classList.add('js');
+    document.documentElement.classList.toggle('night', night);
+    if (night) document.querySelector('meta[name="theme-color"]').content = '#161d26';
+  })();
+</script>
 </head>
+<body>
+<a class="skip" href="#aplikasi">Langsung ke daftar aplikasi</a>
 
-<body id="home" class="scrollspy">
+<header class="top">
+  <a class="top__name" href="#atas">Faiz Muhammad Syam</a>
+  <nav class="top__nav" aria-label="Bagian halaman">
+    <a href="#aplikasi">Aplikasi</a>
+    <a href="#game">Game</a>
+    <a href="#tentang">Tentang</a>
+    <a href="#kontak">Kontak</a>
+  </nav>
+</header>
+<div class="cord">
+  <svg class="cord__line" aria-hidden="true"><path/></svg>
+  <button class="cord__knob" type="button" role="switch" aria-checked="false" aria-label="Mode malam, tarik tali lampunya"></button>
+</div>
 
-   <!-- Navbar -->
-   <div class="navbar-fixed">
-      <nav class="blue darken-3">
-         <div class="container">
-            <div class="nav-wrapper">
-               <a href="#home" class="brand-logo">SyamsCorp</a>
-               <a href="#" data-target="mobile-nav" class="sidenav-trigger"><i class="material-icons">menu</i></a>
-               <ul class="right hide-on-med-and-down">
-                  <li><a href="#about">About Us</a></li>
-                  <li><a href="#clients">Clients</a></li>
-                  <li><a href="#services">Services</a></li>
-                  <li><a href="#portfolio">Portfolio</a></li>
-                  <li><a href="#contact">Contact Us</a></li>
-               </ul>
-            </div>
-         </div>
-      </nav>
-   </div>
-   <!-- End Navbar -->
-   <!-- Side Nav -->
-   <ul class="sidenav" id="mobile-nav">
-      <li><a href="">About Us</a></li>
-      <li><a href="">Clients</a></li>
-      <li><a href="">Services</a></li>
-      <li><a href="">Portfolio</a></li>
-      <li><a href="">Contact Us</a></li>
-   </ul>
-   <!-- End Side Nav -->
+<main>
+<section class="hero" id="atas">
+  <div class="hero__copy">
+    <h1>Dulunya kertas.</h1>
+    <p class="hero__lead">Saya Faiz Muhammad Syam, software developer di Tangerang. Undangan, surat dinas, berkas kependudukan, sampai struk kasir: saya memindahkannya dari kertas ke aplikasi.</p>
+    <p class="hero__actions"><a class="button" href="#aplikasi">Lihat aplikasinya</a><a class="link" href="#game">Main sortir berkas</a></p>
+    <p class="hero__hint">Kertasnya bisa diangkat dan dilempar.</p>
+  </div>
+  <canvas class="hero__desk" aria-hidden="true"></canvas>
+  <svg class="hero__arm" aria-hidden="true"></svg>
+  <div class="mochi" aria-hidden="true">
+    <svg class="mochi__head" viewBox="-104 -160 208 190">
+      <defs>
+        <radialGradient id="iris"><stop offset="0" stop-color="#e9dd6a"/><stop offset=".55" stop-color="#cdb23c"/><stop offset="1" stop-color="#8d7420"/></radialGradient>
+        <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e39c57"/><stop offset=".55" stop-color="#d58b48"/><stop offset="1" stop-color="#b8713a"/></linearGradient>
+        <clipPath id="eye-left"><path d="M-54-52C-48-67-23-69-16-53C-22-40-45-38-54-52Z"/></clipPath>
+        <clipPath id="eye-right"><path d="M54-52C48-67 23-69 16-53C22-40 45-38 54-52Z"/></clipPath>
+      </defs>
+      <g class="mochi__face">
+        <g class="mochi__ear"><path d="M-74-60C-76-88-74-118-69-142C-67-149-60-150-55-146C-41-132-26-114-15-96Z" fill="url(#fur)"/><path d="M-64-74C-64-94-63-112-60-128C-51-119-41-108-32-96Z" fill="#e3a597"/><path d="M-61-122C-59-108-55-94-48-84M-57-112C-53-101-47-92-40-86" stroke="#f6dcc0" stroke-width="2" stroke-linecap="round" fill="none"/></g>
+        <g class="mochi__ear"><path d="M74-60C76-88 74-118 69-142C67-149 60-150 55-146C41-132 26-114 15-96Z" fill="url(#fur)"/><path d="M64-74C64-94 63-112 60-128C51-119 41-108 32-96Z" fill="#e3a597"/><path d="M61-122C59-108 55-94 48-84M57-112C53-101 47-92 40-86" stroke="#f6dcc0" stroke-width="2" stroke-linecap="round" fill="none"/></g>
+        <path d="M-78-35C-83-80-50-110 0-110C50-110 83-80 78-35L83-20L74-22L76-8L64-11C50 12 28 22 0 23C-28 22-50 12-64-11L-76-8L-74-22L-83-20Z" fill="url(#fur)"/>
+        <g fill="#9a5626" opacity=".72"><path d="M-27-104C-26-92-22-80-17-71C-15-80-13-88-11-95C-8-87-5-79-1-72H1C5-79 8-87 11-95C13-88 15-80 17-71C22-80 26-92 27-104C22-105 19-106 16-106C14-99 13-95 11-90C8-97 6-102 4-108H-4C-6-102-8-97-11-90C-13-95-14-99-16-106C-19-106-22-105-27-104Z"/><path d="M-46-99C-43-88-42-77-44-66C-39-74-37-88-39-102ZM46-99C43-88 42-77 44-66C39-74 37-88 39-102Z"/><path d="M-80-44C-68-40-59-40-50-44C-58-36-69-34-80-37ZM-79-26C-68-22-60-23-52-28C-58-18-68-15-77-18ZM80-44C68-40 59-40 50-44C58-36 69-34 80-37ZM79-26C68-22 60-23 52-28C58-18 68-15 77-18Z"/></g>
+        <path d="M-10-64C-9-50-14-40-22-32C-35-26-34-6-18 0C-8 4-2 1 0-5C2 1 8 4 18 0C34-6 35-26 22-32C14-40 9-50 10-64C4-68-4-68-10-64Z" fill="#f4d6ad" opacity=".9"/>
+        <path d="M-15 3C-8 12 8 12 15 3C8 6-8 6-15 3Z" fill="#f4d6ad"/>
+        <g class="mochi__eye"><path d="M-54-52C-48-67-23-69-16-53C-22-40-45-38-54-52Z" fill="url(#iris)"/><g clip-path="url(#eye-left)"><g class="mochi__pupil"><ellipse cx="-35" cy="-53" rx="5.4" ry="12.4" fill="#0d0c0a"/><circle cx="-31" cy="-59" r="3.1" fill="#fff"/></g><path d="M-58-52C-50-72-20-74-12-53C-22-64-46-62-58-52Z" fill="#000" opacity=".28"/></g><path d="M-54-52C-48-67-23-69-16-53C-22-40-45-38-54-52Z" fill="none" stroke="#1f1a14" stroke-width="3.2" stroke-linejoin="round"/></g>
+        <g class="mochi__eye"><path d="M54-52C48-67 23-69 16-53C22-40 45-38 54-52Z" fill="url(#iris)"/><g clip-path="url(#eye-right)"><g class="mochi__pupil"><ellipse cx="35" cy="-53" rx="5.4" ry="12.4" fill="#0d0c0a"/><circle cx="39" cy="-59" r="3.1" fill="#fff"/></g><path d="M58-52C50-72 20-74 12-53C22-64 46-62 58-52Z" fill="#000" opacity=".28"/></g><path d="M54-52C48-67 23-69 16-53C22-40 45-38 54-52Z" fill="none" stroke="#1f1a14" stroke-width="3.2" stroke-linejoin="round"/></g>
+        <path d="M-10.5-32C-5-35 5-35 10.5-32C8-25 3-21 0-20C-3-21-8-25-10.5-32Z" fill="#d38c82"/><path d="M-6-31.5C-3-33 1-33 4-32" stroke="#f3c4ba" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+        <path d="M0-20V-14C-3-7-13-7-17-13M0-14C3-7 13-7 17-13" fill="none" stroke="#2a211d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <g fill="#9a5626" opacity=".6"><circle cx="-20" cy="-18" r="1.4"/><circle cx="-25" cy="-13" r="1.4"/><circle cx="-17" cy="-24" r="1.4"/><circle cx="20" cy="-18" r="1.4"/><circle cx="25" cy="-13" r="1.4"/><circle cx="17" cy="-24" r="1.4"/></g>
+        <path d="M-23-23C-48-32-74-38-98-37M-24-17C-52-20-78-17-100-12M-22-11C-46-8-70 0-88 9M23-23C48-32 74-38 98-37M24-17C52-20 78-17 100-12M22-11C46-8 70 0 88 9" stroke="#fffaf0" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+      </g>
+    </svg>
+    <svg class="mochi__paws" viewBox="-104 -26 208 60">
+      <g><path d="M-92 26C-95 8-88-14-68-14C-48-14-42 8-45 26C-46 32-52 33-56 30C-59 34-65 34-68.5 31C-72 34-78 34-81 30C-85 33-91 32-92 26Z" fill="#e9b47a"/><path d="M-75 13C-76 19-76 25-75 30M-62 13C-61 19-61 25-62 30" stroke="#9a5626" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M-90 2C-84-13-52-13-47 2C-55-5-81-5-90 2Z" fill="#d58b48"/></g>
+      <g><path d="M92 26C95 8 88-14 68-14C48-14 42 8 45 26C46 32 52 33 56 30C59 34 65 34 68.5 31C72 34 78 34 81 30C85 33 91 32 92 26Z" fill="#e9b47a"/><path d="M75 13C76 19 76 25 75 30M62 13C61 19 61 25 62 30" stroke="#9a5626" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M90 2C84-13 52-13 47 2C55-5 81-5 90 2Z" fill="#d58b48"/></g>
+    </svg>
+  </div>
+</section>
 
-   <!-- Slider -->
-   <div class="slider">
-      <ul class="slides">
-         <li>
-            <img src="img/sliders/bg-1.jpg">
-            <div class="caption left-align">
-               <h3>Selamat datang di SyamsCorp!</h3>
-               <h5 class="light grey-text text-lighten-3">Ada yang bisa kami bantu?.</h5>
-            </div>
-         </li>
-         <li>
-            <img src="img/sliders/bg-2.jpg">
-            <div class="caption right-align">
-               <h3>Jasa pembuatan Website!</h3>
-               <h5 class="light grey-text text-lighten-3">Kami mengutamakan pelayanan dan kenyamanan.</h5>
-            </div>
-         </li>
-         <li>
-            <img src="img/sliders/bg-3.jpg">
-            <div class="caption center-align">
-               <h3>Mari Bekerjasama!</h3>
-               <h5 class="light grey-text text-lighten-3">Berbisnis adalah pengalaman yang berharga.</h5>
-            </div>
-         </li>
-      </ul>
-   </div>
-   <!-- End Slider -->
+<div class="folders" id="aplikasi">
+  <nav class="tabs" aria-label="Aplikasi">
+    <a class="tab tab--pink" href="#kadaku">Kadaku</a>
+    <a class="tab tab--yellow" href="#e-office">e-Office</a>
+    <a class="tab tab--blue" href="#sobat-dukcapil"><span>Sobat </span>Dukcapil</a>
+    <a class="tab tab--green" href="#pos-garuda">POS<span> Garuda Jaya</span></a>
+    <a class="tab tab--orange" href="#pos-jaga">Pos Jaga</a>
+  </nav>
 
-   <!-- About Us -->
-   <section id="about" class="about scrollspy">
-      <div class="container">
-         <div class="row">
-            <h3 class="center light grey-text text-darken-3">About Us</h3>
-            <div class="col m6 light">
-               <h5>We Are Professionals</h5>
-               <p>Lorem ipsum, dolor sit amet consectetur adipisicing elit. Non impedit obcaecati soluta mollitia nulla
-                  facere deserunt quaerat perferendis et pariatur voluptate esse quasi, eos unde similique fugiat,
-                  inventore consequatur. Molestiae optio tenetur voluptate quas natus dicta alias animi consectetur, ex,
-                  enim quo inventore consequuntur assumenda iure! Doloribus deleniti maxime fugiat?</p>
-            </div>
-            <div class="col m6 light">
-               <p>WEB DEVELOPMENT</p>
-               <div class="progress">
-                  <div class="determinate blue" style="width: 95%"></div>
-               </div>
-               <p>MOBILE APP DEVELOPMENT</p>
-               <div class="progress">
-                  <div class="determinate blue" style="width: 85%"></div>
-               </div>
-               <p>GAME DEVELOPMENT</p>
-               <div class="progress">
-                  <div class="determinate blue" style="width: 90%"></div>
-               </div>
-            </div>
-         </div>
+  <article class="folder folder--pink" id="kadaku">
+    <div>
+      <h2>Kadaku</h2>
+      <p class="folder__owner">Produk Cafeweb Indonesia</p>
+      <dl class="was">
+        <dt>Dulunya</dt>
+        <dd>Kartu undangan yang dicetak, dilipat, lalu diantar ke tiap rumah.</dd>
+        <dt>Sekarang</dt>
+        <dd>Undangan digital yang dibagikan lewat WhatsApp, lengkap dengan konfirmasi hadir, hitung mundur, amplop digital, dan peta.</dd>
+      </dl>
+      <p><a class="button" href="https://kadaku.id/">Buka kadaku.id</a></p>
+    </div>
+    <div class="folder__sheet">
+      <figure class="scan" data-paper="invitation" style="--w: 360; --h: 504">
+        <canvas class="scan__paper" role="img" aria-label="Kartu undangan pernikahan kucing bernama Mochi dan Kopi"></canvas>
+        <div class="scan__app" aria-hidden="true"><div class="app app--kadaku">
+          <svg class="kadaku__arch" viewBox="0 0 360 504"><defs><linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb25e"/><stop offset=".42" stop-color="#ff7e86"/><stop offset="1" stop-color="#7c1540"/></linearGradient></defs>
+            <path d="M18 486V172C18 70 92 34 180 18C268 34 342 70 342 172V486Z" fill="url(#dusk)"/>
+            <circle cx="180" cy="118" r="50" fill="#fff1cf" opacity=".95"/>
+            <g transform="translate(180 160) scale(1.04)"><g fill="#4d0c2a"><path transform="translate(-45 0)" d="M-20 0C-27-12-24-34-12-44C-17-49-18-57-16-63L-17-77C-17-79-15-80-13.6-78.6L-6.6-71.4C-2.4-72.8 2.4-72.8 6.6-71.4L13.6-78.6C15-80 17-79 17-77L16-63C18-57 17-49 12-44C24-34 27-12 20 0Z"/><path transform="translate(45 0)" d="M-20 0C-27-12-24-34-12-44C-17-49-18-57-16-63L-17-77C-17-79-15-80-13.6-78.6L-6.6-71.4C-2.4-72.8 2.4-72.8 6.6-71.4L13.6-78.6C15-80 17-79 17-77L16-63C18-57 17-49 12-44C24-34 27-12 20 0Z"/></g><path d="M-36-4C-20 1-8-4 0-14C-22-26-26-46-13-52C-6-55-1-50 0-44M36-4C20 1 8-4 0-14C22-26 26-46 13-52C6-55 1-50 0-44" fill="none" stroke="#c81e55" stroke-width="6.4" stroke-linecap="round"/></g>
+          </svg>
+          <p class="kadaku__small">Undangan pernikahan</p>
+          <p class="kadaku__name" style="top: 204px">Mochi</p><p class="kadaku__and">&amp;</p><p class="kadaku__name" style="top: 278px">Kopi</p>
+          <ol class="kadaku__count"><li><b data-count="days">46</b>hari</li><li><b data-count="hours">18</b>jam</li><li><b data-count="minutes">03</b>menit</li><li><b data-count="seconds">22</b>detik</li></ol>
+          <p class="kadaku__reply"><span data-reply="hadir">Hadir</span><span data-reply="berhalangan">Berhalangan</span></p>
+          <p class="kadaku__guests"><b data-guests>128</b> tamu sudah menjawab</p>
+        </div></div>
+      </figure>
+      <div class="try" data-try="reply" role="group" aria-label="Balas undangannya">
+        <span class="try__label">Balas undangannya</span>
+        <button class="chip" type="button" aria-pressed="false" data-value="hadir">Hadir</button>
+        <button class="chip" type="button" aria-pressed="false" data-value="berhalangan">Berhalangan</button>
       </div>
-   </section>
+    </div>
+  </article>
 
-   <!-- Clients -->
-   <div id="clients" class="parallax-container scrollspy">
-      <div class="parallax"><img src="img/sliders/bg-4.jpg"></div>
-
-      <div class="container clients">
-         <h3 class="center light white-text">Our Clients</h3>
-         <div class="row">
-            <div class="col m4 s12 center">
-               <img src="img/clients/gojek.png" alt="Gojek">
-            </div>
-            <div class="col m4 s12 center">
-               <img src="img/clients/tokopedia.png" alt="Tokopedia">
-            </div>
-            <div class="col m4 s12 center">
-               <img src="img/clients/traveloka.png" alt="Traveloka">
-            </div>
-         </div>
+  <article class="folder folder--yellow" id="e-office">
+    <div>
+      <h2>e-Office</h2>
+      <p class="folder__owner">Pemerintah Kota Tangerang</p>
+      <dl class="was">
+        <dt>Dulunya</dt>
+        <dd>Map surat yang pindah dari meja ke meja, menunggu paraf dan cap.</dd>
+        <dt>Sekarang</dt>
+        <dd>Tata naskah dinas elektronik Pemerintah Kota Tangerang. Surat dinas dikelola di satu sistem, bukan lagi di map.</dd>
+      </dl>
+      <p><a class="button" href="https://e-office.tangerangkota.go.id/">Buka halaman masuk e-Office</a></p>
+    </div>
+    <div class="folder__sheet">
+      <figure class="scan" data-paper="letter" style="--w: 360; --h: 504">
+        <canvas class="scan__paper" role="img" aria-label="Nota dinas dari Mochi kepada Kepala Dapur, perihal permohonan tambahan ikan"></canvas>
+        <div class="scan__app" aria-hidden="true"><div class="app app--office">
+          <header><b>Nota dinas</b><span class="pill" data-status>Menunggu cap</span></header>
+          <p class="office__number" data-number>27/MEONG/XII/2026</p>
+          <dl><dt>Kepada</dt><dd><i style="background:#ffcf3f">KD</i>Kepala Dapur</dd><dt>Dari</dt><dd><i style="background:#f59a5c">M</i>Mochi</dd><dt>Perihal</dt><dd><b>Permohonan tambahan ikan</b></dd></dl>
+          <p class="office__body">Sehubungan dengan mangkuk yang kosong sejak pukul 05.00, bersama ini kami mengajukan permohonan tambahan ikan sebanyak 1 (satu) ekor.</p>
+          <p class="office__body">Demikian disampaikan. Atas perhatian dan kerja samanya, kami ucapkan meong.</p>
+          <div class="office__sign"><svg viewBox="-1 -1 31 31" shape-rendering="crispEdges"><path d="M0 0h7v1h-7zM8 0h7v1h-7zM17 0h2v1h-2zM22 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM9 1h1v1h-1zM11 1h2v1h-2zM16 1h1v1h-1zM18 1h1v1h-1zM20 1h1v1h-1zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM9 2h2v1h-2zM12 2h2v1h-2zM16 2h1v1h-1zM19 2h2v1h-2zM22 2h1v1h-1zM24 2h3v1h-3zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM9 3h1v1h-1zM15 3h1v1h-1zM17 3h1v1h-1zM19 3h1v1h-1zM22 3h1v1h-1zM24 3h3v1h-3zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h1v1h-1zM11 4h2v1h-2zM14 4h1v1h-1zM19 4h2v1h-2zM22 4h1v1h-1zM24 4h3v1h-3zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h3v1h-3zM15 5h1v1h-1zM18 5h1v1h-1zM20 5h1v1h-1zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h7v1h-7zM10 7h1v1h-1zM15 7h2v1h-2zM18 7h1v1h-1zM1 8h7v1h-7zM9 8h2v1h-2zM13 8h1v1h-1zM18 8h1v1h-1zM23 8h2v1h-2zM28 8h1v1h-1zM3 9h1v1h-1zM5 9h1v1h-1zM7 9h1v1h-1zM9 9h2v1h-2zM12 9h2v1h-2zM17 9h4v1h-4zM22 9h5v1h-5zM28 9h1v1h-1zM0 10h2v1h-2zM3 10h2v1h-2zM6 10h3v1h-3zM10 10h2v1h-2zM13 10h3v1h-3zM17 10h2v1h-2zM20 10h3v1h-3zM24 10h1v1h-1zM26 10h1v1h-1zM0 11h1v1h-1zM2 11h1v1h-1zM4 11h2v1h-2zM7 11h1v1h-1zM11 11h2v1h-2zM18 11h1v1h-1zM21 11h2v1h-2zM25 11h1v1h-1zM27 11h1v1h-1zM1 12h2v1h-2zM4 12h3v1h-3zM9 12h1v1h-1zM11 12h1v1h-1zM14 12h1v1h-1zM17 12h1v1h-1zM19 12h1v1h-1zM21 12h1v1h-1zM23 12h1v1h-1zM26 12h3v1h-3zM3 13h3v1h-3zM8 13h1v1h-1zM10 13h1v1h-1zM14 13h1v1h-1zM17 13h6v1h-6zM24 13h2v1h-2zM27 13h2v1h-2zM1 14h2v1h-2zM4 14h1v1h-1zM6 14h1v1h-1zM8 14h3v1h-3zM12 14h2v1h-2zM16 14h2v1h-2zM23 14h1v1h-1zM27 14h1v1h-1zM1 15h1v1h-1zM4 15h1v1h-1zM7 15h1v1h-1zM9 15h2v1h-2zM15 15h6v1h-6zM24 15h2v1h-2zM0 16h2v1h-2zM4 16h1v1h-1zM6 16h1v1h-1zM8 16h1v1h-1zM14 16h3v1h-3zM25 16h2v1h-2zM28 16h1v1h-1zM0 17h1v1h-1zM3 17h1v1h-1zM8 17h1v1h-1zM10 17h1v1h-1zM15 17h1v1h-1zM17 17h9v1h-9zM27 17h2v1h-2zM0 18h1v1h-1zM3 18h2v1h-2zM6 18h1v1h-1zM10 18h1v1h-1zM14 18h3v1h-3zM22 18h1v1h-1zM24 18h3v1h-3zM0 19h1v1h-1zM2 19h1v1h-1zM7 19h3v1h-3zM11 19h1v1h-1zM13 19h1v1h-1zM15 19h1v1h-1zM19 19h2v1h-2zM22 19h4v1h-4zM28 19h1v1h-1zM0 20h1v1h-1zM4 20h1v1h-1zM6 20h1v1h-1zM11 20h1v1h-1zM14 20h2v1h-2zM17 20h1v1h-1zM19 20h6v1h-6zM26 20h3v1h-3zM8 21h2v1h-2zM11 21h1v1h-1zM14 21h1v1h-1zM16 21h1v1h-1zM20 21h1v1h-1zM24 21h2v1h-2zM27 21h2v1h-2zM0 22h7v1h-7zM8 22h3v1h-3zM13 22h4v1h-4zM18 22h3v1h-3zM22 22h1v1h-1zM24 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM8 23h2v1h-2zM11 23h3v1h-3zM15 23h1v1h-1zM19 23h2v1h-2zM24 23h2v1h-2zM0 24h1v1h-1zM2 24h3v1h-3zM6 24h1v1h-1zM8 24h1v1h-1zM18 24h1v1h-1zM20 24h8v1h-8zM0 25h1v1h-1zM2 25h3v1h-3zM6 25h1v1h-1zM8 25h1v1h-1zM10 25h7v1h-7zM19 25h3v1h-3zM23 25h1v1h-1zM26 25h1v1h-1zM0 26h1v1h-1zM2 26h3v1h-3zM6 26h1v1h-1zM8 26h2v1h-2zM12 26h3v1h-3zM17 26h9v1h-9zM27 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM8 27h1v1h-1zM11 27h1v1h-1zM13 27h1v1h-1zM16 27h1v1h-1zM20 27h2v1h-2zM24 27h2v1h-2zM27 27h1v1h-1zM0 28h7v1h-7zM10 28h2v1h-2zM13 28h2v1h-2zM16 28h2v1h-2zM21 28h2v1h-2zM24 28h3v1h-3z" fill="currentColor"/></svg><p><span data-signed>Belum ditandatangani</span><b>Mochi</b>Kepala Urusan Perut</p></div>
+        </div></div>
+        <div class="stamper" aria-hidden="true"></div>
+      </figure>
+      <div class="try" data-try="stamp">
+        <button class="hold" type="button"><span class="hold__fill"></span><span class="hold__label">Tahan untuk mengecap</span></button>
+        <p class="try__note" role="status"></p>
       </div>
-   </div>
-   <!-- End Clients -->
+    </div>
+  </article>
 
-   <!-- Our Services -->
-   <section id="services" class="services grey lighten-4 scrollspy">
-      <div class="container">
-         <div class="row">
-            <h3 class="light center grey-text text-darken-3">Our Services</h3>
-
-            <div class="col m4 s12">
-               <div class="card-panel center">
-                  <i class="material-icons medium">desktop_windows</i>
-                  <h5>Web Development</h5>
-                  <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Aperiam, magni!</p>
-               </div>
-            </div>
-            <div class="col m4 s12">
-               <div class="card-panel center">
-                  <i class="material-icons medium">developer_mode</i>
-                  <h5>Mobile App</h5>
-                  <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Aperiam, magni!</p>
-               </div>
-            </div>
-            <div class="col m4 s12">
-               <div class="card-panel center">
-                  <i class="material-icons medium">games</i>
-                  <h5>Game Development</h5>
-                  <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Aperiam, magni!</p>
-               </div>
-            </div>
-         </div>
+  <article class="folder folder--blue" id="sobat-dukcapil">
+    <div>
+      <h2>Sobat Dukcapil</h2>
+      <p class="folder__owner">Pemerintah Kota Tangerang</p>
+      <dl class="was">
+        <dt>Dulunya</dt>
+        <dd>Formulir, pas foto, dan nomor antrean di loket.</dd>
+        <dt>Sekarang</dt>
+        <dd>Pengajuan layanan kependudukan dan pencatatan sipil secara online. Situsnya mencatat lebih dari 232 ribu pengajuan per Desember 2026.</dd>
+      </dl>
+      <p><a class="button" href="https://sobatdukcapil.tangerangkota.go.id/">Buka Sobat Dukcapil</a></p>
+    </div>
+    <div class="folder__sheet">
+      <figure class="scan" data-paper="form" style="--w: 360; --h: 504">
+        <canvas class="scan__paper" role="img" aria-label="Formulir kartu keluarga untuk kucing, dengan pas foto Mochi berlatar merah dan nomor antrean 027"></canvas>
+        <div class="scan__app" aria-hidden="true"><div class="app app--dukcapil">
+          <p class="duk__step">Langkah 2 dari 3</p>
+          <p class="duk__title">Kartu Keluarga</p>
+          <p class="duk__sub">untuk warga berkaki empat</p>
+          <canvas class="duk__photo" width="164" height="208"></canvas><span class="duk__ok">Foto sesuai</span>
+          <label style="top:93px">Nama lengkap</label><span class="field" style="top:107px">Mochi</span>
+          <label style="top:136px">Tempat lahir</label><span class="field" style="top:150px">Tangerang</span>
+          <label style="top:179px">Tanggal lahir</label><span class="field" style="top:193px;width:146px">5 Agustus 2021</span>
+          <label style="top:222px">Warna bulu</label><p class="duk__radio"><i data-on></i>Oranye belang<i></i>Hitam<i></i>Tuksedo</p>
+          <label style="top:261px">Susunan keluarga</label>
+          <ul><li><i>M</i>Mochi<span>Kepala keluarga</span></li><li><i>K</i>Kopi<span>Istri</span></li><li><i>K</i>Klepon<span>Anak</span></li></ul>
+          <label style="top:370px">Status pengajuan</label>
+          <ol class="duk__track"><li>Diajukan</li><li>Diverifikasi</li><li>Selesai</li></ol>
+          <p class="duk__queue">Antrean<b>0</b>orang</p>
+        </div></div>
+      </figure>
+      <div class="try" data-try="steps">
+        <button class="chip" type="button">Ajukan berkas</button>
+        <p class="try__note" role="status"></p>
       </div>
-   </section>
-   <!-- End Services -->
+    </div>
+  </article>
 
-   <!-- Portfolio -->
-   <section id="portfolio" class="portfolio scrollspy">
-      <div class="container">
-         <h3 class="light center grey-text text-darken-3">Portfolio</h3>
+  <article class="folder folder--green" id="pos-garuda">
+    <div>
+      <h2>POS Garuda Jaya</h2>
+      <p class="folder__owner">Produk Cafeweb Indonesia</p>
+      <dl class="was">
+        <dt>Dulunya</dt>
+        <dd>Nota tulis tangan dan buku stok yang diisi belakangan.</dd>
+        <dt>Sekarang</dt>
+        <dd>Aplikasi kasir yang mencatat transaksi, produk, stok, dan laporan penjualan di satu tempat.</dd>
+      </dl>
+      <p><a class="button" href="https://posgaruda.cafeweb.in/auth">Buka halaman masuk POS</a></p>
+    </div>
+    <div class="folder__sheet">
+      <figure class="scan" data-paper="receipt" style="--w: 252; --h: 504">
+        <canvas class="scan__paper" role="img" aria-label="Struk belanja Warung Mochi"></canvas>
+        <div class="scan__app" aria-hidden="true"><div class="app app--pos">
+          <header><b>Kasir</b><span data-clock>15.12</span></header>
+          <p class="pos__meta">Warung Mochi<span>Kasir Kopi</span></p>
+          <ul data-cart></ul>
+          <div class="pos__pay"><p>Total<b data-total>45.5</b></p><span>Bayar</span></div>
+        </div></div>
+      </figure>
+      <div class="try" data-try="goods" role="group" aria-label="Tambah barang ke struk"></div>
+    </div>
+  </article>
 
-         <div class="row">
-            <div class="col m3 s12">
-               <img src="img/portfolio/bg-1.jpg" alt="bg-1" class="responsive-img materialboxed">
-            </div>
-            <div class="col m3 s12">
-               <img src="img/portfolio/bg-2.jpg" alt="bg-2" class="responsive-img materialboxed">
-            </div>
-            <div class="col m3 s12">
-               <img src="img/portfolio/bg-3.jpg" alt="bg-3" class="responsive-img materialboxed">
-            </div>
-            <div class="col m3 s12">
-               <img src="img/portfolio/bg-4.jpg" alt="bg-4" class="responsive-img materialboxed">
-            </div>
-         </div>
-         <div class="row">
-            <div class="col m3 s12">
-               <img src="img/portfolio/bg-5.jpg" alt="bg-5" class="responsive-img materialboxed">
-            </div>
-            <div class="col m3 s12">
-               <img src="img/portfolio/bg-6.jpg" alt="bg-6" class="responsive-img materialboxed">
-            </div>
-            <div class="col m3 s12">
-               <img src="img/portfolio/bg-7.jpg" alt="bg-7" class="responsive-img materialboxed">
-            </div>
-            <div class="col m3 s12">
-               <img src="img/portfolio/bg-8.jpg" alt="bg-8" class="responsive-img materialboxed">
-            </div>
-         </div>
+  <article class="folder folder--orange" id="pos-jaga">
+    <div>
+      <h2>Pos Jaga</h2>
+      <p class="folder__owner">Proyek pribadi, kode terbuka</p>
+      <dl class="was">
+        <dt>Dulunya</dt>
+        <dd>Daftar tugas di buku tulis, dengan gambar gunung di sela-selanya.</dd>
+        <dt>Sekarang</dt>
+        <dd>Wallpaper MacBook interaktif: danau yang suasananya ikut jam, daftar tugas dengan pengingat, dan kucing yang bisa dielus. Satu file HTML tanpa dependensi.</dd>
+      </dl>
+      <p><a class="button" href="https://github.com/faizmsyam/pos-jaga-wallpaper">Lihat kodenya di GitHub</a></p>
+    </div>
+    <div class="folder__sheet">
+      <figure class="scan" data-paper="notebook" style="--w: 560; --h: 350">
+        <canvas class="scan__paper" role="img" aria-label="Halaman buku tulis: sketsa danau dan gunung dengan bolpoin, jam, dan daftar tugas hari ini"></canvas>
+        <div class="scan__app" aria-hidden="true"><div class="app app--jaga"><img alt="" width="1120" height="700" data-src="assets/pos-jaga/siang.webp"><img alt="" width="1120" height="700"></div></div>
+      </figure>
+      <div class="try" data-try="dial">
+        <div class="dial" role="slider" tabindex="0" aria-label="Jam di Pos Jaga" aria-valuemin="0" aria-valuemax="11" aria-valuenow="5" aria-valuetext="Siang, 12:30"><svg viewBox="-60 -60 120 120" aria-hidden="true"><g class="dial__ticks"></g></svg><span class="dial__knob"></span></div>
+        <p class="dial__label"><b>12:30</b><span>Siang</span></p>
       </div>
-   </section>
-   <!-- End Portfolio -->
+    </div>
+  </article>
+</div>
 
-   <!-- Contact -->
-   <section id="contact" class="contact scrollspy">
-      <div class="container">
-         <h3 class="light center grey-text text-darken-3">Contact</h3>
+<section class="drawer" id="lainnya">
+  <h2>Masih ada di laci</h2>
+  <!-- To add an app, copy one <li>. -->
+  <ul class="cards">
+    <li><a class="card" href="https://github.com/faizmsyam/bridging-bpjsv2"><b>Bridging BPJS V2</b><p>Dulunya lembar klaim.</p><p>Paket PHP untuk terhubung ke VClaim V2 dan Aplicares milik BPJS Kesehatan: peserta, rujukan, SEP, sampai ketersediaan kamar.</p><span>Lihat di GitHub</span></a></li>
+    <li><a class="card" href="https://github.com/faizmsyam/flutter-berita-app"><b>BeritaQ</b><p>Dulunya koran pagi.</p><p>Contoh aplikasi berita dengan Flutter: beranda, halaman detail, dan layar pembuka.</p><span>Lihat di GitHub</span></a></li>
+    <li><a class="card" href="#kontak"><b>Berkas Anda</b><p>Masih kertas.</p><p>Formulir, buku besar, atau map di lemari yang ingin Anda pindahkan ke aplikasi.</p><span>Ceritakan ke saya</span></a></li>
+  </ul>
+  <div class="drawer__front" aria-hidden="true"><svg viewBox="0 0 250 118">
+    <defs><linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7fafc"/><stop offset=".42" stop-color="#c3ced7"/><stop offset=".55" stop-color="#8e9dab"/><stop offset="1" stop-color="#dfe7ed"/></linearGradient></defs>
+    <rect x="55" y="6" width="140" height="42" rx="4" fill="url(#chrome)" stroke="#6f7f8d" stroke-width="1"/><rect x="61" y="12" width="128" height="30" fill="#fff"/>
+    <text x="125" y="33" text-anchor="middle" font-family="Nanum Pen, cursive" font-size="24" fill="#2340b4">Lain-lain</text>
+    <circle cx="48" cy="27" r="3.5" fill="url(#chrome)" stroke="#6f7f8d"/><circle cx="202" cy="27" r="3.5" fill="url(#chrome)" stroke="#6f7f8d"/>
+    <path d="M52 68H198V84C198 101 184 110 168 110H82C66 110 52 101 52 84Z" fill="#53626f" opacity=".55"/><path d="M52 66H198V78C198 94 184 102 168 102H82C66 102 52 94 52 78Z" fill="url(#chrome)" stroke="#6f7f8d" stroke-width="1"/><path d="M58 70H192" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".9"/>
+  </svg></div>
+</section>
 
-         <div class="row">
-            <div class="col m5 s12">
-               <div class="card-panel blue darken-2 white-text center">
-                  <i class="material-icons">email</i>
-                  <h5>Contact</h5>
-                  <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Iste, voluptatem?</p>
-               </div>
-               <ul class="collection with-header">
-                  <li class="collection-header">
-                     <h4>Our Office</h4>
-                  </li>
-                  <li class="collection-item">Syams Corporation</li>
-                  <li class="collection-item">Jl. Pembangunan 3</li>
-                  <li class="collection-item">Tangerang Banten</li>
-               </ul>
-            </div>
-            <div class="col m7 s12">
-               <form action="">
-                  <div class="card-panel">
-                     <h5>Please fill out this form</h5>
-                     <div class="input-field">
-                        <input type="text" name="name" id="name" class="validate" required>
-                        <label for="name">Name</label>
-                     </div>
-                     <div class="input-field">
-                        <input type="email" name="email" id="email" class="validate">
-                        <label for="email">Email</label>
-                     </div>
-                     <div class="input-field">
-                        <input type="number" name="telp" id="telp">
-                        <label for="telp">Phone Number</label>
-                     </div>
-                     <div class="input-field">
-                        <textarea name="message" id="message" class="materialize-textarea"></textarea>
-                        <label for="message">Message</label>
-                     </div>
-                     <button type="submit" class="btn blue darken-2">Send</button>
-                  </div>
-               </form>
-            </div>
-         </div>
+<section class="game" id="game">
+  <div class="game__intro">
+    <h2>Loket Mochi</h2>
+    <p>Berkas datang terus. Lempar ke map yang benar sebelum waktunya habis.</p>
+  </div>
+  <div class="counter" tabindex="-1" role="group" aria-label="Loket Mochi" data-state="ready">
+    <button class="tray tray--left" type="button" data-way="left"><b>Kadaku</b><span>undangan</span></button>
+    <button class="tray tray--up" type="button" data-way="up"><b>e-Office</b><span>surat dinas</span></button>
+    <button class="tray tray--right" type="button" data-way="right"><b>POS</b><span>struk</span></button>
+    <button class="tray tray--down" type="button" data-way="down"><b>Dukcapil</b><span>formulir</span></button>
+    <div class="counter__timer" aria-hidden="true"></div>
+    <canvas class="counter__desk" aria-hidden="true"></canvas>
+    <svg class="counter__arm" aria-hidden="true"></svg>
+    <p class="counter__score"><b>0</b><span class="counter__combo"></span></p>
+    <p class="counter__lives" role="img" aria-label="Sisa kesempatan 3"><i></i><i></i><i></i></p>
+    <button class="counter__sound" type="button" aria-label="Suara" aria-pressed="true"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M4 10v6h4l6 5V5L8 10Z"/><path class="on" d="M18 9.5a5 5 0 0 1 0 7M20.5 6.5a9.5 9.5 0 0 1 0 13"/><path class="off" d="m18 10 5 6m0-6-5 6"/></svg></button>
+    <p class="counter__tip" role="status"></p>
+    <p class="counter__stamp" aria-hidden="true"></p>
+    <p class="counter__say sr" role="status"></p>
+    <div class="counter__card">
+      <div class="counter__rules">
+        <p>Usap berkas ke arah mapnya, atau pakai tombol panah.</p>
+        <p>Brosur tidak punya map: ketuk untuk meremas.</p>
       </div>
-   </section>
-   <!-- End Contact -->
+      <canvas class="counter__slip" role="img" hidden></canvas>
+      <button class="button counter__start" type="button">Mulai</button>
+      <p class="counter__best"></p>
+    </div>
+  </div>
+</section>
 
-   <!-- Footer -->
-   <footer class="blue darken-2 white-text center">
-      <p class="flow-text">Syams Corporation. Copyright 2019</p>
-   </footer>
-   <!-- End Footer -->
+<section class="about" id="tentang">
+  <div class="cv">
+    <h2>Daftar Riwayat Hidup</h2>
+    <div class="cv__photo"><canvas width="240" height="320" role="img" aria-label="Pas foto Mochi, kucing oranye"></canvas><p>Foto menyusul, sementara diwakili Mochi.</p></div>
+    <dl class="cv__rows">
+      <dt>Nama lengkap</dt><dd>Faiz Muhammad Syam, S.Kom., M.TI., CH</dd>
+      <dt>Pekerjaan</dt><dd>Tenaga Ahli Software Developer, Dinas Komunikasi dan Informatika Kota Tangerang</dd><dd>CEO Cafeweb Indonesia (PT. Cafe Media Inovasi)</dd>
+      <dt>Pendidikan</dt><dd>Teknik Informatika, Universitas Muhammadiyah Tangerang</dd>
+      <dt>Mengajar</dt><dd>Narasumber kuliah umum Sistem Basis Data, UPI Kampus Serang, 21 November 2025</dd>
+      <dt>Tulisan ilmiah</dt><dd>E-Training System To Improve HR Capability at Indofood Factory Using Codeigniter Framework, ADI Journal on Recent Innovation, 2022</dd>
+      <dt>Keahlian</dt><dd>PHP, Laravel, CodeIgniter, Node.js, JavaScript, Nuxt, Tailwind CSS, Flutter, MySQL, MongoDB</dd>
+      <dt>Cara kerja</dt><dd>Cari akar masalahnya dulu. Disebut selesai kalau sudah diuji, bukan kalau kelihatan jalan.</dd>
+    </dl>
+  </div>
+</section>
 
-   <!--JavaScript at end of body for optimized loading-->
-   <script type="text/javascript" src="js/materialize.min.js"></script>
-   <script>
-      const sidenav = document.querySelectorAll('.sidenav');
-      M.Sidenav.init(sidenav);
+<section class="contact" id="kontak">
+  <div class="contact__text">
+    <h2>Punya berkas yang masih kertas?</h2>
+    <p>Ceritakan di sini. Saat dikirim, suratnya terbuka di aplikasi email Anda dan siap dikirim ke saya.</p>
+    <ul class="contact__links">
+      <li><button class="copy" type="button" data-copy="faizmsyam@gmail.com"><span class="copy__text">faizmsyam@gmail.com</span><span class="copy__state" role="status">Salin</span></button></li>
+      <li><a class="link" href="https://github.com/faizmsyam">github.com/faizmsyam</a></li>
+      <li><a class="link" href="https://www.cafeweb.in/">cafeweb.in</a></li>
+    </ul>
+  </div>
+  <form class="note" action="mailto:faizmsyam@gmail.com" method="get">
+    <div class="note__sheet">
+      <label class="sr" for="pesan">Pesan untuk Faiz</label>
+      <textarea id="pesan" name="body" rows="8" maxlength="1200" placeholder="Halo Faiz, di kantor kami masih ada..."></textarea>
+    </div>
+    <p class="note__actions"><button class="button" type="submit">Kirim</button><span class="note__state" role="status"></span></p>
+  </form>
+</section>
+</main>
 
-      const slider = document.querySelectorAll('.slider');
-      M.Slider.init(slider, {
-         indicators: false,
-         height: 500,
-         transition: 600,
-         interval: 3000
-      });
+<footer class="foot">
+  <p>© 2026 Faiz Muhammad Syam. Tampilan aplikasi di halaman ini ilustrasi, kecuali Pos Jaga.</p>
+  <p><a class="link" href="https://github.com/faizmsyam/faizmsyam.github.io">Kode sumber situs ini</a></p>
+</footer>
 
-      const parallax = document.querySelectorAll('.parallax');
-      M.Parallax.init(parallax);
-
-      const materialboxed = document.querySelectorAll('.materialboxed');
-      M.Materialbox.init(materialboxed);
-
-      const scrollspy = document.querySelectorAll('.scrollspy');
-      M.ScrollSpy.init(scrollspy, {
-         scrollOffset: 50
-      });
-   </script>
+<script defer src="js/util.js"></script>
+<script defer src="js/mochi.js"></script>
+<script defer src="js/papers.js"></script>
+<script defer src="js/sheet.js"></script>
+<script defer src="js/stage.js"></script>
+<script defer src="js/hero.js"></script>
+<script defer src="js/folders.js"></script>
+<script defer src="js/lamp.js"></script>
+<script defer src="js/sound.js"></script>
+<script defer src="js/game.js"></script>
+<script defer src="js/plane.js"></script>
+<script defer src="js/contact.js"></script>
+<script defer src="js/main.js"></script>
 </body>
-
 </html>
