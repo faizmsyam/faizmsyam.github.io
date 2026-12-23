@@ -1,0 +1,94 @@
+<div class="fms-tabs">
+  <div role="tablist" aria-label="Status pesanan">
+    <button type="button" role="tab" id="fms-tab-1" aria-controls="fms-panel" aria-selected="true">Diproses<small>8</small></button>
+    <button type="button" role="tab" id="fms-tab-2" aria-controls="fms-panel" aria-selected="false">Dikirim<small>3</small></button>
+    <button type="button" role="tab" id="fms-tab-3" aria-controls="fms-panel" aria-selected="false">Selesai</button>
+  </div>
+  <div id="fms-panel" role="tabpanel" aria-labelledby="fms-tab-1">
+    <section><b>8 pesanan sedang dikemas</b><p>Yang terlama masuk pukul 09.12.</p></section>
+    <section hidden><b>3 pesanan di perjalanan</b><p>Semua diperkirakan sampai hari ini.</p></section>
+    <section hidden><b>41 pesanan selesai bulan ini</b><p>Naik 6 dari bulan lalu.</p></section>
+  </div>
+</div>
+
+<style>
+.fms-tabs {
+  --brand: var(--fms-brand, #ffb800);
+  --soft: var(--fms-brand-soft, #feecce);
+  --tone: var(--fms-brand-text, #875f00);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --line: var(--fms-line, #e3ddd3);
+  --r: var(--fms-radius, 14px);
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  width: min(100% - 32px, 350px);
+  color: var(--ink);
+}
+.fms-tabs [role="tablist"] { position: relative; display: flex; box-shadow: inset 0 -2px var(--line); }
+.fms-tabs [role="tablist"]::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: var(--left, 0);
+  right: var(--right, 66%);
+  height: 5px;
+  border-radius: 5px 5px 0 0;
+  background: var(--brand);
+  transition: left var(--trail, .5s) cubic-bezier(.3, 1.2, .5, 1), right var(--lead, .28s) cubic-bezier(.3, 1.1, .5, 1);
+}
+.fms-tabs button { flex: 1; min-height: 52px; padding: 0 8px; border: 0; background: none; color: var(--muted); font: inherit; font-weight: 700; white-space: nowrap; cursor: pointer; transition: color .2s; }
+.fms-tabs button[aria-selected="true"] { color: var(--ink); }
+.fms-tabs small { display: inline-block; min-width: 22px; margin-left: 6px; padding: 1px 0; border-radius: max(5px, min(11px, var(--r) * .8)); background: var(--soft); color: var(--tone); font-size: 13px; }
+.fms-tabs button:focus-visible { outline: 3px solid var(--tone); outline-offset: -4px; border-radius: var(--r); }
+.fms-tabs [role="tabpanel"] { padding: 18px 4px 0; overflow: hidden; }
+.fms-tabs section { animation: fms-tabs-in .4s cubic-bezier(.2, .8, .3, 1); }
+.fms-tabs b { font-size: 18px; }
+.fms-tabs p { margin: 4px 0 0; color: var(--muted); }
+@keyframes fms-tabs-in { from { transform: translateX(calc(var(--dir, 1) * 60px)); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .fms-tabs section { animation: none; } .fms-tabs [role="tablist"]::after { transition: none; } }
+</style>
+
+<script>
+for (const tabs of document.querySelectorAll('.fms-tabs')) {
+  const list = tabs.querySelector('[role="tablist"]');
+  const items = [...list.children];
+  const panel = tabs.querySelector('[role="tabpanel"]');
+  const pages = [...panel.children];
+
+  const place = tab => {
+    list.style.setProperty('--left', `${tab.offsetLeft}px`);
+    list.style.setProperty('--right', `${list.clientWidth - tab.offsetLeft - tab.offsetWidth}px`);
+  };
+  const select = next => {
+    const from = items.findIndex(tab => tab.getAttribute('aria-selected') === 'true');
+    const to = items.indexOf(next);
+    if (from === to) return;
+    const forward = to > from;
+    list.style.setProperty('--trail', forward ? '.5s' : '.28s');
+    list.style.setProperty('--lead', forward ? '.28s' : '.5s');
+    panel.style.setProperty('--dir', forward ? 1 : -1);
+    items.forEach((tab, i) => {
+      tab.setAttribute('aria-selected', i === to);
+      tab.tabIndex = i === to ? 0 : -1;
+      pages[i].hidden = i !== to;
+    });
+    panel.setAttribute('aria-labelledby', next.id);
+    place(next);
+    tabs.dispatchEvent(new CustomEvent('fms:change', { bubbles: true, detail: to }));
+  };
+
+  list.addEventListener('click', event => {
+    const tab = event.target.closest('[role="tab"]');
+    if (tab) select(tab);
+  });
+  list.addEventListener('keydown', event => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+    if (!step) return;
+    const next = items[(items.indexOf(event.target) + step + items.length) % items.length];
+    next.focus();
+    select(next);
+  });
+  new ResizeObserver(() => place(items.find(tab => tab.getAttribute('aria-selected') === 'true'))).observe(list);
+}
+</script>

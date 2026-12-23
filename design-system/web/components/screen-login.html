@@ -1,0 +1,145 @@
+<section class="fms-login" data-step="0" aria-label="Masuk">
+  <div class="fms-login-sun" aria-hidden="true"></div>
+  <div class="fms-login-track">
+    <form>
+      <h2>Masuk ke kasir</h2>
+      <p>Kami kirim kode 6 digit lewat SMS.</p>
+      <label for="fms-login-phone">Nomor HP</label>
+      <div class="fms-login-field"><span>+62</span><input id="fms-login-phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="812 5550 123" required minlength="11"></div>
+      <button>Kirim kode</button>
+    </form>
+    <form inert>
+      <h2>Cek SMS kamu</h2>
+      <p>Kode dikirim ke <b data-phone></b></p>
+      <label for="fms-login-code">Kode 6 digit</label>
+      <div class="fms-login-field fms-login-code"><input id="fms-login-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"></div>
+      <small role="status">Kode contoh: 482913</small>
+      <button type="button" data-back>Ganti nomor</button>
+    </form>
+    <form inert>
+      <svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34" pathLength="1" /><path d="m26 41 10 10 19-21" pathLength="1" /></svg>
+      <h2>Halo, Rani</h2>
+      <p>Kasir siap dipakai.</p>
+      <button type="button" data-restart>Buka kasir</button>
+    </form>
+  </div>
+</section>
+
+<style>
+.fms-login {
+  --brand: var(--fms-brand, #ffb800);
+  --on-brand: var(--fms-on-brand, #2f1c00);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --surface: var(--fms-surface, #ffffff);
+  --subtle: var(--fms-subtle, #f9f6f0);
+  --line: var(--fms-line, #e3ddd3);
+  --ok: var(--fms-success, #16794a);
+  --bad: var(--fms-danger, #c8232c);
+  --tone: var(--fms-brand-text, #875f00);
+  --r: var(--fms-radius, 14px);
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  position: relative;
+  box-sizing: border-box;
+  width: min(100%, 390px);
+  height: 600px; /* full screen: 100dvh */
+  max-height: 100%;
+  background: var(--brand);
+  color: var(--ink);
+  overflow: hidden;
+}
+/* The sun climbs one notch per step, then floods the screen. */
+.fms-login-sun { position: absolute; left: 50%; top: 70px; width: 170px; height: 170px; margin-left: -85px; border-radius: 50%; background: var(--on-brand); transition: transform .7s cubic-bezier(.4, 0, .1, 1), background .4s; }
+.fms-login[data-step="0"] .fms-login-sun { transform: translateY(46px); }
+.fms-login[data-step="1"] .fms-login-sun { transform: translate(84px, -34px) scale(.7); }
+.fms-login[data-step="2"] .fms-login-sun { transform: scale(9); background: var(--ok); }
+.fms-login-track { position: absolute; inset: 0; display: flex; align-items: flex-end; transition: transform .55s cubic-bezier(.3, 1.1, .4, 1); }
+.fms-login[data-step="1"] .fms-login-track { transform: translateX(-100%); }
+.fms-login[data-step="2"] .fms-login-track { transform: translateX(-200%); }
+.fms-login form { flex: none; display: flex; flex-direction: column; box-sizing: border-box; width: 100%; height: 364px; padding: 30px 26px 26px; border-radius: calc(var(--r) * 2) calc(var(--r) * 2) 0 0; background: var(--surface); }
+.fms-login h2 { margin: 0; font-size: 28px; line-height: 1.15; font-weight: 800; letter-spacing: -.025em; }
+.fms-login p { margin: 6px 0 22px; color: var(--muted); }
+.fms-login p b { color: var(--ink); white-space: nowrap; }
+.fms-login label { margin-bottom: 7px; font-weight: 700; }
+.fms-login-field { display: flex; align-items: center; gap: 10px; height: 58px; padding: 0 17px; border-radius: var(--r); background: var(--subtle); box-shadow: inset 0 0 0 2px transparent; transition: box-shadow .2s; }
+.fms-login-field:focus-within { box-shadow: inset 0 0 0 2px var(--ink); }
+.fms-login-field span { font-weight: 700; color: var(--muted); }
+.fms-login input { flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 18px; font-weight: 700; outline: 0; }
+.fms-login input::placeholder { color: var(--muted); opacity: .55; }
+.fms-login-code input { font-size: 26px; letter-spacing: .42em; text-align: center; text-indent: .42em; }
+.fms-login small { margin-top: 8px; font-size: 14px; color: var(--muted); }
+.fms-login button { flex: none; height: 54px; margin-top: auto; padding: 0 20px; border: 0; border-radius: var(--r); background: var(--brand); color: var(--on-brand); font: inherit; font-weight: 700; cursor: pointer; transition: transform var(--dur) var(--spring); }
+.fms-login button:active { transform: scale(.95); }
+.fms-login button:focus-visible { outline: 3px solid var(--tone); outline-offset: 3px; }
+.fms-login [data-back] { background: none; color: var(--ink); box-shadow: inset 0 0 0 2px var(--line); }
+.fms-login .is-wrong { animation: fms-login-shake .4s; box-shadow: inset 0 0 0 2px var(--bad); }
+.fms-login .is-wrong ~ small { color: var(--bad); }
+.fms-login form:last-child { height: 100%; align-items: center; justify-content: center; border-radius: 0; background: none; color: var(--surface); text-align: center; }
+.fms-login form:last-child p { color: inherit; }
+.fms-login form:last-child button { width: 100%; background: var(--surface); color: var(--ok); }
+.fms-login form:last-child svg { width: 120px; margin: auto 0 20px; fill: none; stroke: currentColor; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.fms-login form:last-child svg > * { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.fms-login[data-step="2"] form svg > * { stroke-dashoffset: 0; transition: stroke-dashoffset .6s .35s ease-out; }
+.fms-login[data-step="2"] form svg > path { transition-delay: .75s; transition-duration: .35s; }
+@keyframes fms-login-shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+@media (prefers-reduced-motion: reduce) {
+  .fms-login, .fms-login::before, .fms-login::after,
+  .fms-login *, .fms-login ::before, .fms-login ::after { transition-duration: .01ms !important; animation: none !important; }
+}
+</style>
+
+<script>
+for (const login of document.querySelectorAll('.fms-login')) {
+  const [ask, check, done] = login.querySelectorAll('form');
+  const phone = ask.querySelector('input');
+  const code = check.querySelector('input');
+  const note = check.querySelector('small');
+  const hint = note.textContent;
+
+  const go = step => {
+    login.dataset.step = step;
+    [ask, check, done].forEach((form, i) => (form.inert = i !== step));
+    // Focus moves with the panel, without scrolling the page to it.
+    const target = [phone, code, done.querySelector('button')][step];
+    if (step || login.contains(login.getRootNode().activeElement)) target.focus({ preventScroll: true });
+  };
+  const wrong = message => {
+    const field = code.parentElement;
+    field.classList.remove('is-wrong');
+    void field.offsetWidth;
+    field.classList.add('is-wrong');
+    note.textContent = message;
+    code.value = '';
+  };
+
+  phone.addEventListener('input', () => {
+    const digits = phone.value.replace(/\D/g, '').replace(/^(62|0)/, '').slice(0, 11);
+    phone.value = digits.replace(/^(\d{3})(\d{0,4})(\d*)$/, (_, a, b, c) => [a, b, c].filter(Boolean).join(' '));
+  });
+  ask.addEventListener('submit', event => {
+    event.preventDefault();
+    check.querySelector('[data-phone]').textContent = `+62 ${phone.value}`;
+    note.textContent = hint;
+    go(1);
+  });
+  code.addEventListener('input', () => {
+    code.value = code.value.replace(/\D/g, '');
+    if (code.value.length < 6) return;
+    // Demo check. Real one: ask your server, then call go(2) or wrong('...').
+    if (code.value === '482913') go(2);
+    else wrong('Kode salah. Periksa SMS terakhir.');
+  });
+  check.addEventListener('submit', event => event.preventDefault());
+  check.querySelector('[data-back]').addEventListener('click', () => {
+    code.value = '';
+    code.parentElement.classList.remove('is-wrong');
+    go(0);
+  });
+  done.querySelector('[data-restart]').addEventListener('click', () => {
+    login.dispatchEvent(new CustomEvent('fms:done', { bubbles: true }));
+    phone.value = code.value = '';
+    go(0);
+  });
+}
+</script>

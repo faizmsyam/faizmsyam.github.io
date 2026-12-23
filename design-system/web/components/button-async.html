@@ -1,0 +1,83 @@
+<button class="fms-async" type="button" data-done="Terkirim" data-failed="Gagal, coba lagi">
+  <svg class="fms-async-check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" pathLength="1" /></svg>
+  <span class="fms-async-label">Kirim dokumen</span>
+  <span class="fms-async-spin" aria-hidden="true"></span>
+</button>
+
+<style>
+.fms-async {
+  --brand: var(--fms-brand, #ffb800);
+  --on-brand: var(--fms-on-brand, #2f1c00);
+  --ok: var(--fms-success, #16794a);
+  --bad: var(--fms-danger, #c8232c);
+  --surface: var(--fms-surface, #ffffff);
+  --tone: var(--fms-brand-text, #875f00);
+  --r: var(--fms-radius, 14px);
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 220px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r);
+  background: var(--brand);
+  color: var(--on-brand);
+  font: inherit;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: pointer;
+  transition: width var(--dur) var(--spring), border-radius .3s, background .3s, color .3s, transform var(--dur) var(--spring);
+}
+.fms-async:active { transform: scale(.95); }
+.fms-async:focus-visible { outline: 3px solid var(--tone); outline-offset: 3px; }
+.fms-async-label { transition: opacity .2s; }
+.fms-async-check { width: 0; height: 24px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: width .3s; }
+.fms-async-spin { position: absolute; width: 26px; height: 26px; border: 3px solid currentColor; border-right-color: transparent; border-radius: 50%; opacity: 0; }
+.fms-async[data-state="busy"] { width: 56px; border-radius: 28px; cursor: progress; }
+.fms-async[data-state="busy"] .fms-async-label { opacity: 0; }
+.fms-async[data-state="busy"] .fms-async-spin { opacity: 1; animation: fms-async-spin .7s linear infinite; }
+.fms-async[data-state="done"] { background: var(--ok); color: var(--surface); }
+.fms-async[data-state="done"] .fms-async-check { width: 34px; stroke-dashoffset: 0; transition: width .3s, stroke-dashoffset .45s .15s ease-out; }
+.fms-async[data-state="failed"] { background: var(--bad); color: var(--surface); animation: fms-async-shake .4s; }
+@keyframes fms-async-spin { to { rotate: 360deg; } }
+@keyframes fms-async-shake { 20%, 60% { translate: -7px; } 40%, 80% { translate: 7px; } }
+@media (prefers-reduced-motion: reduce) {
+  .fms-async, .fms-async::before, .fms-async::after,
+  .fms-async *, .fms-async ::before, .fms-async ::after { transition-duration: .01ms !important; animation: none !important; }
+}
+</style>
+
+<script>
+const wait = ms => new Promise(done => setTimeout(done, ms));
+
+for (const button of document.querySelectorAll('.fms-async')) {
+  const label = button.querySelector('.fms-async-label');
+  const idle = label.textContent;
+
+  button.addEventListener('click', async () => {
+    if (button.dataset.state) return;
+    // Demo job. Real one: button.addEventListener('fms:run', e => e.detail.until(fetch(...)))
+    let job = wait(1400);
+    button.dispatchEvent(new CustomEvent('fms:run', { bubbles: true, detail: { until: promise => (job = promise) } }));
+    button.dataset.state = 'busy';
+    button.setAttribute('aria-busy', 'true');
+    try {
+      await job;
+      button.dataset.state = 'done';
+      label.textContent = button.dataset.done;
+    } catch {
+      button.dataset.state = 'failed';
+      label.textContent = button.dataset.failed;
+    }
+    button.removeAttribute('aria-busy');
+    await wait(1800);
+    delete button.dataset.state;
+    label.textContent = idle;
+  });
+}
+</script>

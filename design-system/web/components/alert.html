@@ -1,0 +1,60 @@
+<div class="fms-alerts">
+  <div class="fms-alert" data-tone="success" role="status"><i aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></i><p><b>Pembayaran diterima</b>Struk sudah dikirim.</p><button type="button" aria-label="Tutup pesan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="fms-alert" data-tone="warning" role="status"><i aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.8 19.5h18.4zM12 10v4M12 16.8h.01"/></svg></i><p><b>Stok tinggal 3</b>Pesan lagi sebelum Jumat.</p><button type="button" aria-label="Tutup pesan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="fms-alert" data-tone="danger" role="alert"><i aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.8h.01"/></svg></i><p><b>Printer tidak terhubung</b>Nyalakan, lalu coba lagi.</p><button type="button" aria-label="Tutup pesan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+</div>
+
+<style>
+.fms-alerts { display: grid; width: min(100% - 24px, 370px); }
+.fms-alert {
+  --ink: var(--fms-ink, #241a07);
+  --surface: var(--fms-surface, #ffffff);
+  --ok: var(--fms-success, #16794a);
+  --warn: var(--fms-warning, #9a5700);
+  --bad: var(--fms-danger, #c8232c);
+  --tone: var(--fms-brand-text, #875f00);
+  --r: var(--fms-radius, 14px);
+  --dur: var(--fms-dur, 675ms);
+  --c: var(--tone);
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0 12px;
+  box-sizing: border-box;
+  height: 70px;
+  margin: 4px 0;
+  padding: 0 6px 0 14px;
+  border-radius: var(--r);
+  background: color-mix(in oklab, var(--c) 13%, var(--surface));
+  color: var(--ink);
+  overflow: hidden;
+  transition: height .3s cubic-bezier(.3, .9, .3, 1), margin .3s, opacity .2s, transform .3s ease-in;
+}
+.fms-alert[data-tone="success"] { --c: var(--ok); }
+.fms-alert[data-tone="warning"] { --c: var(--warn); }
+.fms-alert[data-tone="danger"] { --c: var(--bad); }
+.fms-alert i { display: grid; place-items: center; width: 38px; height: 38px; border-radius: max(6px, min(19px, var(--r))); background: var(--c); color: var(--surface); }
+.fms-alert svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.fms-alert p { margin: 0; font-size: 15px; line-height: 1.35; }
+.fms-alert b { display: block; font-size: 16px; }
+.fms-alert button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--r); background: none; color: inherit; cursor: pointer; }
+.fms-alert button:focus-visible { outline: 3px solid var(--c); outline-offset: -3px; }
+.fms-alert.is-gone { height: 0; margin: 0; opacity: 0; transform: translateX(50px); }
+@media (prefers-reduced-motion: reduce) {
+  .fms-alert, .fms-alert::before, .fms-alert::after,
+  .fms-alert *, .fms-alert ::before, .fms-alert ::after { transition-duration: .01ms !important; animation: none !important; }
+}
+</style>
+
+<script>
+for (const alert of document.querySelectorAll('.fms-alert')) {
+  alert.querySelector('button').addEventListener('click', () => {
+    alert.classList.add('is-gone');
+    alert.addEventListener('transitionend', event => {
+      if (event.propertyName !== 'height') return;
+      alert.dispatchEvent(new CustomEvent('fms:dismiss', { bubbles: true }));
+      alert.remove();
+    });
+  });
+}
+</script>

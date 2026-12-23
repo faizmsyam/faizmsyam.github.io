@@ -1,0 +1,94 @@
+<div class="fms-slider" data-unit="km">
+  <label for="fms-slider">Jarak pencarian</label>
+  <div class="fms-slider-rail">
+    <output aria-hidden="true"></output>
+    <input id="fms-slider" type="range" min="1" max="30" value="12">
+  </div>
+  <div class="fms-slider-ends" aria-hidden="true"><span>1 km</span><span>30 km</span></div>
+</div>
+
+<style>
+.fms-slider {
+  --brand: var(--fms-brand, #ffb800);
+  --on-brand: var(--fms-on-brand, #2f1c00);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --line: var(--fms-line, #e3ddd3);
+  --surface: var(--fms-surface, #ffffff);
+  --tone: var(--fms-brand-text, #875f00);
+  --r: var(--fms-radius, 14px);
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  --size: 34px;
+  width: min(100% - 32px, 340px);
+  color: var(--ink);
+}
+.fms-slider label { font-weight: 700; }
+.fms-slider-rail { position: relative; padding-top: 58px; }
+.fms-slider input {
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: none;
+  appearance: none;
+  -webkit-appearance: none;
+  outline: 0;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.fms-slider input:active { cursor: grabbing; }
+.fms-slider input::-webkit-slider-runnable-track { height: 14px; border-radius: 7px; background: linear-gradient(var(--brand), var(--brand)) 0 0 / calc(var(--size) / 2 + (100% - var(--size)) * var(--p)) 100% no-repeat var(--line); }
+.fms-slider input::-moz-range-track { height: 14px; border-radius: 7px; background: var(--line); }
+.fms-slider input::-moz-range-progress { height: 14px; border-radius: 7px; background: var(--brand); }
+.fms-slider input::-webkit-slider-thumb { -webkit-appearance: none; width: var(--size); height: var(--size); margin-top: -10px; border: 5px solid var(--brand); border-radius: max(7px, min(17px, var(--r) * 1.2)); background: var(--surface); transition: transform var(--dur) var(--spring); }
+.fms-slider input::-moz-range-thumb { box-sizing: border-box; width: var(--size); height: var(--size); border: 5px solid var(--brand); border-radius: max(7px, min(17px, var(--r) * 1.2)); background: var(--surface); }
+.fms-slider input:active::-webkit-slider-thumb { transform: scale(1.18); }
+.fms-slider input:focus-visible { outline: 3px solid var(--tone); outline-offset: 2px; border-radius: 10px; }
+.fms-slider output {
+  position: absolute;
+  top: 14px;
+  left: calc(var(--size) / 2 + (100% - var(--size)) * var(--p));
+  padding: 6px 13px;
+  border-radius: var(--r);
+  background: var(--ink);
+  color: var(--surface);
+  font-weight: 700;
+  font-size: 15px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  transform: translateX(-50%) rotate(var(--tilt, 0deg));
+  transform-origin: 50% 150%;
+  transition: transform var(--dur) var(--spring);
+}
+.fms-slider output::after { content: ""; position: absolute; left: 50%; bottom: -5px; width: 12px; height: 12px; margin-left: -6px; border-radius: 3px; background: inherit; rotate: 45deg; z-index: -1; }
+.fms-slider-ends { display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) {
+  .fms-slider, .fms-slider::before, .fms-slider::after,
+  .fms-slider *, .fms-slider ::before, .fms-slider ::after { transition-duration: .01ms !important; animation: none !important; }
+}
+</style>
+
+<script>
+for (const slider of document.querySelectorAll('.fms-slider')) {
+  const input = slider.querySelector('input');
+  const bubble = slider.querySelector('output');
+  let last = +input.value;
+  let rest;
+
+  const update = () => {
+    const value = +input.value;
+    slider.style.setProperty('--p', (value - input.min) / (input.max - input.min));
+    bubble.textContent = `${value} ${slider.dataset.unit}`;
+    input.setAttribute('aria-valuetext', bubble.textContent);
+    // The bubble leans against the direction of travel, then swings back.
+    const speed = Math.max(-1, Math.min(1, (last - value) / 3));
+    slider.style.setProperty('--tilt', `${speed * 26}deg`);
+    last = value;
+    clearTimeout(rest);
+    rest = setTimeout(() => slider.style.setProperty('--tilt', '0deg'), 70);
+  };
+  input.addEventListener('input', update);
+  update();
+}
+</script>

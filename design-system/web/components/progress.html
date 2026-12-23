@@ -1,0 +1,81 @@
+<div class="fms-progress">
+  <div class="fms-ring" role="progressbar" aria-label="Mengunggah berkas" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0">
+    <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" /><circle cx="60" cy="60" r="52" pathLength="1" /><path d="m40 62 14 14 27-31" pathLength="1" /></svg>
+    <b><span>0</span>%</b>
+  </div>
+  <div class="fms-progress-side">
+    <strong>Mengunggah berkas</strong>
+    <p>0 dari 20</p>
+    <button type="button">Ulangi</button>
+  </div>
+</div>
+
+<style>
+.fms-progress {
+  --brand: var(--fms-brand, #ffb800);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --line: var(--fms-line, #e3ddd3);
+  --ok: var(--fms-success, #16794a);
+  --surface: var(--fms-surface, #ffffff);
+  --tone: var(--fms-brand-text, #875f00);
+  --r: var(--fms-radius, 14px);
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 0 16px;
+  color: var(--ink);
+}
+.fms-ring { position: relative; display: grid; place-items: center; flex: none; width: 132px; height: 132px; }
+.fms-ring svg { position: absolute; inset: 0; fill: none; stroke-width: 13; stroke-linecap: round; stroke-linejoin: round; }
+.fms-ring circle { stroke: var(--line); transform-origin: center; rotate: -90deg; }
+.fms-ring circle + circle { stroke: var(--brand); stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--p, 0)); opacity: min(1, var(--p, 0) * 60); transition: stroke-dashoffset .35s ease-out, stroke .3s; }
+.fms-ring path { stroke: var(--ok); stroke-width: 12; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
+.fms-ring b { position: relative; font-size: 28px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; transition: opacity .2s, transform .2s; }
+.fms-progress.is-done circle + circle { stroke: var(--ok); }
+.fms-progress.is-done path { opacity: 1; stroke-dashoffset: 0; transition: stroke-dashoffset .4s .1s ease-out; }
+.fms-progress.is-done .fms-ring svg { animation: fms-ring-pop var(--dur) var(--spring); }
+.fms-progress.is-done b { opacity: 0; transform: scale(.6); }
+.fms-progress strong { font-size: 17px; }
+.fms-progress p { margin: 0 0 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.fms-progress button { height: 44px; padding: 0 16px; border: 0; border-radius: var(--r); background: none; box-shadow: inset 0 0 0 2px var(--line); color: inherit; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.fms-progress button:focus-visible { outline: 3px solid var(--tone); outline-offset: 2px; }
+@keyframes fms-ring-pop { from { transform: scale(.86); } }
+@media (prefers-reduced-motion: reduce) {
+  .fms-progress, .fms-progress::before, .fms-progress::after,
+  .fms-progress *, .fms-progress ::before, .fms-progress ::after { transition-duration: .01ms !important; animation: none !important; }
+}
+</style>
+
+<script>
+for (const box of document.querySelectorAll('.fms-progress')) {
+  const ring = box.querySelector('[role="progressbar"]');
+  const percent = box.querySelector('b span');
+  const note = box.querySelector('p');
+  const total = +ring.getAttribute('aria-valuemax');
+  let demo;
+
+  // box.update(12) moves the ring to 12 of the total.
+  box.update = value => {
+    const p = Math.min(1, value / total);
+    box.style.setProperty('--p', p);
+    box.classList.toggle('is-done', p === 1);
+    ring.setAttribute('aria-valuenow', value);
+    percent.textContent = Math.round(p * 100);
+    note.textContent = p === 1 ? 'Semua selesai' : `${value} dari ${total}`;
+  };
+  const run = () => {
+    clearInterval(demo);
+    let value = 0;
+    box.update(0);
+    demo = setInterval(() => {
+      box.update(++value);
+      if (value >= total) clearInterval(demo);
+    }, 190);
+  };
+  box.querySelector('button').addEventListener('click', run);
+  run();
+}
+</script>

@@ -1,0 +1,115 @@
+<ul class="fms-swipe-list">
+  <li>
+    <div class="fms-swipe-row"><b>Undangan rapat kerja</b><span>Bagas Pratama, 09.12</span></div>
+    <button type="button" data-do="archive"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="4.5" rx="1"/><path d="M5 9v10.5h14V9M10 13h4"/></svg>Arsip</button>
+    <button type="button" data-do="delete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M9 7V4.5h6V7M6.5 7l.8 12.5h9.4L17.5 7M10 11v5M14 11v5"/></svg>Hapus</button>
+  </li>
+  <li>
+    <div class="fms-swipe-row"><b>Penawaran mesin kasir</b><span>Dewi Lestari, 08.40</span></div>
+    <button type="button" data-do="archive"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="4.5" rx="1"/><path d="M5 9v10.5h14V9M10 13h4"/></svg>Arsip</button>
+    <button type="button" data-do="delete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M9 7V4.5h6V7M6.5 7l.8 12.5h9.4L17.5 7M10 11v5M14 11v5"/></svg>Hapus</button>
+  </li>
+  <li>
+    <div class="fms-swipe-row"><b>Laporan stok Desember</b><span>Arif Nugroho, kemarin</span></div>
+    <button type="button" data-do="archive"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="4.5" rx="1"/><path d="M5 9v10.5h14V9M10 13h4"/></svg>Arsip</button>
+    <button type="button" data-do="delete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M9 7V4.5h6V7M6.5 7l.8 12.5h9.4L17.5 7M10 11v5M14 11v5"/></svg>Hapus</button>
+  </li>
+</ul>
+
+<style>
+.fms-swipe-list {
+  --brand: var(--fms-brand, #ffb800);
+  --on-brand: var(--fms-on-brand, #2f1c00);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --surface: var(--fms-surface, #ffffff);
+  --line: var(--fms-line, #e3ddd3);
+  --bad: var(--fms-danger, #c8232c);
+  --tone: var(--fms-brand-text, #875f00);
+  --r: var(--fms-radius, 14px);
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  width: min(100% - 24px, 380px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-radius: calc(var(--r) + 4px);
+  box-shadow: 0 0 0 2px var(--line);
+  color: var(--ink);
+  overflow: hidden;
+}
+.fms-swipe-list li { position: relative; display: flex; justify-content: flex-end; height: 76px; overflow: hidden; background: var(--surface); transition: height .28s cubic-bezier(.3, .9, .3, 1), opacity .2s, background 0s var(--dur); }
+.fms-swipe-list li.is-moved, .fms-swipe-list li:has(button:focus-visible) { background: var(--brand); transition-delay: 0s; }
+.fms-swipe-list li + li .fms-swipe-row { border-top: 1px solid var(--line); }
+.fms-swipe-row { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; justify-content: center; padding: 0 18px; background: var(--surface); box-shadow: -40px 0 0 var(--surface); transform: translateX(var(--x, 0)); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; transition: transform var(--dur) var(--spring); }
+.fms-swipe-list .is-dragging .fms-swipe-row { transition: none; cursor: grabbing; }
+.fms-swipe-row b { font-weight: 700; }
+.fms-swipe-row span { font-size: 15px; color: var(--muted); }
+.fms-swipe-list button { display: grid; justify-items: center; align-content: center; gap: 3px; width: 82px; padding: 0; border: 0; background: var(--brand); color: var(--on-brand); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; opacity: 0; transition: opacity 0s var(--dur); }
+.fms-swipe-list .is-moved button, .fms-swipe-list li:has(button:focus-visible) button { opacity: 1; transition-delay: 0s; }
+.fms-swipe-list button[data-do="delete"] { background: var(--bad); color: var(--surface); }
+.fms-swipe-list button:focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
+.fms-swipe-list svg { width: 23px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* Keyboard users open the row just by focusing one of its buttons. */
+.fms-swipe-list li:has(button:focus-visible) { --x: -164px; }
+.fms-swipe-list li.is-gone { height: 0; opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .fms-swipe-list, .fms-swipe-list::before, .fms-swipe-list::after,
+  .fms-swipe-list *, .fms-swipe-list ::before, .fms-swipe-list ::after { transition-duration: .01ms !important; animation: none !important; }
+}
+</style>
+
+<script>
+for (const list of document.querySelectorAll('.fms-swipe-list')) {
+  const OPEN = -164;
+  const set = (row, x) => {
+    row.style.setProperty('--x', `${x}px`);
+    row.classList.toggle('is-moved', x !== 0);
+  };
+  const remove = (row, action) => {
+    set(row, -row.offsetWidth);
+    setTimeout(() => row.classList.add('is-gone'), 160);
+    setTimeout(() => {
+      list.dispatchEvent(new CustomEvent('fms:action', { bubbles: true, detail: { action, title: row.querySelector('b').textContent } }));
+      row.remove();
+    }, 460);
+  };
+
+  for (const row of list.children) {
+    const face = row.querySelector('.fms-swipe-row');
+    let from = null;
+    let start = 0;
+    let x = 0;
+
+    face.addEventListener('pointerdown', event => {
+      from = event.clientX;
+      start = x;
+      for (const other of list.children) if (other !== row) set(other, 0);
+    });
+    face.addEventListener('pointermove', event => {
+      if (from === null) return;
+      const moved = event.clientX - from;
+      if (!row.classList.contains('is-dragging')) {
+        if (Math.abs(moved) < 6) return;
+        face.setPointerCapture(event.pointerId);
+        row.classList.add('is-dragging');
+      }
+      x = Math.min(0, start + moved);
+      set(row, x);
+    });
+    for (const type of ['pointerup', 'pointercancel']) face.addEventListener(type, () => {
+      if (from === null) return;
+      from = null;
+      row.classList.remove('is-dragging');
+      // A long swipe deletes right away, a short one parks on the buttons.
+      if (x < -row.offsetWidth * 0.62) return remove(row, 'delete');
+      x = x < OPEN / 2 ? OPEN : 0;
+      set(row, x);
+    });
+    row.addEventListener('click', event => {
+      const action = event.target.closest('[data-do]')?.dataset.do;
+      if (action) remove(row, action);
+    });
+  }
+}
+</script>

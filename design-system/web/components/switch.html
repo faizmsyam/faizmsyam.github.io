@@ -1,0 +1,69 @@
+<div class="fms-switches">
+  <label class="fms-switch">
+    <span>Pesanan baru<small>Bunyi dan getar</small></span>
+    <input type="checkbox" role="switch" checked>
+    <i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 12.5 4 4L18 8" pathLength="1" /></svg></i>
+  </label>
+  <label class="fms-switch">
+    <span>Stok menipis<small>Sekali sehari, pukul 08.00</small></span>
+    <input type="checkbox" role="switch">
+    <i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 12.5 4 4L18 8" pathLength="1" /></svg></i>
+  </label>
+</div>
+
+<style>
+.fms-switches { display: grid; gap: 4px; width: min(100% - 32px, 330px); }
+.fms-switch {
+  --brand: var(--fms-brand, #ffb800);
+  --on-brand: var(--fms-on-brand, #2f1c00);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --line: var(--fms-line, #e3ddd3);
+  --tone: var(--fms-brand-text, #875f00);
+  --r: var(--fms-radius, 14px);
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 0;
+  color: var(--ink);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.fms-switch span { flex: 1; font-weight: 700; line-height: 1.35; }
+.fms-switch small { display: block; font-size: 14px; font-weight: 500; color: var(--muted); }
+.fms-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.fms-switch i {
+  position: relative;
+  flex: none;
+  width: 68px;
+  height: 40px;
+  border-radius: max(8px, min(20px, var(--r) * 1.4));
+  background: var(--line);
+  transition: background .25s;
+}
+.fms-switch i::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 5px;
+  width: 30px;
+  height: 30px;
+  border-radius: max(5px, min(15px, var(--r) * 1.1));
+  background: #fff;
+  transition: transform var(--dur) var(--spring), width .2s;
+}
+.fms-switch svg { position: absolute; left: 33px; top: 5px; width: 30px; fill: none; stroke: var(--tone); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+/* Pressing squashes the thumb toward the side it is about to travel to. */
+.fms-switch:active i::before { width: 39px; }
+.fms-switch input:checked ~ i { background: var(--brand); }
+.fms-switch input:checked ~ i::before { transform: translateX(28px); }
+.fms-switch:active input:checked ~ i::before { transform: translateX(19px); }
+.fms-switch input:checked ~ i svg { stroke-dashoffset: 0; transition: stroke-dashoffset .3s .2s ease-out; }
+.fms-switch input:focus-visible ~ i { outline: 3px solid var(--tone); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .fms-switch, .fms-switch::before, .fms-switch::after,
+  .fms-switch *, .fms-switch ::before, .fms-switch ::after { transition-duration: .01ms !important; animation: none !important; }
+}
+</style>

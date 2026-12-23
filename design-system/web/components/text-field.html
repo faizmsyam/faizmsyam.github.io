@@ -1,0 +1,88 @@
+<div class="fms-fields">
+  <div class="fms-field">
+    <input id="fms-name" type="text" placeholder=" " autocomplete="name" required minlength="3" value="Rani Wijaya" aria-describedby="fms-name-note">
+    <label for="fms-name">Nama penerima</label>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" pathLength="1" /></svg>
+    <p id="fms-name-note" data-error="Tulis nama lengkap, minimal 3 huruf.">Sesuai kartu identitas.</p>
+  </div>
+  <div class="fms-field">
+    <input id="fms-email" type="email" placeholder=" " autocomplete="email" required aria-describedby="fms-email-note">
+    <label for="fms-email">Email</label>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" pathLength="1" /></svg>
+    <p id="fms-email-note" data-error="Alamatnya belum lengkap. Contoh: rani@toko.id">Struk dikirim ke alamat ini.</p>
+  </div>
+</div>
+
+<style>
+.fms-fields { display: grid; gap: 14px; width: min(100% - 32px, 340px); }
+.fms-field {
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --subtle: var(--fms-subtle, #f9f6f0);
+  --tone: var(--fms-brand-text, #875f00);
+  --ok: var(--fms-success, #16794a);
+  --bad: var(--fms-danger, #c8232c);
+  --r: var(--fms-radius, 14px);
+  position: relative;
+}
+.fms-field input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 62px;
+  padding: 22px 48px 4px 17px;
+  border: 0;
+  border-radius: var(--r);
+  background: linear-gradient(var(--c, var(--ink)), var(--c, var(--ink))) var(--x, 0) 100% / 0 3px no-repeat var(--subtle);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  outline: 0;
+  transition: background-size .35s ease-out;
+}
+/* The focus line grows from the spot that was clicked. */
+.fms-field input:focus, .fms-field.is-error input { background-size: 100% 3px; }
+.fms-field label {
+  position: absolute;
+  left: 17px;
+  top: 18px;
+  color: var(--muted);
+  transform-origin: 0 0;
+  pointer-events: none;
+  transition: transform .2s ease-out;
+}
+.fms-field input:focus ~ label, .fms-field input:not(:placeholder-shown) ~ label { transform: translateY(-10px) scale(.8); }
+.fms-field svg { position: absolute; right: 16px; top: 19px; width: 24px; fill: none; stroke: var(--ok); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .3s ease-out; }
+.fms-field input:valid ~ svg { stroke-dashoffset: 0; }
+.fms-field p { margin: 6px 17px 0; font-size: 14px; line-height: 1.4; color: var(--muted); }
+.fms-field.is-error { --c: var(--bad); animation: fms-field-shake .38s; }
+.fms-field.is-error p { color: var(--bad); }
+@keyframes fms-field-shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+@media (prefers-reduced-motion: reduce) {
+  .fms-field, .fms-field::before, .fms-field::after,
+  .fms-field *, .fms-field ::before, .fms-field ::after { transition-duration: .01ms !important; animation: none !important; }
+}
+</style>
+
+<script>
+for (const field of document.querySelectorAll('.fms-field')) {
+  const input = field.querySelector('input');
+  const note = field.querySelector('p');
+  const help = note.textContent;
+
+  const check = () => {
+    const bad = !input.validity.valid && input.value !== '';
+    field.classList.toggle('is-error', bad);
+    input.setAttribute('aria-invalid', bad);
+    note.textContent = bad ? note.dataset.error : help;
+  };
+
+  field.addEventListener('pointerdown', event => {
+    const box = input.getBoundingClientRect();
+    input.style.setProperty('--x', `${((event.clientX - box.left) / box.width) * 100}%`);
+  });
+  input.addEventListener('blur', check);
+  // Clear the error as soon as the value becomes valid, not on every key.
+  input.addEventListener('input', () => input.validity.valid && check());
+}
+</script>

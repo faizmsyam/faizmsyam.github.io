@@ -1,0 +1,115 @@
+<section class="fms-pull" aria-label="Pesanan masuk">
+  <div class="fms-pull-drop" aria-hidden="true"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3L19.5 9M19.5 4.5V9H15"/></svg></i></div>
+  <div class="fms-pull-sheet">
+    <header><b>Pesanan masuk</b><button type="button">Segarkan</button></header>
+    <ul>
+      <li><b>Kopi tubruk</b><span>Meja 4</span></li>
+      <li><b>Teh tarik</b><span>Bawa pulang</span></li>
+      <li><b>Roti bakar cokelat</b><span>Meja 2</span></li>
+    </ul>
+  </div>
+</section>
+
+<style>
+.fms-pull {
+  --brand: var(--fms-brand, #ffb800);
+  --on-brand: var(--fms-on-brand, #2f1c00);
+  --soft: var(--fms-brand-soft, #feecce);
+  --tone: var(--fms-brand-text, #875f00);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --surface: var(--fms-surface, #ffffff);
+  --line: var(--fms-line, #e3ddd3);
+  --r: var(--fms-radius, 14px);
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  --y: 0px;
+  --pull: 0;
+  position: relative;
+  width: min(100% - 32px, 330px);
+  height: 250px;
+  border-radius: calc(var(--r) + 6px);
+  background: var(--surface);
+  box-shadow: 0 0 0 2px var(--line);
+  color: var(--ink);
+  overflow: hidden;
+}
+/* Hidden once closed, so the color cannot shine through the rounded corners. */
+.fms-pull-drop { position: absolute; inset: 0; display: grid; place-items: center; align-content: start; background: var(--brand); color: var(--on-brand); visibility: hidden; transition: visibility 0s .4s; }
+.fms-pull.is-open .fms-pull-drop { visibility: visible; transition-delay: 0s; }
+.fms-pull-drop i { display: grid; place-items: center; height: 74px; }
+.fms-pull-drop svg { display: block; width: 32px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transform: rotate(calc(var(--pull) * 296deg)) scale(calc(.4 + min(1, var(--pull)) * .6)); }
+.fms-pull.is-loading .fms-pull-drop i { animation: fms-pull-spin .8s linear infinite; }
+.fms-pull-sheet { position: relative; height: 100%; border-radius: inherit; background: var(--surface); transform: translateY(var(--y)); }
+.fms-pull:not(.is-dragging) .fms-pull-sheet, .fms-pull:not(.is-dragging) svg { transition: transform var(--dur) var(--spring); }
+/* Only the header is a drag handle, so the page itself keeps scrolling. */
+.fms-pull header { display: flex; align-items: center; justify-content: space-between; height: 60px; padding: 0 10px 0 18px; font-size: 18px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.fms-pull header button { min-height: 44px; padding: 0 10px; border: 0; border-radius: var(--r); background: none; color: var(--tone); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.fms-pull header button:focus-visible { outline: 3px solid var(--tone); outline-offset: -3px; }
+.fms-pull ul { margin: 0; padding: 0 18px; list-style: none; }
+.fms-pull li { display: flex; justify-content: space-between; align-items: center; height: 58px; border-top: 1px solid var(--line); overflow: hidden; }
+.fms-pull li b { font-weight: 650; }
+.fms-pull li span { font-size: 15px; color: var(--muted); }
+.fms-pull li.is-new { animation: fms-pull-new 1.6s ease-out; }
+@keyframes fms-pull-spin { to { transform: rotate(360deg); } }
+@keyframes fms-pull-new { from { height: 0; background: var(--soft); } 25% { height: 58px; } 60% { background: var(--soft); } }
+@media (prefers-reduced-motion: reduce) {
+  .fms-pull, .fms-pull::before, .fms-pull::after,
+  .fms-pull *, .fms-pull ::before, .fms-pull ::after { transition-duration: .01ms !important; animation: none !important; }
+}
+</style>
+
+<script>
+const NEXT = [['Pisang goreng keju', 'Meja 7'], ['Kopi susu gula aren', 'Bawa pulang'], ['Teh melati', 'Meja 1']];
+
+for (const box of document.querySelectorAll('.fms-pull')) {
+  const grip = box.querySelector('header');
+  const list = box.querySelector('ul');
+  const TRIGGER = 74;
+  let from = null;
+  let y = 0;
+  let turn = 0;
+  const move = value => {
+    y = value;
+    box.classList.toggle('is-open', y > 0);
+    box.style.setProperty('--y', `${y}px`);
+    box.style.setProperty('--pull', y / TRIGGER);
+  };
+
+  const refresh = async () => {
+    if (box.classList.contains('is-loading')) return;
+    box.classList.add('is-loading');
+    move(TRIGGER);
+    // Demo data. Real one: listen to fms:refresh and call event.detail.until(promise).
+    let job = new Promise(done => setTimeout(done, 1300)).then(() => {
+      const [name, place] = NEXT[turn++ % NEXT.length];
+      const row = Object.assign(document.createElement('li'), { className: 'is-new' });
+      row.append(Object.assign(document.createElement('b'), { textContent: name }), Object.assign(document.createElement('span'), { textContent: place }));
+      list.prepend(row);
+      while (list.children.length > 4) list.lastElementChild.remove();
+    });
+    box.dispatchEvent(new CustomEvent('fms:refresh', { bubbles: true, detail: { until: promise => (job = promise) } }));
+    await Promise.resolve(job).catch(() => {});
+    box.classList.remove('is-loading');
+    move(0);
+  };
+
+  grip.addEventListener('pointerdown', event => {
+    if (event.target.closest('button') || box.classList.contains('is-loading')) return;
+    from = event.clientY;
+    grip.setPointerCapture(event.pointerId);
+    box.classList.add('is-dragging');
+  });
+  grip.addEventListener('pointermove', event => {
+    if (from !== null) move(130 * (1 - Math.exp(-Math.max(0, event.clientY - from) / 130)));
+  });
+  for (const type of ['pointerup', 'pointercancel']) grip.addEventListener(type, () => {
+    if (from === null) return;
+    from = null;
+    box.classList.remove('is-dragging');
+    if (y >= TRIGGER) refresh();
+    else move(0);
+  });
+  grip.querySelector('button').addEventListener('click', refresh);
+}
+</script>

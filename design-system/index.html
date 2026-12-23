@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FMS Design System</title>
+<meta name="claude:search" content="Design system FMS Projects: galeri komponen UI interaktif untuk Web (HTML/CSS/JS) dan Flutter yang bisa langsung disalin. Pengunjung menggeser huruf F, M, dan S untuk mengatur bentuk, gerak, dan warna, lalu menyalin tema dan kode komponen. Tampilannya berupa bidang warna datar satu nada. Mirip situs dokumentasi design system dan UI gallery.">
+<meta name="description" content="Komponen interaktif untuk Web dan Flutter dari FMS Projects. Atur temanya, salin kodenya, langsung pakai.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ffc527'/%3E%3Cpath d='M9 25V7h15M9 16h10' fill='none' stroke='%232f1c00' stroke-width='5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400..800&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/theme.js"></script>
+<script src="assets/boot.js"></script>
+</head>
+<body>
+<header class="top hero-field">
+  <a class="skip" href="#komponen">Lewati ke komponen</a>
+  <a class="logo" href="#atas" aria-label="FMS Design System, ke atas">
+    <svg viewBox="0 0 74 20" aria-hidden="true"><path d="M2 20V2h18M2 10h13M28 20V2l9 11 9-11v18M72 2H58a4 4 0 0 0 0 8h10a4 4 0 0 1 0 8H54" fill="none" stroke="currentColor" stroke-width="4"/></svg>
+  </a>
+  <nav aria-label="Utama">
+    <a href="#komponen">Komponen</a>
+    <a href="#fondasi">Fondasi</a>
+    <a href="#pasang">Pasang</a>
+    <a href="#lisensi">Lisensi</a>
+  </nav>
+  <button class="icon-btn" id="mode" type="button" aria-label="Ganti tampilan terang atau gelap"></button>
+</header>
+
+<main id="atas">
+<section class="hero hero-field" id="tema" aria-labelledby="judul">
+  <div class="hero-text">
+    <h1 id="judul">FMS Design System</h1>
+    <div>
+      <p><span data-count="all">57</span> komponen dan layar interaktif untuk Web dan Flutter. Geser titik putih di setiap huruf untuk membentuk temanya, lalu salin kodenya.</p>
+      <div class="hero-cta">
+        <a class="btn" href="#komponen">Lihat komponen</a>
+        <button class="btn btn-line" type="button" data-panel>Salin tema</button>
+      </div>
+    </div>
+  </div>
+  <div class="letters">
+    <figure>
+      <svg id="letter-f" role="group" aria-label="Huruf F"></svg>
+      <figcaption><b>Form</b><output id="out-f"></output></figcaption>
+    </figure>
+    <figure>
+      <svg id="letter-m" role="group" aria-label="Huruf M"></svg>
+      <figcaption><b>Motion</b><output id="out-m"></output></figcaption>
+    </figure>
+    <figure>
+      <svg id="letter-s" role="group" aria-label="Huruf S"></svg>
+      <figcaption><b>Shade</b><output id="out-s"></output></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="gallery" id="komponen" aria-labelledby="h-komponen">
+  <h2 class="sr" id="h-komponen">Galeri komponen</h2>
+  <div class="bar" id="bar">
+    <label class="find">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      <span class="sr">Cari komponen</span>
+      <input id="q" type="search" placeholder="Cari: tombol, OTP, struk" autocomplete="off">
+      <kbd aria-hidden="true">/</kbd>
+    </label>
+    <div class="cats" id="cats" role="group" aria-label="Kategori"></div>
+    <div class="seg" id="platform" role="radiogroup" aria-label="Platform kode yang disalin">
+      <button type="button" role="radio" data-platform="html" aria-checked="true">HTML</button>
+      <button type="button" role="radio" data-platform="dart" aria-checked="false">Flutter</button>
+    </div>
+    <button class="theme-btn" type="button" data-panel><i></i>Tema</button>
+  </div>
+  <p class="sr" id="found" role="status"></p>
+  <div class="quilt" id="quilt"></div>
+  <div class="none" id="none" hidden>
+    <p>Tidak ada komponen yang cocok dengan <b id="none-q"></b>.</p>
+    <button class="btn" type="button" id="reset">Tampilkan semua</button>
+  </div>
+</section>
+
+<section class="band" id="fondasi" aria-labelledby="h-fondasi">
+  <h2 id="h-fondasi">Fondasi</h2>
+  <p class="lead">Semua nilai di bawah berasal dari tiga huruf di atas. Klik nilai mana pun untuk menyalinnya.</p>
+
+  <h3>Warna</h3>
+  <div class="ramp" id="ramp"></div>
+  <div class="roles" id="roles"></div>
+
+  <h3>Tipografi</h3>
+  <div class="type" id="type"></div>
+
+  <div class="cols">
+    <div>
+      <h3>Spasi</h3>
+      <div class="space" id="space"></div>
+    </div>
+    <div>
+      <h3>Radius</h3>
+      <div class="radii" id="radii"></div>
+      <h3>Elevasi</h3>
+      <div class="lifts" id="lifts"></div>
+    </div>
+  </div>
+
+  <h3>Gerak</h3>
+  <div class="motion" id="motion">
+    <div class="curve"><svg id="curve" role="img" aria-label="Kurva pegas"></svg></div>
+    <div class="race">
+      <div class="lane"><span id="ball"></span></div>
+      <div class="race-row">
+        <button class="btn" type="button" id="replay">Putar lagi</button>
+        <div class="seg" id="feel" role="radiogroup" aria-label="Karakter gerak">
+          <button type="button" role="radio" data-bounce="0">Tenang</button>
+          <button type="button" role="radio" data-bounce="0.4">Lincah</button>
+          <button type="button" role="radio" data-bounce="0.65">Membal</button>
+        </div>
+      </div>
+      <p id="motion-note"></p>
+    </div>
+  </div>
+
+  <h3>Ikon</h3>
+  <p class="lead">Garis 1,75 px di grid 24. Klik untuk menyalin SVG; saat platform Flutter aktif, yang disalin adalah <code>Icon()</code> padanannya.</p>
+  <div class="icons" id="icons"></div>
+</section>
+
+<section class="band install" id="pasang" aria-labelledby="h-pasang">
+  <div class="install-text">
+    <h2 id="h-pasang">Pasang di project</h2>
+    <ol>
+      <li><b>Salin tema.</b> Tempel CSS-nya di stylesheet utama, atau simpan sebagai <code>fms_theme.dart</code> di Flutter.</li>
+      <li><b>Salin komponen.</b> Setiap kode berdiri sendiri: tanpa npm install, tanpa package pihak ketiga.</li>
+      <li><b>Sambungkan data.</b> Isi teks, lalu tangani event atau callback yang tercantum di tab Panduan.</li>
+    </ol>
+    <p>Tanpa tema pun komponen tetap jalan, karena warna, radius, dan kurva yang sedang aktif ikut ditulis di kode yang kamu salin.</p>
+    <p>Mau semuanya sekaligus? Berkas di bawah berisi tema dan seluruh komponen, <code>fms.css</code> dan <code>fms.js</code> untuk Web, <code>fms_ui.dart</code> untuk Flutter.</p>
+    <div class="saves" id="saves"></div>
+  </div>
+  <div class="code" id="theme-code"></div>
+</section>
+</main>
+
+<footer class="license hero-field" id="lisensi" aria-labelledby="h-lisensi">
+  <div>
+    <h2 id="h-lisensi">Lisensi MIT, atas nama FMS Projects</h2>
+    <p>Bebas dipakai, diubah, dan dijual kembali di proyek pribadi maupun komersial. Syaratnya satu: sertakan catatan hak cipta di bawah ini.</p>
+    <button class="btn" type="button" id="copy-license">Salin teks lisensi</button>
+  </div>
+  <pre id="license-text" tabindex="0">MIT License
+
+Copyright (c) 2026 FMS Projects
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</pre>
+</footer>
+
+<dialog id="detail" aria-labelledby="d-name">
+  <div class="d-stage" id="d-stage">
+    <div class="d-tools">
+      <div class="seg" id="d-tone" role="radiogroup" aria-label="Latar pratinjau">
+        <button type="button" role="radio" data-tone="auto">Terang</button>
+        <button type="button" role="radio" data-tone="ink">Gelap</button>
+        <button type="button" role="radio" data-tone="bright">Cerah</button>
+      </div>
+      <button class="icon-btn" type="button" id="d-reload" aria-label="Muat ulang pratinjau"></button>
+    </div>
+    <div class="stage" id="d-host"></div>
+  </div>
+  <div class="d-side">
+    <div class="d-head">
+      <div>
+        <h2 id="d-name" tabindex="-1" autofocus></h2>
+        <p id="d-about"></p>
+      </div>
+      <div class="d-nav">
+        <button class="icon-btn" type="button" id="d-prev" aria-label="Komponen sebelumnya"></button>
+        <button class="icon-btn" type="button" id="d-next" aria-label="Komponen berikutnya"></button>
+        <button class="icon-btn" type="button" id="d-close" aria-label="Tutup"></button>
+      </div>
+    </div>
+    <div class="tabs" id="d-tabs" role="tablist" aria-label="Isi panel">
+      <button type="button" role="tab" id="tab-html" data-tab="html" aria-controls="d-body">HTML</button>
+      <button type="button" role="tab" id="tab-dart" data-tab="dart" aria-controls="d-body">Flutter</button>
+      <button type="button" role="tab" id="tab-guide" data-tab="guide" aria-controls="d-body">Panduan</button>
+      <button type="button" role="tab" id="tab-prompt" data-tab="prompt" aria-controls="d-body">Prompt AI</button>
+    </div>
+    <div class="d-body" id="d-body" role="tabpanel" tabindex="0"></div>
+  </div>
+</dialog>
+
+<dialog id="panel" aria-labelledby="p-title">
+  <div class="p-head">
+    <h2 id="p-title">Tema</h2>
+    <button class="icon-btn" type="button" id="p-close" aria-label="Tutup panel tema"></button>
+  </div>
+  <div class="p-body">
+    <fieldset>
+      <legend>Warna brand</legend>
+      <div class="swatches" id="swatches"></div>
+      <label class="hex"><input type="color" id="brand-pick" aria-label="Pilih warna brand"><input type="text" id="brand-hex" spellcheck="false" maxlength="7" aria-label="Kode hex warna brand" placeholder="#3f3fd4"></label>
+      <p class="hint" id="brand-note"></p>
+    </fieldset>
+    <label class="range">Radius <output id="o-radius"></output><input type="range" id="r-radius" min="0" max="28" step="1"></label>
+    <label class="range">Pantulan <output id="o-bounce"></output><input type="range" id="r-bounce" min="0" max="0.7" step="0.05"></label>
+    <label class="range">Durasi <output id="o-duration"></output><input type="range" id="r-duration" min="200" max="900" step="50"></label>
+    <div class="p-actions">
+      <button class="btn" type="button" data-export="css">Salin CSS</button>
+      <button class="btn" type="button" data-export="flutter">Salin Flutter</button>
+      <button class="btn btn-line" type="button" data-export="tailwind">Tailwind v4</button>
+      <button class="btn btn-line" type="button" data-export="json">JSON</button>
+    </div>
+    <button class="link" type="button" id="theme-reset">Kembalikan ke bawaan</button>
+  </div>
+</dialog>
+
+<div class="snack" id="snack" role="status" aria-live="polite"></div>
+
+<script src="assets/icons.js"></script>
+<script src="assets/catalog.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

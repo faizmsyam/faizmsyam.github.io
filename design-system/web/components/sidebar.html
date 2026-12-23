@@ -1,0 +1,80 @@
+<aside class="fms-side">
+  <button type="button" class="fms-side-toggle" aria-expanded="true" aria-label="Ciutkan menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fms-side-line-a" d="M4 7h16" /><path class="fms-side-line-b" d="M4 12h16" /><path class="fms-side-line-c" d="M4 17h16" /></svg></button>
+  <nav aria-label="Menu samping">
+    <a href="#" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8.5a.5.5 0 0 1-.5.5H15v-6H9v6H4.5a.5.5 0 0 1-.5-.5z"/></svg><span>Ringkasan</span></a>
+    <a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8l4.5 4.5v12a.5.5 0 0 1-.5.5H6a.5.5 0 0 1-.5-.5V4a.5.5 0 0 1 .5-.5zM14 3.5V8h4.5M9 13h6M9 16.5h4"/></svg><span>Dokumen</span><em>12</em></a>
+    <a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M4.5 15.5c3-8 6-11.5 7-9.5s-3.5 9.5-2 9.5 2.5-4 4-4 .5 3.5 2 3.5 2-1.5 3.5-1.5"/></svg><span>Tanda tangan</span></a>
+    <a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-9M12 20V4M19 20v-6"/></svg><span>Laporan</span></a>
+    <a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 19.5c.7-3.4 3.4-5.2 6.5-5.2s5.8 1.8 6.5 5.2M15.5 5.3a3.5 3.5 0 0 1 0 6.4M18 14.7c1.9.8 3.1 2.4 3.5 4.8"/></svg><span>Anggota</span></a>
+  </nav>
+</aside>
+
+<style>
+.fms-side {
+  --brand: var(--fms-brand, #ffb800);
+  --on-brand: var(--fms-on-brand, #2f1c00);
+  --soft: var(--fms-brand-soft, #feecce);
+  --tone: var(--fms-brand-text, #875f00);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --surface: var(--fms-surface, #ffffff);
+  --line: var(--fms-line, #e3ddd3);
+  --r: var(--fms-radius, 14px);
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  box-sizing: border-box;
+  width: 250px;
+  padding: 10px;
+  border-radius: calc(var(--r) + 10px);
+  background: var(--surface);
+  box-shadow: 0 0 0 2px var(--line);
+  color: var(--ink);
+  overflow: hidden;
+  transition: width var(--dur) var(--spring);
+}
+.fms-side.is-small { width: 72px; }
+.fms-side svg { flex: none; width: 25px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.fms-side-toggle { display: grid; place-items: center; width: 52px; height: 48px; padding: 0; border: 0; border-radius: var(--r); background: none; color: inherit; cursor: pointer; }
+.fms-side-toggle path { transform-origin: 4px 12px; transition: transform var(--dur) var(--spring); }
+.fms-side:not(.is-small) .fms-side-line-a { transform: translate(0, 5px) rotate(-40deg) scaleX(.5); }
+.fms-side:not(.is-small) .fms-side-line-c { transform: translate(0, -5px) rotate(40deg) scaleX(.5); }
+.fms-side nav { position: relative; display: grid; gap: 4px; margin-top: 6px; }
+.fms-side nav::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 50px; border-radius: var(--r); background: var(--brand); transform: translateY(var(--y, 0)); transition: transform var(--dur) var(--spring); }
+.fms-side a { position: relative; display: flex; align-items: center; gap: 13px; height: 50px; padding: 0 13px; border-radius: var(--r); color: var(--muted); font-weight: 700; text-decoration: none; white-space: nowrap; transition: color .2s; }
+.fms-side a:hover { color: var(--ink); }
+.fms-side a[aria-current="page"] { color: var(--on-brand); }
+.fms-side span { flex: 1; transition: opacity .2s; }
+.fms-side em { padding: 1px 9px; border-radius: 12px; background: var(--soft); color: var(--tone); font-style: normal; font-size: 13px; transition: transform var(--dur) var(--spring); }
+.fms-side.is-small span { opacity: 0; }
+.fms-side.is-small em { position: absolute; right: 3px; top: 2px; padding: 0 6px; transform: scale(.9); }
+.fms-side :is(a, button):focus-visible { outline: 3px solid var(--tone); outline-offset: -3px; }
+@media (prefers-reduced-motion: reduce) {
+  .fms-side, .fms-side::before, .fms-side::after,
+  .fms-side *, .fms-side ::before, .fms-side ::after { transition-duration: .01ms !important; animation: none !important; }
+}
+</style>
+
+<script>
+for (const side of document.querySelectorAll('.fms-side')) {
+  const toggle = side.querySelector('.fms-side-toggle');
+  const nav = side.querySelector('nav');
+  const place = () => nav.style.setProperty('--y', `${nav.querySelector('[aria-current]').offsetTop}px`);
+
+  toggle.addEventListener('click', () => {
+    const small = side.classList.toggle('is-small');
+    toggle.setAttribute('aria-expanded', !small);
+    toggle.setAttribute('aria-label', small ? 'Lebarkan menu' : 'Ciutkan menu');
+    // The label is invisible when small, so offer it as a native tooltip.
+    for (const link of nav.children) link.title = small ? link.querySelector('span').textContent : '';
+  });
+  nav.addEventListener('click', event => {
+    const link = event.target.closest('a');
+    if (!link) return;
+    if (link.getAttribute('href') === '#') event.preventDefault();
+    nav.querySelector('[aria-current]').removeAttribute('aria-current');
+    link.setAttribute('aria-current', 'page');
+    place();
+  });
+  place();
+}
+</script>

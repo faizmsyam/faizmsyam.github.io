@@ -1,0 +1,73 @@
+<nav class="fms-pages" aria-label="Halaman" data-total="12" data-page="3"></nav>
+
+<style>
+.fms-pages {
+  --brand: var(--fms-brand, #ffb800);
+  --on-brand: var(--fms-on-brand, #2f1c00);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --subtle: var(--fms-subtle, #f9f6f0);
+  --tone: var(--fms-brand-text, #875f00);
+  --r: var(--fms-radius, 14px);
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  --s: clamp(36px, (100vw - 32px) / 7, 46px); /* seven slots fit the narrowest phone */
+  position: relative;
+  display: inline-flex;
+  color: var(--ink);
+}
+.fms-pages::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--s);
+  height: var(--s);
+  border-radius: var(--r);
+  background: var(--brand);
+  transform: translateX(calc(var(--i, 1) * var(--s)));
+}
+.fms-pages.is-ready::before { transition: transform var(--dur) var(--spring); }
+.fms-pages :is(button, span) { position: relative; display: grid; place-items: center; width: var(--s); height: var(--s); padding: 0; border: 0; border-radius: var(--r); background: none; color: inherit; font: inherit; font-weight: 700; font-variant-numeric: tabular-nums; }
+.fms-pages button { cursor: pointer; transition: color .2s, transform var(--dur) var(--spring); }
+.fms-pages button:active { transform: scale(.82); }
+.fms-pages span { color: var(--muted); }
+.fms-pages [aria-current="page"] { color: var(--on-brand); }
+.fms-pages button:disabled { opacity: .35; cursor: not-allowed; }
+.fms-pages button:focus-visible { outline: 3px solid var(--tone); outline-offset: 2px; }
+.fms-pages svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+@media (prefers-reduced-motion: reduce) {
+  .fms-pages, .fms-pages::before, .fms-pages::after,
+  .fms-pages *, .fms-pages ::before, .fms-pages ::after { transition-duration: .01ms !important; animation: none !important; }
+}
+</style>
+
+<script>
+for (const nav of document.querySelectorAll('.fms-pages')) {
+  const total = +nav.dataset.total;
+  let page = +nav.dataset.page;
+  const arrow = dir => `<button type="button" data-to="${page + dir}" aria-label="Halaman ${dir < 0 ? 'sebelumnya' : 'berikutnya'}" ${page + dir < 1 || page + dir > total ? 'disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${dir < 0 ? 'm15 6-6 6 6 6' : 'm9 6 6 6-6 6'}" /></svg></button>`;
+
+  // Always five slots, so the bar never changes width while paging.
+  const slots = () => {
+    if (total <= 5) return Array.from({ length: total }, (_, i) => i + 1);
+    if (page < 4) return [1, 2, 3, 0, total];
+    if (page > total - 3) return [1, 0, total - 2, total - 1, total];
+    return [1, 0, page, 0, total];
+  };
+  const draw = () => {
+    nav.innerHTML = arrow(-1) + slots().map(n => (n ? `<button type="button" data-to="${n}" aria-label="Halaman ${n}" ${n === page ? 'aria-current="page"' : ''}>${n}</button>` : '<span aria-hidden="true">&hellip;</span>')).join('') + arrow(1);
+    nav.style.setProperty('--i', slots().indexOf(page) + 1); // slot 0 is the back arrow
+  };
+  nav.addEventListener('click', event => {
+    const to = +event.target.closest('[data-to]')?.dataset.to;
+    if (!to || to === page) return;
+    page = to;
+    draw();
+    nav.classList.add('is-ready');
+    nav.querySelector('[aria-current]').focus({ preventScroll: true });
+    nav.dispatchEvent(new CustomEvent('fms:change', { bubbles: true, detail: page }));
+  });
+  draw();
+}
+</script>

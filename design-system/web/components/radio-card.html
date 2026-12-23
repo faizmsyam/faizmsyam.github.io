@@ -1,0 +1,64 @@
+<div class="fms-plans" role="radiogroup" aria-labelledby="fms-plans-title">
+  <p id="fms-plans-title">Pilih pengiriman</p>
+  <label><input type="radio" name="fms-plan" value="same"><span>Sampai hari ini<small>Dipesan sebelum 14.00</small></span><b>Rp 25.000</b></label>
+  <label><input type="radio" name="fms-plan" value="next" checked><span>Besok<small>Kamis, 24 Desember</small></span><b>Rp 12.000</b></label>
+  <label><input type="radio" name="fms-plan" value="pickup"><span>Ambil di toko<small>Siap dalam 1 jam</small></span><b>Gratis</b></label>
+</div>
+
+<style>
+.fms-plans {
+  --brand: var(--fms-brand, #ffb800);
+  --on-brand: var(--fms-on-brand, #2f1c00);
+  --soft: var(--fms-brand-soft, #feecce);
+  --tone: var(--fms-brand-text, #875f00);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --line: var(--fms-line, #e3ddd3);
+  --surface: var(--fms-surface, #ffffff);
+  --r: var(--fms-radius, 14px);
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  position: relative;
+  display: grid;
+  gap: 8px;
+  width: min(100% - 32px, 350px);
+  color: var(--ink);
+}
+.fms-plans p { margin: 0 0 2px; font-size: 18px; font-weight: 800; }
+.fms-plans label { position: relative; display: flex; align-items: center; gap: 12px; box-sizing: border-box; min-height: 66px; padding: 8px 17px; border-radius: var(--r); box-shadow: inset 0 0 0 2px var(--line); cursor: pointer; }
+.fms-plans input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.fms-plans span { flex: 1; font-weight: 700; line-height: 1.35; }
+.fms-plans small { display: block; font-size: 14px; font-weight: 500; color: var(--muted); transition: color .2s; }
+.fms-plans b { font-size: 15px; white-space: nowrap; }
+.fms-plans :is(span, small, b) { position: relative; z-index: 1; }
+.fms-plans input:checked ~ :is(span, b) { color: var(--on-brand); }
+.fms-plans input:checked ~ span small { color: inherit; }
+/* One marker glides between the cards instead of switching on and off. */
+.fms-plans-marker { position: absolute; left: 0; right: 0; top: 0; height: var(--h); border-radius: var(--r); background: var(--brand); transform: translateY(var(--y)); }
+.fms-plans.is-ready .fms-plans-marker { transition: transform var(--dur) var(--spring), height .3s; }
+.fms-plans:has(input:focus-visible) .fms-plans-marker { outline: 3px solid var(--tone); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .fms-plans, .fms-plans::before, .fms-plans::after,
+  .fms-plans *, .fms-plans ::before, .fms-plans ::after { transition-duration: .01ms !important; animation: none !important; }
+}
+</style>
+
+<script>
+for (const group of document.querySelectorAll('.fms-plans')) {
+  const marker = Object.assign(document.createElement('i'), { className: 'fms-plans-marker' });
+  group.append(marker);
+
+  const place = () => {
+    const card = group.querySelector('input:checked')?.closest('label');
+    if (!card) return;
+    group.style.setProperty('--y', `${card.offsetTop}px`);
+    group.style.setProperty('--h', `${card.offsetHeight}px`);
+  };
+  group.addEventListener('change', () => {
+    group.classList.add('is-ready');
+    place();
+    group.dispatchEvent(new CustomEvent('fms:change', { bubbles: true, detail: group.querySelector('input:checked').value }));
+  });
+  new ResizeObserver(place).observe(group);
+}
+</script>

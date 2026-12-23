@@ -1,0 +1,60 @@
+<fieldset class="fms-check">
+  <legend>Tutup kasir <output>1 dari 4</output></legend>
+  <div class="fms-check-bar" aria-hidden="true"><i></i></div>
+  <label><input type="checkbox" checked><svg viewBox="0 0 28 28" aria-hidden="true"><path d="m7 14.5 5 5L21.5 9" pathLength="1" /></svg><span>Hitung uang di laci</span></label>
+  <label><input type="checkbox"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="m7 14.5 5 5L21.5 9" pathLength="1" /></svg><span>Cocokkan dengan laporan</span></label>
+  <label><input type="checkbox"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="m7 14.5 5 5L21.5 9" pathLength="1" /></svg><span>Setor ke brankas</span></label>
+  <label><input type="checkbox"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="m7 14.5 5 5L21.5 9" pathLength="1" /></svg><span>Kunci aplikasi</span></label>
+</fieldset>
+
+<style>
+.fms-check {
+  --brand: var(--fms-brand, #ffb800);
+  --on-brand: var(--fms-on-brand, #2f1c00);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --line: var(--fms-line, #e3ddd3);
+  --tone: var(--fms-brand-text, #875f00);
+  --r: var(--fms-radius, 14px);
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  display: grid;
+  width: min(100% - 32px, 320px);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--ink);
+}
+.fms-check legend { display: flex; justify-content: space-between; width: 100%; padding: 0 0 10px; font-size: 18px; font-weight: 800; }
+.fms-check output { font-size: 15px; font-weight: 600; color: var(--muted); }
+.fms-check-bar { height: 8px; margin-bottom: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.fms-check-bar i { display: block; height: 100%; border-radius: inherit; background: var(--brand); transform-origin: 0 50%; transform: scaleX(var(--p, 0)); transition: transform var(--dur) var(--spring); }
+.fms-check label { display: flex; align-items: center; gap: 13px; min-height: 46px; font-weight: 600; cursor: pointer; }
+.fms-check input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.fms-check svg { flex: none; width: 28px; height: 28px; border-radius: max(4px, min(14px, var(--r) * .6)); box-shadow: inset 0 0 0 2.5px var(--line); fill: none; stroke: var(--on-brand); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; transition: background .2s, box-shadow .2s, transform var(--dur) var(--spring); }
+.fms-check path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.fms-check label:active svg { transform: scale(.8); }
+.fms-check span { background: linear-gradient(currentColor, currentColor) 0 56% / 0 2px no-repeat; transition: background-size .35s ease-out, color .3s; }
+.fms-check input:checked ~ svg { background: var(--brand); box-shadow: none; }
+.fms-check input:checked ~ svg path { stroke-dashoffset: 0; transition: stroke-dashoffset .28s ease-out; }
+.fms-check input:checked ~ span { background-size: 100% 2px; color: var(--muted); }
+.fms-check input:focus-visible ~ svg { outline: 3px solid var(--tone); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .fms-check, .fms-check::before, .fms-check::after,
+  .fms-check *, .fms-check ::before, .fms-check ::after { transition-duration: .01ms !important; animation: none !important; }
+}
+</style>
+
+<script>
+for (const list of document.querySelectorAll('.fms-check')) {
+  const boxes = [...list.querySelectorAll('input')];
+  const output = list.querySelector('output');
+  const update = () => {
+    const done = boxes.filter(box => box.checked).length;
+    list.style.setProperty('--p', done / boxes.length);
+    output.textContent = done === boxes.length ? 'Selesai' : `${done} dari ${boxes.length}`;
+  };
+  list.addEventListener('change', update);
+  update();
+}
+</script>

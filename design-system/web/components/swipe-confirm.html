@@ -1,0 +1,136 @@
+<div class="fms-swipe" data-done="Pembayaran diproses" data-reset="2200">
+  <span class="fms-swipe-label">Geser untuk bayar</span>
+  <button class="fms-swipe-thumb" type="button" aria-label="Geser ke kanan, atau tekan Enter, untuk bayar">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="fms-swipe-arrow" d="M5 12h14M13 6l6 6-6 6" /><path class="fms-swipe-check" d="m5 12.5 4.5 4.5L19 7.5" pathLength="1" /></svg>
+  </button>
+</div>
+
+<style>
+.fms-swipe {
+  --brand: var(--fms-brand, #ffb800);
+  --on-brand: var(--fms-on-brand, #2f1c00);
+  --soft: var(--fms-brand-soft, #feecce);
+  --tone: var(--fms-brand-text, #875f00);
+  --ok: var(--fms-success, #16794a);
+  --surface: var(--fms-surface, #ffffff);
+  --r: var(--fms-radius, 14px);
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  --x: 0px;
+  --p: 0;
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: min(100% - 32px, 340px);
+  height: 68px;
+  border-radius: calc(var(--r) + 6px);
+  background: var(--soft);
+  color: var(--tone);
+  overflow: hidden;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: color .3s;
+}
+.fms-swipe::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--x) + 68px);
+  border-radius: inherit;
+  background: var(--brand);
+  transition: background .3s;
+}
+.fms-swipe-label {
+  position: relative;
+  padding-left: 56px;
+  font-weight: 700;
+  opacity: calc(1 - var(--p) * 1.7);
+  -webkit-mask: linear-gradient(100deg, #000 35%, rgb(0 0 0 / .38) 50%, #000 65%) 0 / 300%;
+  mask: linear-gradient(100deg, #000 35%, rgb(0 0 0 / .38) 50%, #000 65%) 0 / 300%;
+  animation: fms-swipe-shine 2.6s linear infinite;
+}
+.fms-swipe-thumb {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r);
+  background: var(--surface);
+  color: var(--tone);
+  transform: translateX(var(--x));
+  cursor: grab;
+  touch-action: pan-y;
+}
+.fms-swipe-thumb:focus-visible { outline: 3px solid var(--tone); outline-offset: -6px; }
+.fms-swipe svg { width: 26px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.fms-swipe .fms-swipe-check { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.fms-swipe:not(.is-dragging)::before { transition: width var(--dur) var(--spring), background .3s; }
+.fms-swipe:not(.is-dragging) .fms-swipe-thumb { transition: transform var(--dur) var(--spring); }
+.fms-swipe[data-state="done"] { color: var(--surface); }
+.fms-swipe[data-state="done"]::before { background: var(--ok); }
+.fms-swipe[data-state="done"] .fms-swipe-label { padding: 0 60px 0 0; opacity: 1; mask: none; -webkit-mask: none; animation: none; }
+.fms-swipe[data-state="done"] .fms-swipe-thumb { color: var(--ok); }
+.fms-swipe[data-state="done"] .fms-swipe-arrow { opacity: 0; }
+.fms-swipe[data-state="done"] .fms-swipe-check { stroke-dashoffset: 0; transition: stroke-dashoffset .4s .1s; }
+@keyframes fms-swipe-shine { from { mask-position: 100%; -webkit-mask-position: 100%; } to { mask-position: 0; -webkit-mask-position: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .fms-swipe, .fms-swipe::before, .fms-swipe::after,
+  .fms-swipe *, .fms-swipe ::before, .fms-swipe ::after { transition-duration: .01ms !important; animation: none !important; }
+}
+</style>
+
+<script>
+for (const track of document.querySelectorAll('.fms-swipe')) {
+  const label = track.querySelector('.fms-swipe-label');
+  const thumb = track.querySelector('.fms-swipe-thumb');
+  const idle = label.textContent;
+  const limit = () => track.clientWidth - thumb.offsetWidth - 12;
+  let origin = null;
+  let x = 0;
+
+  const move = value => {
+    x = Math.min(limit(), Math.max(0, value));
+    track.style.setProperty('--x', `${x}px`);
+    track.style.setProperty('--p', x / limit());
+  };
+  const finish = () => {
+    track.dataset.state = 'done';
+    move(limit());
+    label.textContent = track.dataset.done;
+    track.dispatchEvent(new CustomEvent('fms:confirm', { bubbles: true }));
+    if (!track.dataset.reset) return;
+    setTimeout(() => {
+      delete track.dataset.state;
+      label.textContent = idle;
+      move(0);
+    }, +track.dataset.reset);
+  };
+  const release = () => {
+    if (origin === null) return;
+    origin = null;
+    track.classList.remove('is-dragging');
+    if (x > limit() * 0.82) finish();
+    else move(0);
+  };
+
+  thumb.addEventListener('pointerdown', event => {
+    if (track.dataset.state) return;
+    origin = event.clientX - x;
+    thumb.setPointerCapture(event.pointerId);
+    track.classList.add('is-dragging');
+  });
+  thumb.addEventListener('pointermove', event => origin !== null && move(event.clientX - origin));
+  thumb.addEventListener('pointerup', release);
+  thumb.addEventListener('pointercancel', release);
+  thumb.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && !track.dataset.state) finish();
+  });
+}
+</script>

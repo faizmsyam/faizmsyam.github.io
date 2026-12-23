@@ -1,0 +1,75 @@
+<section class="fms-slides" aria-label="Promo minggu ini">
+  <div class="fms-slides-track" tabindex="0">
+    <article><h3>Kopi kedua gratis</h3><p>Setiap Senin, sampai pukul 11.00</p><i></i><i></i></article>
+    <article><h3>Ongkir Rp 0</h3><p>Belanja minimal Rp 75.000</p><i></i><i></i></article>
+    <article><h3>Bawa gelas sendiri</h3><p>Potongan Rp 3.000 per gelas</p><i></i><i></i></article>
+  </div>
+  <div class="fms-slides-nav">
+    <button type="button" aria-label="Sebelumnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+    <div aria-hidden="true"></div>
+    <button type="button" aria-label="Berikutnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </div>
+</section>
+
+<style>
+.fms-slides {
+  --brand: var(--fms-brand, #ffb800);
+  --on-brand: var(--fms-on-brand, #2f1c00);
+  --soft: var(--fms-brand-soft, #feecce);
+  --tone: var(--fms-brand-text, #875f00);
+  --ink: var(--fms-ink, #241a07);
+  --surface: var(--fms-surface, #ffffff);
+  --line: var(--fms-line, #e3ddd3);
+  --r: var(--fms-radius, 14px);
+  width: 100%;
+  max-width: 460px;
+  contain: inline-size; /* the long track must not widen the page */
+  color: var(--ink);
+}
+.fms-slides-track { display: flex; gap: 12px; padding: 4px 30px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; outline-offset: -3px; }
+.fms-slides-track::-webkit-scrollbar { display: none; }
+.fms-slides article { position: relative; flex: none; box-sizing: border-box; width: 100%; height: 170px; padding: 22px; border-radius: calc(var(--r) * 1.6); background: var(--brand); color: var(--on-brand); overflow: hidden; scroll-snap-align: center; }
+.fms-slides article:nth-child(2) { background: var(--ink); color: var(--surface); }
+.fms-slides article:nth-child(3) { background: var(--soft); color: var(--tone); }
+.fms-slides h3 { position: relative; z-index: 1; margin: 0 0 4px; font-size: 27px; line-height: 1.1; font-weight: 800; letter-spacing: -.025em; }
+.fms-slides p { position: relative; z-index: 1; margin: 0; font-weight: 600; }
+/* The shapes drift at their own speed while the card travels: --s runs from -1 to 1. */
+.fms-slides i { position: absolute; border-radius: 50%; background: currentColor; opacity: .16; }
+.fms-slides i:nth-of-type(1) { right: -34px; bottom: -58px; width: 180px; height: 180px; transform: translateX(calc(var(--s, 0) * 90px)); }
+.fms-slides i:nth-of-type(2) { right: 104px; bottom: 20px; width: 54px; height: 54px; transform: translateX(calc(var(--s, 0) * 260px)); }
+.fms-slides-nav { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 10px; }
+.fms-slides-nav > div { display: flex; gap: 7px; }
+.fms-slides-nav span { width: calc(10px + 24px * var(--on, 0)); height: 10px; border-radius: 5px; background: color-mix(in oklab, var(--ink) calc(24% + 76% * var(--on, 0)), transparent); }
+.fms-slides-nav button { display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: var(--r); background: none; color: inherit; cursor: pointer; }
+.fms-slides button:focus-visible, .fms-slides-track:focus-visible { outline: 3px solid var(--tone); }
+.fms-slides svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+</style>
+
+<script>
+for (const box of document.querySelectorAll('.fms-slides')) {
+  const track = box.querySelector('.fms-slides-track');
+  const slides = [...track.children];
+  const dots = box.querySelector('.fms-slides-nav div');
+  const [back, next] = box.querySelectorAll('.fms-slides-nav button');
+  dots.append(...slides.map(() => document.createElement('span')));
+
+  const step = () => slides[1].offsetLeft - slides[0].offsetLeft;
+  const update = () => {
+    const at = track.scrollLeft / step();
+    slides.forEach((slide, i) => {
+      const away = Math.max(-1, Math.min(1, i - at));
+      slide.style.setProperty('--s', away);
+      dots.children[i].style.setProperty('--on', 1 - Math.abs(away));
+    });
+  };
+  const go = dir => {
+    const at = Math.round(track.scrollLeft / step());
+    const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    track.scrollTo({ left: ((at + dir + slides.length) % slides.length) * step(), behavior: smooth ? 'smooth' : 'auto' });
+  };
+  track.addEventListener('scroll', update, { passive: true });
+  back.addEventListener('click', () => go(-1));
+  next.addEventListener('click', () => go(1));
+  update();
+}
+</script>

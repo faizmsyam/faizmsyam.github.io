@@ -1,0 +1,96 @@
+<div class="fms-count" role="group" aria-label="Jumlah kopi susu" data-min="0" data-max="20">
+  <button type="button" data-step="-1" aria-label="Kurangi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+  <output aria-live="polite"><b>2</b></output>
+  <button type="button" data-step="1" aria-label="Tambah"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+</div>
+
+<style>
+.fms-count {
+  --brand: var(--fms-brand, #ffb800);
+  --on-brand: var(--fms-on-brand, #2f1c00);
+  --ink: var(--fms-ink, #241a07);
+  --subtle: var(--fms-subtle, #f9f6f0);
+  --surface: var(--fms-surface, #ffffff);
+  --tone: var(--fms-brand-text, #875f00);
+  --r: var(--fms-radius, 14px);
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  display: inline-flex;
+  align-items: center;
+  padding: 6px;
+  border-radius: calc(var(--r) + 6px);
+  background: var(--subtle);
+  color: var(--ink);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.fms-count button { display: grid; place-items: center; width: 56px; height: 56px; padding: 0; border: 0; border-radius: var(--r); background: var(--surface); color: inherit; cursor: pointer; touch-action: manipulation; transition: transform var(--dur) var(--spring), opacity .2s; }
+.fms-count button:last-child { background: var(--brand); color: var(--on-brand); }
+.fms-count button:active { transform: scale(.86); transition-duration: 80ms; }
+.fms-count button:disabled { opacity: .4; cursor: not-allowed; }
+.fms-count button:focus-visible { outline: 3px solid var(--tone); outline-offset: 2px; }
+.fms-count svg { width: 26px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
+.fms-count output { display: grid; place-items: center; min-width: 84px; height: 56px; overflow: hidden; font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.fms-count b { grid-area: 1 / 1; }
+.fms-count.is-stuck { animation: fms-count-stuck .3s; }
+@keyframes fms-count-stuck { 30% { transform: translateX(6px); } 70% { transform: translateX(-4px); } }
+@media (prefers-reduced-motion: reduce) {
+  .fms-count, .fms-count::before, .fms-count::after,
+  .fms-count *, .fms-count ::before, .fms-count ::after { transition-duration: .01ms !important; animation: none !important; }
+}
+</style>
+
+<script>
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+for (const box of document.querySelectorAll('.fms-count')) {
+  const output = box.querySelector('output');
+  const [less, more] = box.querySelectorAll('button');
+  const min = +box.dataset.min;
+  const max = +box.dataset.max;
+  let value = +output.textContent;
+  let timer;
+
+  const step = dir => {
+    const next = Math.min(max, Math.max(min, value + dir));
+    if (next === value) {
+      box.classList.remove('is-stuck');
+      void box.offsetWidth;
+      box.classList.add('is-stuck');
+      return clearTimeout(timer);
+    }
+    value = next;
+    const old = output.lastElementChild;
+    const digit = Object.assign(document.createElement('b'), { textContent: value });
+    output.append(digit);
+    const timing = { duration: 260, easing: 'cubic-bezier(.2, .8, .3, 1)', fill: 'both' };
+    if (still) old.remove();
+    else {
+      digit.animate([{ transform: `translateY(${dir * 100}%)` }, { transform: 'none' }], timing);
+      old.animate([{ transform: 'none' }, { transform: `translateY(${dir * -100}%)` }], timing).onfinish = () => old.remove();
+    }
+    less.setAttribute('aria-disabled', value === min);
+    more.setAttribute('aria-disabled', value === max);
+    box.dispatchEvent(new CustomEvent('fms:change', { bubbles: true, detail: value }));
+  };
+
+  for (const button of [less, more]) {
+    const dir = +button.dataset.step;
+    // Hold to repeat, a little faster every time.
+    let held = false;
+    const repeat = wait => {
+      timer = setTimeout(() => {
+        held = true;
+        step(dir);
+        repeat(Math.max(60, wait * 0.85));
+      }, wait);
+    };
+    button.addEventListener('pointerdown', () => {
+      held = false;
+      repeat(420);
+    });
+    for (const type of ['pointerup', 'pointerleave', 'pointercancel']) button.addEventListener(type, () => clearTimeout(timer));
+    button.addEventListener('click', () => held || step(dir));
+  }
+}
+</script>

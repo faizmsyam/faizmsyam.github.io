@@ -1,0 +1,47 @@
+<ol class="fms-track">
+  <li data-done><b>Pesanan dikemas</b><span>Tangerang, 09.12</span></li>
+  <li data-done><b>Diserahkan ke kurir</b><span>Tangerang, 11.40</span></li>
+  <li aria-current="step"><b>Dalam perjalanan</b><span>Perkiraan tiba 14.30 sampai 15.00</span></li>
+  <li><b>Sampai di alamat</b><span>Menunggu</span></li>
+</ol>
+
+<style>
+.fms-track {
+  --brand: var(--fms-brand, #ffb800);
+  --on-brand: var(--fms-on-brand, #2f1c00);
+  --soft: var(--fms-brand-soft, #feecce);
+  --tone: var(--fms-brand-text, #875f00);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --line: var(--fms-line, #e3ddd3);
+  --surface: var(--fms-surface, #ffffff);
+  --r: var(--fms-radius, 14px);
+  width: min(100% - 40px, 320px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink);
+}
+.fms-track li { position: relative; padding: 0 0 22px 46px; color: var(--muted); animation: fms-track-in .4s calc(var(--i, 0) * .16s) ease-out backwards; }
+.fms-track li:nth-child(2) { --i: 1; }
+.fms-track li:nth-child(3) { --i: 2; }
+.fms-track li:nth-child(4) { --i: 3; }
+.fms-track li:last-child { padding-bottom: 0; }
+.fms-track b, .fms-track span { display: block; line-height: 1.4; }
+.fms-track span { font-size: 15px; }
+.fms-track li:is([data-done], [aria-current]) b { color: var(--ink); }
+.fms-track li::before { content: ""; position: absolute; z-index: 1; left: 0; top: 0; box-sizing: border-box; width: 26px; height: 26px; border: 4px solid var(--line); border-radius: max(5px, min(13px, var(--r))); background: var(--surface); }
+.fms-track li:not(:last-child)::after { content: ""; position: absolute; left: 11px; top: 26px; bottom: 0; width: 4px; background: var(--line); }
+.fms-track li[data-done]::before { border-color: var(--brand); background: var(--brand) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 18px no-repeat; }
+/* The finished part of the line pours down from step to step. */
+.fms-track li[data-done]::after { background: linear-gradient(var(--brand), var(--brand)) 0 0 / 100% 100% no-repeat var(--line); animation: fms-track-pour .5s calc(var(--i, 0) * .4s + .3s) ease-in-out backwards; }
+.fms-track li[aria-current]::before { border-color: var(--brand); border-width: 8px; animation: fms-track-pulse 1.8s ease-out infinite; }
+.fms-track li[aria-current] span { color: var(--tone); font-weight: 700; }
+@keyframes fms-track-in { from { opacity: 0; transform: translateX(-12px); } }
+@keyframes fms-track-pour { from { background-size: 100% 0; } }
+@keyframes fms-track-pulse { from { box-shadow: 0 0 0 0 color-mix(in oklab, var(--brand) 60%, transparent); } 70%, to { box-shadow: 0 0 0 16px transparent; } }
+@media (prefers-reduced-motion: reduce) {
+  .fms-track, .fms-track::before, .fms-track::after,
+  .fms-track *, .fms-track ::before, .fms-track ::after { transition-duration: .01ms !important; animation: none !important; }
+}
+</style>

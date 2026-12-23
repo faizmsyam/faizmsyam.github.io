@@ -1,0 +1,8 @@
+{
+  "palette": "kunyit",
+  "brand": null,
+  "radius": 14,
+  "bounce": 0.4,
+  "duration": 450,
+  "flutterImport": "material_ui"
+}

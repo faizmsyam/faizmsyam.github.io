@@ -1,0 +1,103 @@
+<button class="fms-sheet-open" type="button">Bagikan struk</button>
+
+<dialog class="fms-sheet" aria-labelledby="fms-sheet-title">
+  <div class="fms-sheet-grip"><h2 id="fms-sheet-title">Bagikan struk</h2></div>
+  <ul>
+    <li><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m4 7.5 8 6 8-6"/></svg>Kirim ke email</button></li>
+    <li><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>Kirim ke nomor HP</button></li>
+    <li><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5v11M7.5 11l4.5 4.5 4.5-4.5M4.5 15.5v4h15v-4"/></svg>Simpan PDF</button></li>
+    <li><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.5"/><path d="M15.5 8.5V6.5A2.5 2.5 0 0 0 13 4H6.5A2.5 2.5 0 0 0 4 6.5V13a2.5 2.5 0 0 0 2.5 2.5h2"/></svg>Salin tautan</button></li>
+  </ul>
+</dialog>
+
+<style>
+.fms-sheet-open { height: 52px; padding: 0 24px; border: 0; border-radius: var(--fms-radius, 14px); background: var(--fms-brand, #ffb800); color: var(--fms-on-brand, #2f1c00); font: inherit; font-weight: 700; cursor: pointer; }
+.fms-sheet {
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --surface: var(--fms-surface, #ffffff);
+  --subtle: var(--fms-subtle, #f9f6f0);
+  --line: var(--fms-line, #e3ddd3);
+  --tone: var(--fms-brand-text, #875f00);
+  --r: var(--fms-radius, 14px);
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  position: fixed;
+  inset: auto 0 0;
+  box-sizing: border-box;
+  width: min(100%, 460px);
+  max-width: none;
+  margin: 0 auto;
+  /* Extra room below hides the edge while the spring overshoots. */
+  padding: 0 12px 62px;
+  margin-bottom: -48px;
+  border: 0;
+  border-radius: calc(var(--r) * 1.8) calc(var(--r) * 1.8) 0 0;
+  background: var(--surface);
+  color: var(--ink);
+  transform: translateY(100%);
+  transition: transform .26s ease-in, overlay .26s allow-discrete, display .26s allow-discrete;
+}
+.fms-sheet::backdrop { background: rgb(0 0 0 / .55); opacity: 0; transition: opacity .26s, overlay .26s allow-discrete, display .26s allow-discrete; }
+.fms-sheet[open] { transform: translateY(var(--drag, 0px)); }
+.fms-sheet[open]:not(.is-dragging) { transition: transform var(--dur) var(--spring); }
+.fms-sheet[open]::backdrop { opacity: 1; }
+@starting-style {
+  .fms-sheet[open] { transform: translateY(100%); }
+  .fms-sheet[open]::backdrop { opacity: 0; }
+}
+.fms-sheet-grip { padding: 12px 12px 14px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.fms-sheet-grip::before { content: ""; display: block; width: 46px; height: 5px; margin: 0 auto 14px; border-radius: 3px; background: var(--line); }
+.fms-sheet h2 { margin: 0; font-size: 22px; letter-spacing: -.02em; }
+.fms-sheet ul { margin: 0; padding: 0; list-style: none; }
+.fms-sheet li button { display: flex; align-items: center; gap: 14px; width: 100%; height: 56px; padding: 0 12px; border: 0; border-radius: var(--r); background: none; color: inherit; font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.fms-sheet li button:hover { background: var(--subtle); }
+.fms-sheet svg { width: 25px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.fms-sheet button:focus-visible, .fms-sheet-open:focus-visible { outline: 3px solid var(--fms-brand-text, #875f00); outline-offset: -3px; }
+@media (prefers-reduced-motion: reduce) { .fms-sheet, .fms-sheet::backdrop { transition: none !important; } }
+</style>
+
+<script>
+for (const opener of document.querySelectorAll('.fms-sheet-open')) {
+  const sheet = opener.nextElementSibling;
+  const grip = sheet.querySelector('.fms-sheet-grip');
+  let from = null;
+  let last = { y: 0, t: 0 };
+  let speed = 0;
+
+  opener.addEventListener('click', () => {
+    sheet.style.setProperty('--drag', '0px');
+    sheet.showModal();
+  });
+  sheet.addEventListener('click', event => {
+    if (event.target === sheet && event.clientY < sheet.getBoundingClientRect().top) sheet.close();
+    const item = event.target.closest('li button');
+    if (!item) return;
+    sheet.close();
+    sheet.dispatchEvent(new CustomEvent('fms:pick', { bubbles: true, detail: item.textContent.trim() }));
+  });
+
+  grip.addEventListener('pointerdown', event => {
+    from = event.clientY;
+    last = { y: event.clientY, t: event.timeStamp };
+    grip.setPointerCapture(event.pointerId);
+    sheet.classList.add('is-dragging');
+  });
+  grip.addEventListener('pointermove', event => {
+    if (from === null) return;
+    const dy = event.clientY - from;
+    speed = (event.clientY - last.y) / Math.max(1, event.timeStamp - last.t);
+    last = { y: event.clientY, t: event.timeStamp };
+    // Pulling up meets resistance, pulling down follows the finger.
+    sheet.style.setProperty('--drag', `${dy < 0 ? -Math.sqrt(-dy) * 2 : dy}px`);
+  });
+  for (const type of ['pointerup', 'pointercancel']) grip.addEventListener(type, event => {
+    if (from === null) return;
+    const dy = event.clientY - from;
+    from = null;
+    sheet.classList.remove('is-dragging');
+    if (dy > sheet.offsetHeight * 0.35 || (dy > 20 && speed > 0.6)) sheet.close();
+    else sheet.style.setProperty('--drag', '0px');
+  });
+}
+</script>

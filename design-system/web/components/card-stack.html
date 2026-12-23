@@ -1,0 +1,125 @@
+<div class="fms-stack">
+  <div class="fms-stack-cards">
+    <article><small>Cuti tahunan</small><h3>Sinta Maharani</h3><p>28 sampai 31 Desember, 4 hari</p></article>
+    <article><small>Lembur</small><h3>Yoga Saputra</h3><p>Sabtu 26 Desember, 5 jam</p></article>
+    <article><small>Reimburse</small><h3>Dewi Lestari</h3><p>Rp 340.000 untuk ongkos kirim</p></article>
+    <article><small>Cuti sakit</small><h3>Arif Nugroho</h3><p>Hari ini, surat dokter terlampir</p></article>
+  </div>
+  <div class="fms-stack-actions">
+    <button type="button" data-go="-1" aria-label="Tolak"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <button type="button" data-go="1" aria-label="Setujui"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>
+  </div>
+</div>
+
+<style>
+.fms-stack {
+  --brand: var(--fms-brand, #ffb800);
+  --on-brand: var(--fms-on-brand, #2f1c00);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --surface: var(--fms-surface, #ffffff);
+  --line: var(--fms-line, #e3ddd3);
+  --ok: var(--fms-success, #16794a);
+  --bad: var(--fms-danger, #c8232c);
+  --tone: var(--fms-brand-text, #875f00);
+  --r: var(--fms-radius, 14px);
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  width: min(100% - 48px, 300px);
+  color: var(--ink);
+}
+.fms-stack-cards { position: relative; height: 156px; margin-bottom: 38px; }
+.fms-stack article {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  padding: 22px;
+  border-radius: calc(var(--r) * 1.6);
+  background: var(--surface);
+  box-shadow: 0 0 0 2px var(--line);
+  /* --n is the depth in the pile: 0 on top. */
+  transform: translate(var(--x, 0px), calc(var(--n) * 13px)) rotate(var(--turn, 0deg)) scale(calc(1 - var(--n) * .06));
+  z-index: calc(9 - var(--n));
+  opacity: calc(3 - var(--n));
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  transition: transform var(--dur) var(--spring), opacity .25s;
+}
+.fms-stack article.is-dragging { transition: none; cursor: grabbing; }
+.fms-stack article.is-thrown { transition: transform .3s ease-in, opacity .3s; opacity: 0; z-index: 10; }
+.fms-stack article::after { content: attr(data-word); position: absolute; right: 18px; top: 18px; padding: 3px 11px; border-radius: 9px; background: var(--c, transparent); color: var(--surface); font-weight: 800; opacity: var(--o, 0); }
+.fms-stack small { font-size: 15px; font-weight: 700; color: var(--tone); }
+.fms-stack h3 { margin: 4px 0; font-size: 24px; letter-spacing: -.02em; }
+.fms-stack p { margin: 0; color: var(--muted); }
+.fms-stack-actions { display: flex; justify-content: center; gap: 18px; }
+.fms-stack button { display: grid; place-items: center; width: 60px; height: 60px; padding: 0; border: 0; border-radius: calc(var(--r) * 1.4); background: var(--bad); color: var(--surface); cursor: pointer; transition: transform var(--dur) var(--spring); }
+.fms-stack button[data-go="1"] { background: var(--ok); }
+.fms-stack button:active { transform: scale(.86); }
+.fms-stack button:focus-visible { outline: 3px solid var(--tone); outline-offset: 3px; }
+.fms-stack svg { width: 28px; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+@media (prefers-reduced-motion: reduce) {
+  .fms-stack, .fms-stack::before, .fms-stack::after,
+  .fms-stack *, .fms-stack ::before, .fms-stack ::after { transition-duration: .01ms !important; animation: none !important; }
+}
+</style>
+
+<script>
+for (const stack of document.querySelectorAll('.fms-stack')) {
+  const pile = stack.querySelector('.fms-stack-cards');
+  const order = () => [...pile.children].forEach((card, n) => card.style.setProperty('--n', Math.min(n, 3)));
+
+  const lean = (card, x) => {
+    const yes = x > 0;
+    card.dataset.word = yes ? 'Setuju' : 'Tolak';
+    for (const [name, value] of [['--x', `${x}px`], ['--turn', `${x / 16}deg`], ['--o', Math.min(1, Math.abs(x) / 70)], ['--c', yes ? 'var(--ok)' : 'var(--bad)']]) card.style.setProperty(name, value);
+  };
+  const answer = (card, dir) => {
+    card.classList.add('is-thrown');
+    lean(card, dir * 420);
+    stack.dispatchEvent(new CustomEvent('fms:answer', { bubbles: true, detail: { approved: dir > 0, title: card.querySelector('h3').textContent } }));
+    setTimeout(() => {
+      // Demo: the card returns to the bottom. Real one: card.remove().
+      card.classList.remove('is-thrown');
+      card.classList.add('is-dragging');
+      lean(card, 0);
+      pile.append(card);
+      order();
+      void card.offsetWidth;
+      card.classList.remove('is-dragging');
+    }, 300);
+    [...pile.children].slice(1).forEach((other, n) => other.style.setProperty('--n', Math.min(n, 3)));
+  };
+
+  for (const card of pile.children) {
+    let from = null;
+    let x = 0;
+    card.addEventListener('pointerdown', event => {
+      if (card !== pile.firstElementChild || card.classList.contains('is-thrown')) return;
+      from = event.clientX;
+      card.setPointerCapture(event.pointerId);
+      card.classList.add('is-dragging');
+    });
+    card.addEventListener('pointermove', event => {
+      if (from === null) return;
+      x = event.clientX - from;
+      lean(card, x);
+    });
+    for (const type of ['pointerup', 'pointercancel']) card.addEventListener(type, () => {
+      if (from === null) return;
+      from = null;
+      card.classList.remove('is-dragging');
+      if (Math.abs(x) > 90) answer(card, Math.sign(x));
+      else lean(card, 0);
+      x = 0;
+    });
+  }
+  stack.addEventListener('click', event => {
+    const dir = +event.target.closest('[data-go]')?.dataset.go;
+    const card = pile.firstElementChild;
+    if (dir && !card.classList.contains('is-thrown')) answer(card, dir);
+  });
+  order();
+}
+</script>
