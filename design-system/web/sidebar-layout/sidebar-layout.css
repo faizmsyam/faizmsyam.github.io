@@ -1,0 +1,54 @@
+.fms-aside {
+  --brand: var(--fms-brand, #ffb800);
+  --soft: var(--fms-brand-soft, #feecce);
+  --tone: var(--fms-brand-text, #875f00);
+  --ink: var(--fms-ink, #241a07);
+  --subtle: var(--fms-subtle, #f9f6f0);
+  --line: var(--fms-line, #e3ddd3);
+  --r: var(--fms-button-radius, var(--fms-radius, 14px));
+  --text: var(--fms-text, 16px);
+  --heavy: var(--fms-heavy, 800);
+  --bold: var(--fms-bold, 700);
+  --semi: var(--fms-semi, 600);
+  --btn-h: var(--fms-button-h, 48px);
+  --btn-pad: var(--fms-button-pad, 22px);
+  --box-pad: var(--fms-box-pad, 18px);
+  --check: var(--fms-check, 28px);
+  --gap: var(--fms-gap, 10px);
+  --rx: var(--fms-box-radius, calc(var(--fms-radius, 14px) * 1.5));
+  --ring: var(--fms-ring, 3px);
+  --side: 190px;
+  --space: calc(var(--gap) * 2);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space);
+  width: 100%;
+  color: var(--ink);
+  font-size: var(--text);
+  text-align: left;
+  line-height: 1.5;
+}
+/* The side asks for its width; the content wants 60% of the row and wraps below when it cannot get it. */
+.fms-aside > aside { flex: 1 1 var(--side); position: sticky; top: 0; box-sizing: border-box; min-width: 0; padding: var(--box-pad); border-radius: var(--rx); background: var(--subtle); transition: margin .32s cubic-bezier(.3, 1, .4, 1), opacity .2s, visibility 0s .32s; }
+.fms-aside > div { flex: 999 1 0; min-width: min(100%, 60%); }
+.fms-aside[data-end] { flex-direction: row-reverse; }
+.fms-aside h2 { margin: 0; font-size: calc(var(--text) * 1.5); font-weight: var(--heavy); line-height: 1.25; }
+.fms-aside h3 { margin: 0 0 6px; font-size: var(--text); font-weight: var(--bold); line-height: 1.4; }
+.fms-aside label { display: flex; align-items: center; gap: 10px; min-height: 36px; cursor: pointer; }
+.fms-aside input { flex: none; width: calc(var(--check) - 8px); height: calc(var(--check) - 8px); margin: 0; accent-color: var(--tone); }
+.fms-aside header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; min-height: var(--btn-h); margin: 0 0 6px; }
+.fms-aside header button { min-height: calc(var(--btn-h) - 10px); padding: 0 calc(var(--btn-pad) - 8px); border: 0; border-radius: var(--r); background: var(--soft); color: var(--tone); font: inherit; font-size: calc(var(--text) - 1px); font-weight: var(--semi); cursor: pointer; }
+.fms-aside header button:hover { background: color-mix(in oklab, var(--brand) 26%, var(--soft)); }
+.fms-aside :is(button, input):focus-visible { outline: var(--ring) solid var(--tone); outline-offset: 2px; }
+.fms-aside p { display: flex; justify-content: space-between; gap: 12px; margin: 0; padding: 12px 0; border-top: 1px solid var(--line); }
+.fms-aside p b { font-weight: var(--semi); white-space: nowrap; }
+/* Hidden: the side slides under the edge and gives its room away. */
+.fms-aside.is-alone { overflow-x: clip; }
+.fms-aside.is-alone > aside { flex: 0 0 auto; width: var(--side); margin-left: calc((var(--side) + var(--space)) * -1); opacity: 0; visibility: hidden; }
+.fms-aside.is-alone[data-end] > aside { margin: 0 calc((var(--side) + var(--space)) * -1) 0 0; }
+.fms-aside.is-alone > div { min-width: 100%; }
+@media (prefers-reduced-motion: reduce) {
+  .fms-aside, .fms-aside::before, .fms-aside::after,
+  .fms-aside *, .fms-aside ::before, .fms-aside ::after { transition: none !important; animation: none !important; }
+}

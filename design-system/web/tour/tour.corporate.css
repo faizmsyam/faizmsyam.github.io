@@ -1,0 +1,16 @@
+/* names */
+.fms-tour {
+  --semi: var(--fms-semi, 500);
+}
+.fms-tour header { padding: 5px; border-radius: calc(var(--rr) + 3px); }
+.fms-tour header button { width: 36px; height: 36px; }
+.fms-tour input { height: 34px; }
+.fms-tour svg { width: 18px; stroke-width: 1.9; }
+.fms-tour-light { border-radius: var(--rr); box-shadow: 0 0 0 200vmax rgb(0 0 0 / .5); }
+.fms-tour-light::after { box-shadow: 0 0 0 2px var(--brand); animation: none; }
+.fms-tour-card b { font-size: var(--text); font-weight: var(--semi); }
+.fms-tour-card p { font-size: calc(var(--text) - 1px); }
+.fms-tour [data-start], .fms-tour-card footer button { font-weight: var(--semi); }
+.fms-tour-card footer button { font-size: calc(var(--text) - 1px); }
+.fms-tour-card footer i { width: 6px; height: 6px; }
+.fms-tour-card footer i.is-now { width: 16px; }

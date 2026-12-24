@@ -1,0 +1,38 @@
+.fms-footer {
+  --brand: var(--fms-brand, #ffb800);
+  --ink: var(--fms-ink, #241a07);
+  --surface: var(--fms-surface, #ffffff);
+  --text: var(--fms-text, 16px);
+  --heavy: var(--fms-heavy, 800);
+  --bold: var(--fms-bold, 700);
+  --line-w: var(--fms-line-w, 2px);
+  --motion: var(--fms-motion, 1);
+  --ring: var(--fms-ring, 3px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 26px 22px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 30px 28px 18px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: calc(var(--text) - 1px);
+  line-height: 1.5;
+}
+.fms-footer > div { flex: 2 1 230px; min-width: 0; }
+.fms-footer b { display: inline-flex; font-size: calc(var(--text) + 14px); font-weight: var(--heavy); line-height: 1; letter-spacing: -.03em; cursor: default; }
+/* Every letter jumps when the pointer touches it. */
+.fms-footer b i { font-style: normal; color: var(--brand); white-space: pre; transition: transform .7s cubic-bezier(.3, 1.8, .4, 1); }
+.fms-footer b i:hover { transform: translateY(calc(-12px * var(--motion))) rotate(calc(-7deg * var(--motion))); transition-duration: .1s; }
+.fms-footer p { margin: 10px 0 0; max-width: 34ch; color: color-mix(in oklab, var(--surface) 78%, var(--ink)); }
+.fms-footer nav { flex: 1 1 108px; display: grid; align-content: start; justify-items: start; gap: 2px; }
+.fms-footer h3 { margin: 0 0 5px; font-size: var(--text); font-weight: var(--bold); line-height: 1.5; }
+.fms-footer a { padding: 3px 0; color: color-mix(in oklab, var(--surface) 84%, var(--ink)); text-decoration: none; }
+.fms-footer a:hover { color: var(--surface); text-decoration: underline; text-underline-offset: 4px; }
+.fms-footer a:focus-visible { outline: var(--ring) solid var(--brand); outline-offset: 2px; border-radius: 3px; }
+.fms-footer > p { flex: 1 0 100%; max-width: none; margin: 0; padding-top: 14px; border-top: var(--line-w) solid color-mix(in oklab, var(--surface) 20%, var(--ink)); font-size: calc(var(--text) - 2px); }
+.fms-footer > p a { margin-left: 14px; text-decoration: underline; text-underline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) {
+  .fms-footer, .fms-footer::before, .fms-footer::after,
+  .fms-footer *, .fms-footer ::before, .fms-footer ::after { transition: none !important; animation: none !important; }
+}

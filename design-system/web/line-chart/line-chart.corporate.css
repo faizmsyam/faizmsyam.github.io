@@ -1,0 +1,14 @@
+/* names */
+.fms-line {
+  --semi: var(--fms-semi, 500);
+  --rs: var(--fms-small-radius, calc(var(--fms-radius, 6px) * .6));
+}
+.fms-line figcaption { font-size: var(--text); font-weight: var(--semi); }
+.fms-line-plot, .fms-line-key { --main: var(--brand); }
+.fms-line-main { stroke-width: 2; }
+.fms-line-area { opacity: .1; }
+.fms-line-past { stroke-width: 1.5; stroke-dasharray: 4 4; stroke-linecap: butt; }
+.fms-line-dot { r: 4px; fill: var(--surface); stroke-width: 2; }
+.fms-line-key i { border-top-width: 2px; }
+.fms-line-key b { font-weight: var(--semi); }
+.fms-line-tip { padding: 7px 10px; border-radius: max(4px, var(--rs)); font-size: calc(var(--text) - 3px); }

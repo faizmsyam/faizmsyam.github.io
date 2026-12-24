@@ -1,0 +1,13 @@
+/* names */
+.fms-banner {
+  --soft: var(--fms-brand-soft, #e5efff);
+  --line: var(--fms-line, #dcdee1);
+  --semi: var(--fms-semi, 500);
+}
+.fms-banner { --back: var(--soft); --front: var(--ink); min-height: calc(var(--btn-h) - 2px); padding-block: 2px; border-bottom: 1px solid var(--line); }
+.fms-banner[data-tone="ink"] { --back: var(--ink); --front: var(--surface); }
+.fms-banner[data-tone="warn"] { --back: color-mix(in oklab, var(--warn) 14%, var(--surface)); --front: var(--ink); }
+.fms-banner[data-tone="bad"] { --back: color-mix(in oklab, var(--bad) 13%, var(--surface)); --front: var(--ink); }
+.fms-banner b, .fms-banner a { font-weight: var(--semi); }
+.fms-banner button { width: 32px; height: 32px; }
+.fms-banner svg { width: 17px; stroke-width: 2; }

@@ -30,6 +30,7 @@
   width: min(100% - 32px, 280px);
   color: var(--ink);
   font-size: var(--text);
+  line-height: 1.5;
 }
 .fms-color > label:first-child, .fms-color > span:first-child { font-weight: var(--bold); }
 .fms-color-box {
@@ -49,7 +50,7 @@
 .fms-color-box > button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: var(--field-h); padding: 0 var(--field-pad) 0 8px; border-radius: var(--r); font-weight: var(--semi); text-align: left; }
 .fms-color-box > button:focus-visible { outline: 0; }
 .fms-color-chip { width: calc(var(--field-h) - 18px); height: calc(var(--field-h) - 18px); border-radius: max(calc(var(--r) - 6px), 3px); background: var(--now); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .14); }
-.fms-color code { font: 500 calc(var(--text) - 1px) ui-monospace, Menlo, monospace; }
+.fms-color code { color: inherit; font: 500 calc(var(--text) - 1px) ui-monospace, Menlo, monospace; }
 .fms-color-pop {
   position: absolute;
   z-index: 10;
@@ -68,7 +69,7 @@
 }
 .fms-color.is-open .fms-color-pop { visibility: visible; opacity: 1; transform: none; transition: transform var(--dur) var(--spring), opacity .14s; }
 .fms-color.is-up .fms-color-pop { top: auto; bottom: calc(100% + 6px); transform-origin: 50% 100%; }
-.fms-color-pop { display: grid; gap: 12px; width: 100%; padding: 12px; }
+.fms-color-pop { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; width: 100%; padding: 12px; }
 /* Left to right is saturation, bottom to top is brightness. */
 .fms-color-area { position: relative; height: 150px; border-radius: var(--rb); background: linear-gradient(transparent, #000), linear-gradient(90deg, #fff, hsl(var(--hue) 100% 50%)); cursor: crosshair; touch-action: none; }
 .fms-color-area i { position: absolute; left: calc(var(--sx) * 100%); top: calc(100% - var(--sy) * 100%); width: 24px; height: 24px; margin: -12px; box-sizing: border-box; border: 3px solid #fff; border-radius: 50%; background: var(--now); box-shadow: 0 0 0 1.5px rgb(0 0 0 / .45); transition: scale var(--dur) var(--spring); }
@@ -91,5 +92,5 @@
 .fms-color-swatches [aria-pressed="true"] { scale: .82; box-shadow: 0 0 0 3px var(--surface), 0 0 0 5.5px var(--ink); }
 @media (prefers-reduced-motion: reduce) {
   .fms-color, .fms-color::before, .fms-color::after,
-  .fms-color *, .fms-color ::before, .fms-color ::after { transition-duration: .01ms !important; animation: none !important; }
+  .fms-color *, .fms-color ::before, .fms-color ::after { transition: none !important; animation: none !important; }
 }

@@ -17,6 +17,7 @@
   width: min(100% - 28px, 360px);
   min-height: 132px;
   color: var(--on-brand);
+  line-height: 1.5;
 }
 .fms-voucher > * { background: var(--brand); }
 /* Each half has two bites taken out of its corners, so together they look perforated. */

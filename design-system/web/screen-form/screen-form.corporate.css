@@ -1,0 +1,13 @@
+.fms-page-form h1 { font-size: calc(var(--text) * 1.35); font-weight: var(--semi); letter-spacing: -.01em; }
+.fms-page-form header p { font-size: calc(var(--text) - 1px); }
+.fms-page-form legend { font-size: var(--text); font-weight: var(--semi); }
+.fms-page-form fieldset { gap: 5px; margin-bottom: 18px; }
+.fms-page-form label { font-size: calc(var(--text) - 1px); font-weight: var(--semi); }
+.fms-page-form [data-check] { min-height: 32px; font-weight: 400; }
+.fms-page-form [type="checkbox"] { width: var(--check); height: var(--check); }
+.fms-page-form figure { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.fms-page-form figure i { background: var(--subtle); }
+.fms-page-form figure b, .fms-page-form figure span { font-weight: var(--semi); }
+.fms-page-form figure small { background: var(--subtle); }
+.fms-page-form button { font-size: calc(var(--text) - 1px); font-weight: var(--semi); }
+.fms-page-form button[type="reset"] { box-shadow: inset 0 0 0 1px var(--line); }

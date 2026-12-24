@@ -125,6 +125,7 @@ class FmsPopover extends StatefulWidget {
     required this.child,
     this.width,
     this.padding,
+    this.arrow = false,
   });
 
   final bool open;
@@ -137,6 +138,9 @@ class FmsPopover extends StatefulWidget {
   /// Lebar panel. Kosong berarti selebar [child].
   final double? width;
   final EdgeInsetsGeometry? padding;
+
+  /// Panel di tengah [child] dengan panah yang menunjuk ke sana.
+  final bool arrow;
 
   @override
   State<FmsPopover> createState() => _FmsPopoverState();
@@ -155,6 +159,8 @@ class _FmsPopoverState extends State<FmsPopover>
   );
   bool _up = false;
   Offset _shift = Offset.zero;
+
+  double get _gap => widget.arrow ? 12 : 6;
 
   @override
   void initState() {
@@ -212,10 +218,13 @@ class _FmsPopoverState extends State<FmsPopover>
     setState(() {
       _up = room < 14 && at.dy > panel.size.height + 14;
       // With no room on either side it slides over its own field.
+      final double left = widget.arrow
+          ? at.dx + (box.size.width - panel.size.width) / 2
+          : at.dx;
       _shift = Offset(
         math.max(
-          8 - at.dx,
-          math.min(0, view.size.width - 8 - at.dx - panel.size.width),
+          8 - left,
+          math.min(0, view.size.width - 8 - left - panel.size.width),
         ),
         _up ? 0 : math.max(math.min(0, room - 14), 8 - low),
       );
@@ -241,17 +250,23 @@ class _FmsPopoverState extends State<FmsPopover>
                 OverlayPortal(
                   controller: _portal,
                   overlayChildBuilder: (BuildContext context) => Positioned(
-                    width: widget.width ?? box.maxWidth,
+                    left: widget.arrow ? 0 : null,
+                    top: widget.arrow ? 0 : null,
+                    width: widget.arrow
+                        ? widget.width
+                        : widget.width ?? box.maxWidth,
                     child: CompositedTransformFollower(
                       link: _link,
                       showWhenUnlinked: false,
-                      targetAnchor: _up
-                          ? Alignment.topLeft
-                          : Alignment.bottomLeft,
-                      followerAnchor: _up
-                          ? Alignment.bottomLeft
-                          : Alignment.topLeft,
-                      offset: Offset(0, _up ? -6 : 6) + _shift,
+                      targetAnchor: Alignment(
+                        widget.arrow ? 0 : -1,
+                        _up ? -1 : 1,
+                      ),
+                      followerAnchor: Alignment(
+                        widget.arrow ? 0 : -1,
+                        _up ? 1 : -1,
+                      ),
+                      offset: Offset(0, _up ? -_gap : _gap) + _shift,
                       child: TapRegion(
                         groupId: _group,
                         child: AnimatedBuilder(
@@ -283,16 +298,18 @@ class _FmsPopoverState extends State<FmsPopover>
                               maxHeight:
                                   MediaQuery.sizeOf(context).height - 16,
                             ),
-                            decoration: BoxDecoration(
+                            decoration: ShapeDecoration(
                               color: c.surface,
-                              borderRadius: BorderRadius.circular(
-                                fms.boxRadius,
+                              shape: FmsArrowBorder(
+                                radius: fms.boxRadius,
+                                side: BorderSide(
+                                  color: c.outlineVariant,
+                                  width: fms.line,
+                                ),
+                                up: !_up,
+                                at: widget.arrow ? -_shift.dx : null,
                               ),
-                              border: Border.all(
-                                color: c.outlineVariant,
-                                width: fms.line,
-                              ),
-                              boxShadow: fms.lift(),
+                              shadows: fms.lift(),
                             ),
                             child: Material(
                               type: MaterialType.transparency,
@@ -316,6 +333,64 @@ class _FmsPopoverState extends State<FmsPopover>
       ),
     );
   }
+}
+
+/// Sudut tumpul dengan panah kecil di sisi atas atau bawah.
+class FmsArrowBorder extends ShapeBorder {
+  const FmsArrowBorder({
+    required this.radius,
+    this.side = BorderSide.none,
+    this.up = true,
+    this.at,
+  });
+
+  final double radius;
+  final BorderSide side;
+
+  /// Panah di sisi atas. false berarti di sisi bawah.
+  final bool up;
+
+  /// Letak panah dari tengah. Kosong berarti tanpa panah.
+  final double? at;
+
+  @override
+  EdgeInsetsGeometry get dimensions => EdgeInsets.all(side.width);
+
+  @override
+  Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
+      getOuterPath(rect.deflate(side.width), textDirection: textDirection);
+
+  @override
+  Path getOuterPath(Rect rect, {TextDirection? textDirection}) {
+    final double corner = math.min(radius, rect.shortestSide / 2);
+    final Path box = Path()
+      ..addRRect(RRect.fromRectAndRadius(rect, Radius.circular(corner)));
+    if (at == null) return box;
+    // Never on the rounded corner, where it would come loose.
+    final double room = math.max(0, rect.width / 2 - corner - 9);
+    final double x = rect.center.dx + at!.clamp(-room, room);
+    final double y = up ? rect.top + 1 : rect.bottom - 1;
+    final Path tip = Path()
+      ..moveTo(x - 9, y)
+      ..quadraticBezierTo(x - 3, y, x, up ? y - 9 : y + 9)
+      ..quadraticBezierTo(x + 3, y, x + 9, y)
+      ..close();
+    return Path.combine(PathOperation.union, box, tip);
+  }
+
+  @override
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {
+    if (side.style == BorderStyle.none || side.width == 0) return;
+    canvas.drawPath(getOuterPath(rect.deflate(side.width / 2)), side.toPaint());
+  }
+
+  @override
+  ShapeBorder scale(double t) => FmsArrowBorder(
+    radius: radius * t,
+    side: side.scale(t),
+    up: up,
+    at: at == null ? null : at! * t,
+  );
 }
 
 /// Kotak centang. null berarti sebagian, digambar sebagai strip.
@@ -1226,4 +1301,29 @@ class FmsMatch extends StatelessWidget {
       overflow: TextOverflow.ellipsis,
     );
   }
+}
+
+/// Arti warna: merek, berhasil, perlu perhatian, bermasalah, atau netral.
+enum FmsTone {
+  brand,
+  ok,
+  warn,
+  bad,
+  muted;
+
+  /// Warna teks dan ikon untuk arti ini, cukup kontras di atas permukaan.
+  Color of(ColorScheme c) {
+    final bool dark = c.brightness == Brightness.dark;
+    return switch (this) {
+      FmsTone.brand => c.onPrimaryContainer,
+      FmsTone.ok => dark ? const Color(0xFF5FD697) : const Color(0xFF16794A),
+      FmsTone.warn => dark ? const Color(0xFFFFC65C) : const Color(0xFF9A5700),
+      FmsTone.bad => c.error,
+      FmsTone.muted => c.onSurfaceVariant,
+    };
+  }
+
+  /// Latar lembut untuk teks berwarna [of].
+  Color fill(ColorScheme c) =>
+      Color.alphaBlend(of(c).withValues(alpha: 0.11), c.surface);
 }

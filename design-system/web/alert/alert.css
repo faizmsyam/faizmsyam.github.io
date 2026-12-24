@@ -23,6 +23,7 @@
   color: var(--ink);
   overflow: hidden;
   transition: height .3s cubic-bezier(.3, .9, .3, 1), margin .3s, opacity .2s, transform .3s ease-in;
+  line-height: 1.5;
 }
 .fms-alert[data-tone="success"] { --c: var(--ok); }
 .fms-alert[data-tone="warning"] { --c: var(--warn); }

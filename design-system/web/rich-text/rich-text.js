@@ -108,7 +108,10 @@ for (const root of document.querySelectorAll('.fms-editor')) {
         link.hidden = false;
         return address.focus();
       }
-    } else doc.execCommand(name);
+    } else {
+      doc.execCommand(name);
+      if (select().isCollapsed) return paint(); // nothing changed yet, the next letters will
+    }
     save();
   };
   const apply = () => {
@@ -155,11 +158,12 @@ for (const root of document.querySelectorAll('.fms-editor')) {
     }
   });
   page.addEventListener('input', save);
+  const keys = { b: 'bold', i: 'italic', k: 'link' };
   page.addEventListener('keydown', event => {
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
-      event.preventDefault();
-      run('link');
-    }
+    const name = (event.ctrlKey || event.metaKey) && !event.altKey && keys[event.key.toLowerCase()];
+    if (!name) return;
+    event.preventDefault();
+    run(name);
   });
   page.addEventListener('paste', event => {
     event.preventDefault();

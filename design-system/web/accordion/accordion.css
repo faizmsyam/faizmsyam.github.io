@@ -17,6 +17,7 @@
   width: min(100% - 32px, 370px);
   color: var(--ink);
   interpolate-size: allow-keywords;
+  line-height: 1.5;
 }
 .fms-fold details { border-radius: var(--r); background: var(--soft); transition: background .25s; }
 .fms-fold summary { position: relative; display: flex; align-items: center; min-height: calc(var(--btn-h) + 6px); padding: 0 56px 0 var(--field-pad); font-weight: var(--bold); list-style: none; cursor: pointer; }

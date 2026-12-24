@@ -29,6 +29,7 @@
   width: min(100% - 32px, 560px);
   color: var(--ink);
   font-size: var(--text);
+  line-height: 1.5;
 }
 .fms-transfer select { display: none; }
 .fms-transfer-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; }
@@ -64,5 +65,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .fms-transfer, .fms-transfer::before, .fms-transfer::after,
-  .fms-transfer *, .fms-transfer ::before, .fms-transfer ::after { transition-duration: .01ms !important; animation: none !important; }
+  .fms-transfer *, .fms-transfer ::before, .fms-transfer ::after { transition: none !important; animation: none !important; }
 }

@@ -1,0 +1,4 @@
+.fms-confirm svg { width: 18px; }
+.fms-confirm-ask { padding: 6px 6px 6px 14px; border-radius: calc(var(--rr) + 2px); font-size: calc(var(--text) - 1px); font-weight: 400; }
+.fms-confirm-ask button { min-height: calc(var(--btn-h) - 8px); padding: 0 12px; border-radius: calc(var(--r) - 2px); font-weight: var(--semi); }
+.fms-confirm-list li { font-weight: 400; }

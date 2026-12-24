@@ -25,9 +25,10 @@
   background: var(--surface);
   box-shadow: 0 0 0 var(--line-w) var(--line);
   color: var(--ink);
+  line-height: 1.5;
 }
 .fms-date header { display: flex; align-items: center; justify-content: space-between; }
-.fms-date h3 { margin: 0; font-size: calc(var(--text) + 1px); font-weight: var(--heavy); }
+.fms-date h3 { margin: 0; font-size: calc(var(--text) + 1px); font-weight: var(--heavy); line-height: 1.5; }
 .fms-date button { padding: 0; border: 0; border-radius: var(--r); background: none; color: inherit; font: inherit; cursor: pointer; }
 .fms-date header button { display: grid; place-items: center; width: calc(var(--btn-h) - 4px); height: calc(var(--btn-h) - 4px); }
 .fms-date header button:hover { background: var(--soft); color: var(--tone); }

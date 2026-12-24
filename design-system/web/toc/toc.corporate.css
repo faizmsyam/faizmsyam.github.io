@@ -1,0 +1,5 @@
+.fms-toc nav::before { border-radius: 0; }
+.fms-toc nav a, .fms-toc nav a[aria-current] { font-weight: 400; }
+.fms-toc nav a[aria-current] { color: var(--tone); font-weight: var(--semi); }
+.fms-toc h3 { font-size: calc(var(--text) + 1px); font-weight: var(--semi); }
+.fms-toc h4 { font-weight: var(--semi); }

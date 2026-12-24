@@ -1,0 +1,17 @@
+/* names */
+.fms-data {
+  --rr: var(--fms-radius, 6px);
+}
+.fms-data { border-radius: calc(var(--rr) + 2px); }
+.fms-data-top b { font-size: var(--text); font-weight: var(--semi); }
+.fms-data :is(input[type="search"], select) { height: calc(var(--btn-h) - 6px); padding: 0 9px; background: var(--surface); box-shadow: inset 0 0 0 var(--line-w) var(--field-edge); font-size: calc(var(--text) - 1px); }
+.fms-data th button { font-size: calc(var(--text) - 2px); font-weight: var(--semi); }
+.fms-data td { font-size: calc(var(--text) - 1px); }
+.fms-data td:nth-child(2) { font-weight: var(--semi); }
+.fms-data-tag { min-height: 21px; padding: 0 7px; gap: 5px; border-radius: max(3px, min(var(--rs), 10px)); font-size: calc(var(--text) - 3px); font-weight: var(--semi); }
+.fms-data-tag::before { width: 6px; height: 6px; border-width: 1.5px; }
+.fms-data-foot { font-size: calc(var(--text) - 2px); }
+.fms-data-foot svg { width: 17px; stroke-width: 2; }
+.fms-data [data-bulk] { min-height: 56px; }
+.fms-data [data-bulk] :is(span, button) { font-size: calc(var(--text) - 1px); font-weight: var(--semi); }
+@media (pointer: coarse) { .fms-data :is(input[type="search"], select) { font-size: 16px; } }

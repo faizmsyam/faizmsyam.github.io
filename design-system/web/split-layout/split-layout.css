@@ -1,0 +1,47 @@
+.fms-duo {
+  --brand: var(--fms-brand, #ffb800);
+  --on-brand: var(--fms-on-brand, #2f1c00);
+  --tone: var(--fms-brand-text, #875f00);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --surface: var(--fms-surface, #ffffff);
+  --r: var(--fms-button-radius, var(--fms-radius, 14px));
+  --rr: var(--fms-radius, 14px);
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  --text: var(--fms-text, 16px);
+  --heavy: var(--fms-heavy, 800);
+  --bold: var(--fms-bold, 700);
+  --btn-h: var(--fms-button-h, 48px);
+  --btn-pad: var(--fms-button-pad, 22px);
+  --motion: var(--fms-motion, 1);
+  --ring: var(--fms-ring, 3px);
+  --min: 270px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--min)), 1fr));
+  align-items: center;
+  gap: clamp(20px, 5%, 56px);
+  width: 100%;
+  color: var(--ink);
+  font-size: var(--text);
+  text-align: left;
+  line-height: 1.5;
+}
+/* On a wide row the picture goes first; stacked, the text always leads. */
+.fms-duo[data-flip] { direction: rtl; }
+.fms-duo[data-flip] > * { direction: ltr; }
+.fms-duo h2 { margin: 0 0 10px; font-size: clamp(25px, calc(var(--text) * 2), 40px); font-weight: var(--heavy); line-height: 1.12; letter-spacing: -.02em; text-wrap: balance; }
+.fms-duo p { max-width: 52ch; margin: 0 0 18px; color: var(--muted); font-size: calc(var(--text) + 1px); text-wrap: pretty; }
+.fms-duo a { display: inline-flex; align-items: center; min-height: var(--btn-h); box-sizing: border-box; padding: 0 var(--btn-pad); border-radius: var(--r); background: var(--brand); color: var(--on-brand); font-weight: var(--bold); text-decoration: none; transition: transform var(--dur) var(--spring); }
+.fms-duo a:active { transform: scale(calc(1 - .05 * var(--motion))); }
+.fms-duo a:focus-visible { outline: var(--ring) solid var(--tone); outline-offset: 3px; }
+.fms-duo figure { position: relative; box-sizing: border-box; min-width: 0; margin: 0; padding: 22px 14px 30px; overflow: clip; border-radius: calc(var(--rr) * 1.6); background: var(--brand); touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+/* The rail in the kitchen, with the orders clipped under it. */
+.fms-duo figure::before { content: ""; position: absolute; left: 0; right: 0; top: 22px; height: 12px; background: var(--on-brand); }
+.fms-duo ul { position: relative; display: flex; justify-content: center; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.fms-duo li { flex: 0 1 118px; box-sizing: border-box; min-width: 0; padding: 26px 11px 18px; background: var(--surface); color: var(--muted); font-size: 13px; line-height: 1.45; rotate: calc(var(--swing, 0) * 1deg); transform-origin: 50% 6px; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), 90% 100%, 80% calc(100% - 7px), 70% 100%, 60% calc(100% - 7px), 50% 100%, 40% calc(100% - 7px), 30% 100%, 20% calc(100% - 7px), 10% 100%, 0 calc(100% - 7px)); }
+.fms-duo li b { display: block; color: var(--ink); font-size: 15px; font-weight: var(--heavy); }
+@media (prefers-reduced-motion: reduce) {
+  .fms-duo, .fms-duo::before, .fms-duo::after,
+  .fms-duo *, .fms-duo ::before, .fms-duo ::after { transition: none !important; animation: none !important; }
+}

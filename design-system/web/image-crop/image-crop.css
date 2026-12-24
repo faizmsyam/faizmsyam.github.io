@@ -22,6 +22,7 @@
   width: min(100% - 32px, 300px);
   color: var(--ink);
   font-size: var(--text);
+  line-height: 1.5;
 }
 .fms-crop > span { grid-column: 1 / -1; font-weight: var(--bold); }
 .fms-crop-frame { grid-column: 1 / -1; position: relative; aspect-ratio: 1.25; overflow: hidden; border-radius: var(--rx); background: var(--ink); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
@@ -34,7 +35,7 @@
 .fms-crop-hole::before, .fms-crop-hole::after { content: ""; position: absolute; inset: 33.33% 0; border: solid rgb(255 255 255 / .55); border-width: 1px 0; opacity: 0; transition: opacity .2s; }
 .fms-crop-hole::after { inset: 0 33.33%; border-width: 0 1px; }
 .fms-crop.is-held .fms-crop-hole::before, .fms-crop.is-held .fms-crop-hole::after { opacity: 1; }
-.fms-crop > input { width: 100%; height: 30px; margin: 0; accent-color: var(--tone); cursor: pointer; }
+.fms-crop > input { width: 100%; height: 30px; margin: 0; background: none; accent-color: var(--tone); cursor: pointer; }
 .fms-crop > input:focus-visible { outline: var(--ring) solid var(--tone); outline-offset: 2px; border-radius: 4px; }
 .fms-crop label { display: grid; place-items: center; min-height: calc(var(--btn-h) - 6px); padding: 0 calc(var(--btn-pad) - 6px); border-radius: var(--rb); box-shadow: inset 0 0 0 var(--line-w) var(--line); font-size: calc(var(--text) - 1px); font-weight: var(--bold); cursor: pointer; }
 .fms-crop label:hover { background: var(--subtle); }
@@ -42,5 +43,5 @@
 .fms-crop label input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
   .fms-crop, .fms-crop::before, .fms-crop::after,
-  .fms-crop *, .fms-crop ::before, .fms-crop ::after { transition-duration: .01ms !important; animation: none !important; }
+  .fms-crop *, .fms-crop ::before, .fms-crop ::after { transition: none !important; animation: none !important; }
 }

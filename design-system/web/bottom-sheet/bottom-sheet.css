@@ -27,6 +27,7 @@
   color: var(--ink);
   transform: translateY(100%);
   transition: transform .26s ease-in, overlay .26s allow-discrete, display .26s allow-discrete;
+  line-height: 1.5;
 }
 .fms-sheet::backdrop { background: rgb(0 0 0 / .55); opacity: 0; transition: opacity .26s, overlay .26s allow-discrete, display .26s allow-discrete; }
 .fms-sheet[open] { transform: translateY(var(--drag, 0px)); }
@@ -38,7 +39,7 @@
 }
 .fms-sheet-grip { padding: 12px 12px 14px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
 .fms-sheet-grip::before { content: ""; display: block; width: 46px; height: 5px; margin: 0 auto 14px; border-radius: 3px; background: var(--line); }
-.fms-sheet h2 { margin: 0; font-size: calc(var(--text) + 6px); letter-spacing: -.02em; }
+.fms-sheet h2 { margin: 0; font-size: calc(var(--text) + 6px); font-weight: 700; line-height: 1.5; letter-spacing: -.02em; }
 .fms-sheet ul { margin: 0; padding: 0; list-style: none; }
 .fms-sheet li button { display: flex; align-items: center; gap: 14px; width: 100%; height: calc(var(--btn-h) + 8px); padding: 0 12px; border: 0; border-radius: var(--r); background: none; color: inherit; font: inherit; font-weight: var(--semi); text-align: left; cursor: pointer; }
 .fms-sheet li button:hover { background: var(--subtle); }

@@ -21,6 +21,7 @@
   --motion: var(--fms-motion, 1);
   width: min(100% - 24px, 380px);
   color: var(--ink);
+  line-height: 1.5;
 }
 .fms-steps ol { display: flex; margin: 0 0 22px; padding: 0; list-style: none; }
 .fms-steps li { position: relative; flex: 1; display: grid; justify-items: center; gap: 8px; font-size: calc(var(--text) - 2px); font-weight: var(--semi); color: var(--muted); transition: color .3s; }

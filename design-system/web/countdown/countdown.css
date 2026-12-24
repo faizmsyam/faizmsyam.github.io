@@ -13,6 +13,7 @@
   gap: 14px;
   text-align: center;
   color: var(--ink);
+  line-height: 1.5;
 }
 .fms-flip p { position: relative; width: 94px; height: var(--h); margin: 0 0 8px; perspective: 420px; }
 .fms-flip small { font-size: calc(var(--text) - 1px); font-weight: var(--semi); }
@@ -40,4 +41,4 @@
 .fms-flip.is-over i { background: var(--brand); color: var(--on-brand); }
 @keyframes fms-flip-down { to { transform: rotateX(-90deg); } }
 @keyframes fms-flip-land { to { transform: none; } }
-@media (prefers-reduced-motion: reduce) { .fms-flip .is-flap { animation-duration: .01ms; animation-delay: 0s; } }
+@media (prefers-reduced-motion: reduce) { .fms-flip .is-flap { animation-duration: .01ms !important; animation-delay: 0s !important; } }

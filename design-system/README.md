@@ -1,6 +1,6 @@
 # FMS Design System
 
-Komponen dan layar interaktif untuk **Web** (HTML, CSS, JavaScript) dan **Flutter**, dalam dua gaya:
+147 komponen dan layar interaktif untuk **Web** (HTML, CSS, JavaScript) dan **Flutter**, dalam dua gaya:
 
 | Gaya | Rasa | Web | Flutter |
 | --- | --- | --- | --- |
@@ -9,7 +9,19 @@ Komponen dan layar interaktif untuk **Web** (HTML, CSS, JavaScript) dan **Flutte
 
 Markup, JavaScript (`dist/fms.js`), dan nama kelasnya sama. Pindah gaya cukup mengganti satu `<link>` atau satu tema. Satu halaman memakai satu gaya.
 
-![Galeri web dengan huruf F, M, dan S sebagai pengatur tema](docs/web.png)
+![Galeri web dalam dua gaya: Global di kiri, Corporate di kanan](docs/web.png)
+
+| Kategori | Jumlah | Contoh |
+| --- | --- | --- |
+| Aksi | 15 | Button, Split button, Tahan untuk hapus, Menu dropdown |
+| Form | 42 | Date picker, Rentang tanggal, Select2, Autocomplete, Input bermasker, Transfer, Wizard |
+| Navigasi | 12 | Navbar, Menu samping, Command palette, Paginasi, Breadcrumb |
+| Umpan balik | 21 | Modal, Drawer, Toast, Popover, Tur panduan, Halaman galat |
+| Data | 33 | Data table, Kanban, Kalender acara, Grafik, Tree view, Kode QR |
+| Tata letak | 14 | Kerangka aplikasi, Grid, Bento, Masonry, Panel geser, Header halaman |
+| Layar jadi | 10 | Dashboard, Daftar data, Form, Pengaturan, Faktur, Profil, Daftar harga, Kasir |
+
+Enam komponen khusus web: Navbar, Breadcrumb, Menu klik kanan, Daftar isi, Footer, dan Editor teks. Sisanya ada di Web dan Flutter.
 
 Buka `index.html` di browser untuk melihat galerinya. Tidak perlu server atau `npm install`.
 
@@ -41,6 +53,31 @@ Font Plus Jakarta Sans opsional:
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&display=swap">
 ```
 
+### Data, event, dan server
+
+Setiap komponen mengabarkan perubahannya lewat event berawalan `fms:`, yang bisa ditangkap di elemennya atau di atasnya. Nama event dan isinya ada di tab **Panduan** masing-masing.
+
+```js
+document.addEventListener('fms:order', event => {
+  const { items, total, until } = event.detail;
+  until(fetch('/pesanan', { method: 'POST', body: JSON.stringify(items) }).then(r => {
+    if (!r.ok) throw new Error(r.status);
+  }));
+});
+```
+
+Kalau ada `until(promise)`, komponennya menunggu: tombolnya sibuk sampai server menjawab, dan isian tidak hilang kalau gagal. Layar dashboard dan daftar data menerima data baru lewat event `fms:data`:
+
+```js
+layar.dispatchEvent(new CustomEvent('fms:data', { detail: pelanggan }));
+```
+
+Teks buatan komponen (nama bulan, "Hari ini", pesan kosong) mengikuti atribut `lang` terdekat: Indonesia bawaannya, Inggris dengan `lang="en"`.
+
+### Layar jadi dan tata letak
+
+Komponen di kategori Layar dan Tata letak menyesuaikan diri dengan lebar **wadahnya**, bukan lebar jendela. Jadi satu layar bisa dipasang penuh, di samping menu, atau di dalam modal. Beri wadahnya tinggi (misalnya `height: 100dvh`) supaya bar bawahnya menempel di tempat yang benar.
+
 ### Nilai di form
 
 Komponen yang bukan elemen form asli (Dropdown, Kalender, Stepper, Chip filter, Kontrol segmen, Input Rupiah) mengirim nilainya lewat atribut `data-name`:
@@ -48,6 +85,65 @@ Komponen yang bukan elemen form asli (Dropdown, Kalender, Stepper, Chip filter, 
 ```html
 <div class="fms-rupiah" data-name="uang">...</div> <!-- terkirim: uang=50000 -->
 ```
+
+## Utilitas
+
+Kelas kecil dengan nama yang sama seperti Bootstrap 5 dan Tailwind, tapi warna, sudut, garis, bayangan, dan jaraknya ikut tema FMS. Muat setelah tema:
+
+```html
+<link rel="stylesheet" href="dist/fms-corporate.css">
+<link rel="stylesheet" href="dist/fms-utilities.css">
+
+<div class="row g-4">
+  <div class="col-12 col-md-4">
+    <div class="p-4 rounded border bg-primary-subtle">
+      <h3 class="fs-5 fw-bold mb-1">Hemat</h3>
+      <p class="text-muted mb-4">Satu desain dan cetak</p>
+      <button class="fms-button w-100" type="button">Pilih</button>
+    </div>
+  </div>
+</div>
+```
+
+Dua cara menulis dikenali bersamaan, jadi pakai yang sudah biasa:
+
+| Untuk | Tailwind | Bootstrap |
+| --- | --- | --- |
+| Jarak | `mb-4` `px-3` `gap-2` | `mb-4` `px-3` `gap-2` |
+| Mulai layar 768 px | `md:mb-4` | `mb-md-4` |
+| Kolom | `grid grid-cols-3` | `row` `col-4` |
+| Sembunyikan | `hidden md:block` | `d-none d-md-block` |
+| Huruf | `text-lg font-bold` | `fs-5 fw-bold` |
+| Warna | `bg-brand text-muted` | `bg-primary text-muted` |
+| Saat ditunjuk | `hover:shadow` | `shadow-hover` |
+| Saat dicetak | `print:hidden` | `d-print-none` |
+
+Yang perlu diingat:
+
+- **Satu langkah jarak adalah 4 px**, seperti Tailwind: `mb-4` = 16 px. Di Bootstrap asli `mb-4` = 24 px. Ubah langkahnya lewat `--fms-space`.
+- `bg-primary` dan warna latar lain sekaligus mengatur warna teks yang terbaca di atasnya.
+- Ukuran layar: `sm` 640, `md` 768, `lg` 1024, `xl` 1280, `2xl` 1536 px (Bootstrap: `xxl`).
+- Layout siap pakai: `layout-app`, `layout-sidebar`, `layout-split`, `layout-center`, `layout-cover`, `layout-bento`, `layout-masonry`, `layout-reel`, `layout-cluster`, `layout-section`, `layout-bleed`. Ukurannya diatur lewat `--side`, `--min`, dan `--gap`.
+- Halaman yang sudah memuat Bootstrap atau Tailwind: pakai awalan, misalnya `"prefix": "f-"`, sehingga menjadi `f-mb-4` dan `md:f-mb-4`.
+
+Yang belum ada dari Tailwind: palet bernomor seperti `red-500` (pakai warna tema atau `bg-[#...]`), `mask-*`, nama logis seperti `mbs-4`, dan beberapa kelas langka lain. Semua kelas utilitas dan grid Bootstrap 5.3 dikenali.
+
+Berkas lengkapnya sekitar 328 KB (43 KB setelah gzip). Kalau mau lebih kecil, buat berkas yang isinya hanya kelas yang dipakai di folder kamu:
+
+```sh
+node tools/utilities.mjs views -o public/fms-utilities.css           # sekali jalan
+node tools/utilities.mjs views -o public/fms-utilities.css --watch   # terus memantau
+```
+
+Cara ini juga mengenali nilai bebas dan awalan yang ditumpuk: `w-[320px]`, `bg-brand/20`, `md:hover:bg-subtle`, `group-hover:underline`, `data-[state=open]:block`. Kelas yang disusun lewat kode (`'mb-' + n`) tidak terbaca, jadi tulis namanya utuh.
+
+Pilihan bawaannya ada di `fms.config.json`:
+
+```json
+"utilities": { "syntax": "both", "prefix": "" }
+```
+
+`syntax` berisi `both`, `tailwind`, atau `bootstrap`. Satu penulisan saja membuat berkasnya lebih kecil.
 
 ## Setelan
 
@@ -83,6 +179,7 @@ Semua ukuran punya satu nama di semua komponen. Tulis setelah `fms.css`:
 | Badge dan chip, rounded | `--fms-small-radius` | `smallRadius` | 0,6 x dasar | 0,6 x dasar |
 | Ukuran huruf | `--fms-text` | `text` | 16 | 15 |
 | Jarak | `--fms-gap` | `gap` | 10 | 8 |
+| Langkah utilitas | `--fms-space` | `space` | 4 | 4 |
 | Tebal garis | `--fms-line-w` | `line` | 2 | 1 |
 | Rounded dasar | `--fms-radius` | `radius` | 14 | 6 |
 
@@ -99,6 +196,7 @@ Ubah `fms.config.json`, lalu jalankan `node tools/build.mjs` (Node 18 ke atas). 
   "global": { "palette": "kunyit" },
   "corporate": { "palette": "laut", "buttonPad": 20, "fieldHeight": 44 },
   "components": ["button", "text-field", "table"],
+  "utilities": { "syntax": "both", "prefix": "" },
   "flutterImport": "material_ui"
 }
 ```
@@ -145,9 +243,27 @@ FmsScope( // satu bagian saja
 );
 ```
 
-**Aplikasi katalog.** Semua widget dalam satu aplikasi, dengan tombol untuk pindah gaya:
+**Utilitas.** `fms_utilities.dart` berisi kelas yang sama sebagai method, ditulis dari dalam ke luar. Satu langkah tetap 4 px:
 
-![Aplikasi katalog Flutter: tombol, form, data, dan layar kasir](docs/flutter.png)
+```dart
+Text('Halo').p(4).bg(warna).rounded().mb(4);   // p-4 bg-... rounded mb-4
+Text('Rp 27.000').text2xl().heavy();           // text-2xl font-extrabold
+Text('Hemat').hideFrom(FmsScreen.md);          // md:hidden
+
+FmsCols( // row g-4
+  gap: 4,
+  children: [
+    FmsCol(span: 12, md: 8, child: isi),       // col-12 col-md-8
+    FmsCol(span: 12, md: 4, child: samping),
+  ],
+);
+```
+
+Ada juga `FmsVStack`, `FmsHStack`, `FmsCluster`, `FmsContainer`, `FmsGap`, dan `context.at(1, md: 2, lg: 3)` untuk nilai yang berbeda per ukuran layar.
+
+**Aplikasi katalog.** Semua widget dalam satu aplikasi, dengan tombol untuk pindah gaya. Contohnya (`demos.dart`) dibuat oleh build dari sumber yang sama dengan galeri.
+
+![Layar Flutter: dashboard dan daftar harga gaya Global, faktur dan profil gaya Corporate](docs/flutter.png)
 
 ```sh
 cd flutter/example
@@ -172,8 +288,8 @@ assets/               skrip dan gaya galeri, plus theme.js (mesin tema)
 web/<id>/             satu komponen: <id>.html, <id>.css, <id>.corporate.css, <id>.js
 flutter/lib/          sumber widget Flutter
 flutter/example/      aplikasi katalog
-dist/                 hasil build: fms.css, fms-corporate.css, fms.js, fms_ui.dart, tokens
-tools/                build.mjs dan data dokumentasi (catalog.mjs)
+dist/                 hasil build: fms.css, fms-corporate.css, fms-utilities.css, fms.js, fms_ui.dart, tokens
+tools/                build.mjs, utilities.mjs (berkas utilitas kecil), shared.dart (bagian Flutter yang dipakai bersama), dan data dokumentasi (catalog.mjs)
 fms.config.json       setelan kedua gaya, daftar komponen, dan pilihan import
 ```
 
@@ -181,11 +297,24 @@ fms.config.json       setelan kedua gaya, daftar komponen, dan pilihan import
 
 Menambah komponen: buat `web/<id>/`, `flutter/lib/src/fms_<id>.dart`, dan satu entri di `tools/catalog.mjs`, lalu build.
 
+## Dukungan browser
+
+Chrome dan Edge 114, Firefox 125, Safari 17, atau yang lebih baru. Diuji di Chromium 159, Firefox 162, dan WebKitGTK 2.52 di Linux; belum diuji di HP dan Safari sungguhan.
+
 ## Pindah dari 1.1
 
-- **Web:** tidak ada yang wajib diubah. Nama kelas, atribut, event, dan `--fms-radius` tetap sama, dan `fms.css` tetap bergaya Global. `fms.config.json` lama masih terbaca sebagai setelan Global.
-- **Web, sumber:** `web/components/<id>.html` menjadi folder `web/<id>/` dengan HTML, CSS, dan JS terpisah.
-- **Flutter:** pakai `FmsTheme.light()` di `MaterialApp`, dan salin `fms_theme.dart` di samping widget yang disalin satuan. `FmsTheme.radius`, `FmsTheme.duration`, dan `FmsTheme.spring` pindah ke `FmsTokens.of(context)`.
+**Web.** Tidak ada yang wajib diubah. Nama kelas, atribut, event, dan `--fms-radius` tetap sama, dan `fms.css` tetap bergaya Global. `fms.config.json` lama masih terbaca sebagai setelan Global.
+
+1. Ganti isi folder `dist/` dengan yang baru.
+2. Mau gaya Corporate: ganti `fms.css` menjadi `fms-corporate.css`. Markup-nya tidak berubah.
+3. Mau utilitas: muat `fms-utilities.css` setelahnya. Kalau halamannya sudah memakai Bootstrap atau Tailwind, pakai awalan dulu.
+4. Kalau dulu menyalin dari `web/components/<id>.html`: sumbernya sekarang folder `web/<id>/` dengan HTML, CSS, dan JS terpisah.
+
+**Flutter.** Ada tiga hal yang berubah:
+
+1. Pasang temanya di `MaterialApp`: `theme: FmsTheme.light()` dan `darkTheme: FmsTheme.dark()`.
+2. Widget yang disalin satuan butuh `fms_theme.dart` di sebelahnya.
+3. `FmsTheme.radius`, `FmsTheme.duration`, dan `FmsTheme.spring` pindah ke `FmsTokens.of(context)`.
 
 ## Aksesibilitas
 

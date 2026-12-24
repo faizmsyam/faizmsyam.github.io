@@ -1,0 +1,11 @@
+/* names */
+.fms-list {
+  --rr: var(--fms-radius, 6px);
+  --semi: var(--fms-semi, 500);
+}
+.fms-list { border-radius: calc(var(--rr) + 2px); }
+.fms-list :is(a, button, label, li > div) { gap: 11px; padding-block: 8px; }
+.fms-list i { width: 32px; height: 32px; }
+.fms-list svg { width: 18px; stroke-width: 1.7; }
+.fms-list b { font-weight: var(--semi); }
+.fms-list em { font-weight: 400; }

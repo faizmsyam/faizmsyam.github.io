@@ -22,6 +22,7 @@
   width: min(100% - 32px, 300px);
   color: var(--ink);
   font-size: var(--text);
+  line-height: 1.5;
 }
 .fms-number > label:first-child, .fms-number > span:first-child { font-weight: var(--bold); }
 .fms-number-box {
@@ -51,5 +52,5 @@
 @keyframes fms-number-stuck { 30% { transform: translateX(calc(6px * var(--motion))); } 70% { transform: translateX(calc(-4px * var(--motion))); } }
 @media (prefers-reduced-motion: reduce) {
   .fms-number, .fms-number::before, .fms-number::after,
-  .fms-number *, .fms-number ::before, .fms-number ::after { transition-duration: .01ms !important; animation: none !important; }
+  .fms-number *, .fms-number ::before, .fms-number ::after { transition: none !important; animation: none !important; }
 }

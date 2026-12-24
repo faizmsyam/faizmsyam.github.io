@@ -1,0 +1,10 @@
+/* names */
+.fms-grid {
+  --semi: var(--fms-semi, 500);
+  --soft: var(--fms-brand-soft, #e5efff);
+}
+.fms-grid header b { font-size: calc(var(--text) + 1px); }
+.fms-grid li { padding: 8px 10px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.fms-grid li b { font-size: clamp(15px, 22cqw, 26px); font-weight: var(--semi); }
+.fms-grid li[data-state="terisi"] { background: var(--soft); box-shadow: none; color: var(--tone); }
+.fms-grid li[data-state="bayar"] { background: var(--brand); box-shadow: none; color: var(--on-brand); }

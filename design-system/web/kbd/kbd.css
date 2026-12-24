@@ -1,0 +1,36 @@
+.fms-keys { display: grid; gap: 12px; color: var(--fms-ink, #241a07); font-size: var(--fms-text, 16px); }
+.fms-keys p { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin: 0; }
+.fms-key {
+  --brand: var(--fms-brand, #ffb800);
+  --on-brand: var(--fms-on-brand, #2f1c00);
+  --ink: var(--fms-ink, #241a07);
+  --surface: var(--fms-surface, #ffffff);
+  --line: var(--fms-line, #e3ddd3);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  --text: var(--fms-text, 16px);
+  --bold: var(--fms-bold, 700);
+  --line-w: var(--fms-line-w, 2px);
+  --motion: var(--fms-motion, 1);
+  --rs: var(--fms-small-radius, calc(var(--fms-radius, 14px) * .6));
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: max(5px, min(var(--rs), 12px));
+  background: var(--surface);
+  box-shadow: inset 0 0 0 var(--line-w) var(--line), 0 calc(4px * var(--motion) + 1px) 0 var(--line);
+  color: var(--ink);
+  font: inherit;
+  font-size: calc(var(--text) - 2px);
+  font-weight: var(--bold);
+  transition: transform .18s var(--spring), box-shadow .18s, background .18s;
+}
+.fms-key:first-of-type { margin-left: 8px; }
+/* Press the real key and this one goes down with it. */
+.fms-key.is-down { transform: translateY(calc(4px * var(--motion))); background: var(--brand); box-shadow: inset 0 0 0 var(--line-w) transparent, 0 0 0 var(--line); color: var(--on-brand); transition-duration: .05s; }
+@media (prefers-reduced-motion: reduce) {
+  .fms-key, .fms-key::before, .fms-key::after,
+  .fms-key *, .fms-key ::before, .fms-key ::after { transition: none !important; animation: none !important; }
+}

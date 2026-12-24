@@ -36,5 +36,7 @@ for (const group of document.querySelectorAll('.fms-segment')) {
   });
   const current = () => items.find(item => item.getAttribute('aria-checked') === 'true');
   keep(current());
-  new ResizeObserver(() => place(current())).observe(group);
+  // The names change width too, for example when the font arrives.
+  const watch = new ResizeObserver(() => place(current()));
+  for (const part of [group, ...items]) watch.observe(part);
 }

@@ -24,6 +24,7 @@
   box-shadow: 0 0 0 var(--line-w) var(--line);
   color: var(--ink);
   overflow: hidden;
+  line-height: 1.5;
 }
 .fms-swipe-list li { position: relative; display: flex; justify-content: flex-end; height: calc(var(--cell-h) + 26px); overflow: hidden; background: var(--surface); transition: height .28s cubic-bezier(.3, .9, .3, 1), opacity .2s, background 0s var(--dur); }
 .fms-swipe-list li.is-moved, .fms-swipe-list li:has(button:focus-visible) { background: var(--brand); transition-delay: 0s; }

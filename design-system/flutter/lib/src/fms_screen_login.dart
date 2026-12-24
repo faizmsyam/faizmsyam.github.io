@@ -246,12 +246,12 @@ class _FmsLoginScreenState extends State<FmsLoginScreen> {
                 ),
               ),
               Text(
-                'Kasir siap dipakai.',
+                'Akunmu siap dipakai.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: Colors.white, fontSize: _fms.text),
               ),
               const Spacer(),
-              _button('Buka kasir', widget.onDone, Colors.white, _success),
+              _button('Buka aplikasi', widget.onDone, Colors.white, _success),
             ],
           ),
         ),
@@ -318,7 +318,7 @@ class _FmsLoginScreenState extends State<FmsLoginScreen> {
               ),
             ),
           ),
-          _panel(0, 'Masuk ke kasir', 'Kami kirim kode 6 digit lewat SMS.', [
+          _panel(0, 'Masuk ke akun', 'Kami kirim kode 6 digit lewat SMS.', [
             _field(controller: _phone, label: 'Nomor HP', prefix: '+62 ', c: c),
             const Spacer(),
             _button(

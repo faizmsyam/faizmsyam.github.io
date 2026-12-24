@@ -90,7 +90,7 @@
       boxPad: 18, line: 2, shadow: 100,
       cellHeight: 50, cellPad: 16,
       control: 28, chipHeight: 44,
-      text: 16, gap: 10,
+      text: 16, gap: 10, space: 4,
       motion: 'full', bounce: 0.4, duration: 450,
     },
     corporate: {
@@ -101,7 +101,7 @@
       boxPad: 16, line: 1, shadow: 60,
       cellHeight: 40, cellPad: 12,
       control: 18, chipHeight: 32,
-      text: 15, gap: 8,
+      text: 15, gap: 8, space: 4,
       motion: 'calm', bounce: 0.4, duration: 450,
     },
   };
@@ -130,6 +130,7 @@
     { key: 'smallRadius', css: 'small-radius', group: 'small', name: 'Rounded', min: 0, max: 18, from: s => Math.round(s.radius * 0.6) },
     { key: 'text', css: 'text', group: 'base', name: 'Ukuran huruf', min: 13, max: 20 },
     { key: 'gap', css: 'gap', group: 'base', name: 'Jarak', min: 4, max: 24 },
+    { key: 'space', css: 'space', group: 'base', name: 'Langkah utilitas', min: 2, max: 8 },
     { key: 'line', css: 'line-w', group: 'base', name: 'Tebal garis', min: 0, max: 4 },
     { key: 'radius', css: 'radius', group: 'base', name: 'Rounded dasar', min: 0, max: 28 },
   ];
@@ -274,6 +275,7 @@
       success: '#16794a',
       warning: '#9a5700',
       danger: '#c8232c',
+      info: '#1d5fb8',
     };
     const dark = {
       brand: p.bright,
@@ -289,6 +291,7 @@
       success: '#5fd697',
       warning: '#ffc65c',
       danger: '#ff8f87',
+      info: '#8ab8ff',
     };
     /* Same components, placed on the vivid brand field. */
     const bright = {
@@ -347,7 +350,7 @@
   }
 
   /* ---------- exports ---------- */
-  const VERSION = '2.0.0-beta.2';
+  const VERSION = '2.0.0';
   const NOTICE = `FMS Design System v${VERSION} | MIT License | (c) 2026 FMS Projects`;
   const HEAD = `/*! ${NOTICE} */`;
   const DART_HEAD = `// ${NOTICE}`;
@@ -392,6 +395,7 @@ body {
   color: var(--fms-ink);
   font-family: var(--fms-font);
   font-size: var(--fms-text);
+  line-height: 1.5;
 }
 `;
   }
@@ -400,6 +404,7 @@ body {
     return `${toCss(t)}
 /* Tailwind CSS v4. Tempel seluruh kode ini setelah @import "tailwindcss"; */
 @theme inline {
+  --spacing: var(--fms-space);
 ${Object.keys(t.light).map(k => `  --color-${k}: var(--fms-${k});`).join('\n')}
   --radius-fms: var(--fms-radius);
   --spacing-button: var(--fms-button-pad);
@@ -459,6 +464,7 @@ ${Object.keys(t.light).map(k => `  --color-${k}: var(--fms-${k});`).join('\n')}
       chipHeight: s.chipHeight,
       text: s.text,
       gap: s.gap,
+      space: s.space,
       lively: s.motion === 'full',
       duration: `Duration(milliseconds: ${s.motion === 'full' ? s.duration : Math.round(s.duration * 0.4)})`,
       spring: cubic(t.motion.curve),
@@ -492,6 +498,7 @@ ${Object.keys(t.light).map(k => `  --color-${k}: var(--fms-${k});`).join('\n')}
       cellHeight: 'Tinggi baris tabel dan daftar.',
       control: 'Ukuran checkbox dan radio.',
       text: 'Ukuran huruf dasar.',
+      space: 'Satu langkah jarak utilitas: `.p(4)` berarti 4 x space, sama dengan `p-4` di Web.',
       lively: 'Gerak penuh dengan pantulan dan hiasan. false berarti singkat dan tenang.',
       heavy: 'Tebal huruf judul, tombol, dan label.',
       edgeLight: 'Garis kolom isian di mode terang dan gelap.',
@@ -531,7 +538,7 @@ ${corner.map(k => `    double? ${k}${a[k] ? ` = ${a[k]}` : ''},`).join('\n')}
   static FmsTokens of(BuildContext context) =>
       Theme.of(context).extension<FmsTokens>() ?? const FmsTokens();
 
-${plainKeys.map(k => `${note[k] ? `  /// ${note[k]}\n` : ''}  final ${kind(String(a[k]))} ${k};`).join('\n')}
+${plainKeys.map((k, i) => `${note[k] ? `${i ? '\n' : ''}  /// ${note[k]}\n` : ''}  final ${kind(String(a[k]))} ${k};`).join('\n')}
 ${corner.map(k => `  final double? _${k};`).join('\n')}
 
   double get buttonRadius => _buttonRadius ?? radius;
@@ -583,7 +590,8 @@ ${corner.map(k => `  final double? _${k};`).join('\n')}
   Color onPick(ColorScheme c) => by(c.onPrimary, c.onPrimaryContainer);
 
   /// Latar kolom isian.
-  Color field(ColorScheme c) => outlined ? c.surface : c.surfaceContainerHighest;
+  Color field(ColorScheme c) =>
+      outlined ? c.surface : c.surfaceContainerHighest;
 
   /// Garis kolom isian: samar saat diam, tegas saat [active] atau [error].
   BorderSide fieldSide(
@@ -662,6 +670,7 @@ abstract final class FmsTheme {
 
   static const Color success = ${dart(main.light.success)};
   static const Color warning = ${dart(main.light.warning)};
+  static const Color info = ${dart(main.light.info)};
 
   static const ColorScheme lightScheme = ${toScheme(main.light, 'light')};
 
@@ -718,6 +727,8 @@ abstract final class FmsTheme {
       colorScheme: scheme,
       fontFamily: fontFamily,
       scaffoldBackgroundColor: scheme.surface,
+      // Heights come from the tokens; desktop must not shrink them again.
+      visualDensity: VisualDensity.standard,
       dividerColor: scheme.outlineVariant,
       extensions: <ThemeExtension<dynamic>>[t],
       filledButtonTheme: FilledButtonThemeData(

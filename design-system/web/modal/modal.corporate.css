@@ -1,0 +1,12 @@
+.fms-modal h2 { font-size: calc(var(--text) + 2px); font-weight: var(--semi); letter-spacing: -.005em; }
+.fms-modal header { padding: 10px 10px 10px calc(var(--box-pad) + 4px); box-shadow: 0 1px 0 var(--line); }
+.fms-modal header svg { width: 19px; stroke-width: 2; }
+.fms-modal form > div { gap: 14px; padding-top: 16px; }
+.fms-modal label { font-size: calc(var(--text) - 1px); }
+.fms-modal :is(input, textarea) { min-height: var(--field-h); }
+.fms-modal textarea { padding-block: 9px; }
+.fms-modal footer { background: var(--subtle); box-shadow: 0 -1px 0 var(--line); }
+.fms-modal footer > div, .fms-modal footer > span { padding-block: 12px; }
+.fms-modal footer [data-close] { background: var(--surface); }
+.fms-modal button { font-weight: var(--semi); }
+.fms-modal dialog::backdrop { background: rgb(0 0 0 / .4); }

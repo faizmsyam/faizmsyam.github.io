@@ -1,4 +1,4 @@
-const NEXT = [['Pisang goreng keju', 'Meja 7'], ['Kopi susu gula aren', 'Bawa pulang'], ['Teh melati', 'Meja 1']];
+const NEXT = [['Tas kanvas', 'Order 107'], ['Mug keramik', 'Bawa pulang'], ['Kertas daur ulang', 'Order 101']];
 
 for (const box of document.querySelectorAll('.fms-pull')) {
   const grip = box.querySelector('header');

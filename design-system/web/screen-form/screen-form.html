@@ -1,0 +1,47 @@
+<form class="fms-page-form" novalidate>
+  <div>
+    <header>
+      <h1>Tambah produk</h1>
+      <p>Langsung tampil di katalog setelah disimpan.</p>
+    </header>
+    <div>
+      <fieldset>
+        <legend>Produk</legend>
+        <label for="fms-pf-name">Nama</label>
+        <input id="fms-pf-name" name="nama" maxlength="40" required data-missing="Isi nama produknya." placeholder="Misalnya kaos polos" autocomplete="off">
+        <label for="fms-pf-kind">Kategori</label>
+        <select id="fms-pf-kind" name="kategori" required data-missing="Pilih kategorinya.">
+          <option value="">Pilih kategori</option>
+          <option>Cetak</option>
+          <option>Alat tulis</option>
+          <option>Pakaian</option>
+          <option>Jasa</option>
+        </select>
+        <label for="fms-pf-price">Harga</label>
+        <span data-front="Rp"><input id="fms-pf-price" name="harga" inputmode="numeric" required data-missing="Isi harganya." placeholder="0" autocomplete="off"></span>
+      </fieldset>
+      <fieldset>
+        <legend>Keterangan</legend>
+        <label for="fms-pf-note">Penjelasan singkat</label>
+        <textarea id="fms-pf-note" name="keterangan" maxlength="90" rows="2" placeholder="Bahan, ukuran, atau isinya"></textarea>
+        <label data-check><input type="checkbox" name="kirim" checked> Bisa dikirim</label>
+        <label data-check><input type="checkbox" name="unggulan"> Tampilkan paling atas</label>
+      </fieldset>
+    </div>
+    <aside aria-label="Pratinjau">
+      <p>Yang dilihat pelanggan</p>
+      <figure>
+        <i aria-hidden="true"></i>
+        <b data-show="nama">Nama produk</b>
+        <span data-show="harga">Rp 0</span>
+        <p data-show="keterangan">Penjelasan singkat</p>
+        <small data-show="kirim">Bisa dikirim</small>
+      </figure>
+    </aside>
+    <footer>
+      <output role="status"></output>
+      <button type="reset">Kosongkan</button>
+      <button type="submit">Simpan produk</button>
+    </footer>
+  </div>
+</form>

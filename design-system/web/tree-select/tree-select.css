@@ -35,6 +35,7 @@
   width: min(100% - 32px, 340px);
   color: var(--ink);
   font-size: var(--text);
+  line-height: 1.5;
 }
 .fms-treepick > label:first-child, .fms-treepick > span:first-child { font-weight: var(--bold); }
 .fms-treepick-box {
@@ -97,5 +98,5 @@
 .fms-treepick-branch li { grid-template-columns: 0 minmax(0, 1fr); }
 @media (prefers-reduced-motion: reduce) {
   .fms-treepick, .fms-treepick::before, .fms-treepick::after,
-  .fms-treepick *, .fms-treepick ::before, .fms-treepick ::after { transition-duration: .01ms !important; animation: none !important; }
+  .fms-treepick *, .fms-treepick ::before, .fms-treepick ::after { transition: none !important; animation: none !important; }
 }

@@ -1,0 +1,10 @@
+/* names */
+.fms-kanban {
+  --rr: var(--fms-radius, 6px);
+}
+.fms-kanban { gap: 10px; }
+.fms-kanban section { padding: 5px; border-radius: calc(var(--rr) + 2px); }
+.fms-kanban h3 { padding: 7px 8px; font-size: calc(var(--text) - 1px); font-weight: var(--semi); }
+.fms-kanban ul { gap: 6px; }
+.fms-kanban li, .fms-kanban-card { padding: 9px 11px; font-size: calc(var(--text) - 1px); }
+.fms-kanban b { font-weight: var(--semi); }

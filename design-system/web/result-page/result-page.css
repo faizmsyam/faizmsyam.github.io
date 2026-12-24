@@ -1,0 +1,70 @@
+.fms-result {
+  --brand: var(--fms-brand, #ffb800);
+  --on-brand: var(--fms-on-brand, #2f1c00);
+  --tone: var(--fms-brand-text, #875f00);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --surface: var(--fms-surface, #ffffff);
+  --line: var(--fms-line, #e3ddd3);
+  --r: var(--fms-button-radius, var(--fms-radius, 14px));
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  --text: var(--fms-text, 16px);
+  --heavy: var(--fms-heavy, 800);
+  --bold: var(--fms-bold, 700);
+  --btn-h: var(--fms-button-h, 48px);
+  --btn-pad: var(--fms-button-pad, 22px);
+  --gap: var(--fms-gap, 10px);
+  --line-w: var(--fms-line-w, 2px);
+  --motion: var(--fms-motion, 1);
+  --ring: var(--fms-ring, 3px);
+  display: grid;
+  justify-items: center;
+  box-sizing: border-box;
+  width: min(100%, 440px);
+  padding: 0 20px;
+  color: var(--ink);
+  font-size: var(--text);
+  text-align: center;
+  line-height: 1.5;
+}
+.fms-result-art { display: block; width: min(100%, 300px); height: auto; margin-bottom: 14px; overflow: visible; fill: none; stroke: var(--ink); stroke-width: 13; stroke-linecap: round; stroke-linejoin: round; }
+.fms-result-art .is-fill { fill: var(--brand); stroke: none; }
+.fms-result-art .is-ink { fill: var(--ink); stroke: none; }
+.fms-result-art .is-thin { stroke-width: 7; }
+.fms-result-art .is-tone { stroke: var(--brand); }
+.fms-result-art .is-white { fill: var(--surface); }
+.fms-result h2 { margin: 0; font-size: calc(var(--text) + 9px); font-weight: var(--heavy); line-height: 1.25; letter-spacing: -.02em; text-wrap: balance; }
+.fms-result p { max-width: 38ch; margin: 6px 0 0; color: var(--muted); text-wrap: pretty; }
+.fms-result footer { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--gap); margin-top: 20px; }
+.fms-result :is(a, button) { display: inline-grid; place-items: center; box-sizing: border-box; min-height: var(--btn-h); padding: 0 calc(var(--btn-pad) - 2px); border: 0; border-radius: var(--r); background: none; box-shadow: inset 0 0 0 var(--line-w) var(--line); color: inherit; font: inherit; font-weight: var(--bold); text-decoration: none; cursor: pointer; transition: transform var(--dur) var(--spring); }
+.fms-result :is(a, button):first-child { background: var(--brand); box-shadow: none; color: var(--on-brand); }
+.fms-result :is(a, button):active { transform: scale(calc(1 - .05 * var(--motion))); }
+.fms-result :is(a, button):focus-visible { outline: var(--ring) solid var(--tone); outline-offset: 2px; }
+/* 404: the zero is an eye that looks around, and blinks when tapped. */
+.fms-result [data-eye] { transform: translate(var(--ex, 0px), var(--ey, 0px)); transition: transform .12s ease-out; }
+.fms-result [data-lid] { transform-origin: 150px 60px; transform: scaleY(0); }
+.fms-result .is-blink [data-lid] { animation: fms-result-blink .3s; }
+/* 500: the two gears turn against each other while the pointer is near. */
+.fms-result [data-gear] { transform-box: fill-box; transform-origin: center; animation: fms-result-turn 9s linear infinite paused; }
+.fms-result [data-gear="2"] { animation-direction: reverse; }
+.fms-result:is(:hover, :focus-within) [data-gear] { animation-play-state: running; }
+/* offline: the plug slides into the socket once the connection is back. */
+.fms-result [data-plug] { transition: transform calc(var(--dur) * 1.1) var(--spring); }
+.fms-result.is-online [data-plug="1"] { transform: translateX(27px); }
+.fms-result.is-online [data-plug="2"] { transform: translateX(-27px); }
+.fms-result [data-spark] { opacity: 0; }
+.fms-result.is-online [data-spark] { animation: fms-result-spark .5s .2s; }
+/* sukses: ring first, then the check. */
+.fms-result [data-draw] { stroke-dasharray: 1; stroke-dashoffset: 1; animation: fms-result-draw .55s .1s cubic-bezier(.5, 0, .2, 1) forwards; }
+.fms-result [data-draw="2"] { animation: fms-result-draw .35s .55s ease-out forwards; }
+.fms-result [data-disc] { transform-origin: 150px 60px; animation: fms-result-pop var(--dur) var(--spring); }
+@keyframes fms-result-blink { 50% { transform: scaleY(1); } }
+@keyframes fms-result-turn { to { transform: rotate(360deg); } }
+@keyframes fms-result-spark { 30%, 60% { opacity: 1; } }
+@keyframes fms-result-draw { to { stroke-dashoffset: 0; } }
+@keyframes fms-result-pop { from { transform: scale(calc(1 - .5 * var(--motion))); } }
+@media (prefers-reduced-motion: reduce) {
+  .fms-result, .fms-result::before, .fms-result::after,
+  .fms-result *, .fms-result ::before, .fms-result ::after { transition: none !important; animation: none !important; }
+}

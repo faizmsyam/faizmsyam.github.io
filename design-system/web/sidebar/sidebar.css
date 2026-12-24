@@ -25,6 +25,7 @@
   color: var(--ink);
   overflow: hidden;
   transition: width var(--dur) var(--spring);
+  line-height: 1.5;
 }
 .fms-side.is-small { width: 72px; }
 .fms-side svg { flex: none; width: 25px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }

@@ -21,8 +21,9 @@
   padding: 0;
   border: 0;
   color: var(--ink);
+  line-height: 1.5;
 }
-.fms-check legend { display: flex; justify-content: space-between; width: 100%; padding: 0 0 10px; font-size: calc(var(--text) + 2px); font-weight: var(--heavy); }
+.fms-check legend { float: none; display: flex; justify-content: space-between; width: 100%; margin: 0; padding: 0 0 10px; font-size: calc(var(--text) + 2px); font-weight: var(--heavy); }
 .fms-check output { font-size: calc(var(--text) - 1px); font-weight: var(--semi); color: var(--muted); }
 .fms-check-bar { height: 8px; margin-bottom: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
 .fms-check-bar i { display: block; height: 100%; border-radius: inherit; background: var(--brand); transform-origin: 0 50%; transform: scaleX(var(--p, 0)); transition: transform var(--dur) var(--spring); }

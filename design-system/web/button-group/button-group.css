@@ -1,0 +1,55 @@
+.fms-join {
+  --soft: var(--fms-brand-soft, #feecce);
+  --tone: var(--fms-brand-text, #875f00);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --subtle: var(--fms-subtle, #f9f6f0);
+  --surface: var(--fms-surface, #ffffff);
+  --line: var(--fms-line, #e3ddd3);
+  --r: var(--fms-button-radius, var(--fms-radius, 14px));
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  --text: var(--fms-text, 16px);
+  --bold: var(--fms-bold, 700);
+  --semi: var(--fms-semi, 600);
+  --btn-h: var(--fms-button-h, 48px);
+  --btn-pad: var(--fms-button-pad, 22px);
+  --line-w: var(--fms-line-w, 2px);
+  --pick: var(--fms-pick, var(--fms-brand, #ffb800));
+  --on-pick: var(--fms-on-pick, var(--fms-on-brand, #2f1c00));
+  --motion: var(--fms-motion, 1);
+  --ring: var(--fms-ring, 3px);
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  margin: 7px 0;
+  border-radius: var(--r);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 var(--line-w) var(--line);
+  color: var(--ink);
+  font-size: var(--text);
+  line-height: 1.5;
+}
+.fms-join { --pad: min(calc(var(--btn-pad) - 5px), 3vw); }
+.fms-join > * { display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box; min-height: var(--btn-h); padding: 0 var(--pad); border: 0; border-right: var(--line-w) solid var(--line); background: none; color: inherit; font: inherit; font-weight: var(--bold); white-space: nowrap; }
+.fms-join > :first-child { border-radius: var(--r) 0 0 var(--r); }
+.fms-join > :last-child { border-right: 0; border-radius: 0 var(--r) var(--r) 0; }
+.fms-join > span { color: var(--muted); font-weight: var(--semi); font-variant-numeric: tabular-nums; }
+.fms-join button { cursor: pointer; transition: padding var(--dur) var(--spring), background .15s; }
+.fms-join button:hover { background: var(--subtle); }
+.fms-join button[aria-pressed="true"] { background: var(--pick); color: var(--on-pick); }
+.fms-join button:disabled { opacity: .45; cursor: not-allowed; }
+/* The pressed part pushes its neighbours aside. */
+.fms-join button:active:not(:disabled) { padding-inline: calc(var(--pad) + 7px * var(--motion)); background: var(--soft); transition-duration: .08s, .08s; }
+.fms-join > :active + * { padding-left: calc(var(--pad) - 7px * var(--motion)); transition-duration: .08s, .08s; }
+.fms-join > :has(+ button:active) { padding-right: calc(var(--pad) - 7px * var(--motion)); transition-duration: .08s, .08s; }
+.fms-join button:focus-visible { position: relative; z-index: 1; outline: var(--ring) solid var(--tone); outline-offset: 2px; }
+.fms-join svg { width: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.fms-join[data-vertical] { flex-direction: column; }
+.fms-join[data-vertical] > * { justify-content: flex-start; border-right: 0; border-bottom: var(--line-w) solid var(--line); }
+.fms-join[data-vertical] > :first-child { border-radius: var(--r) var(--r) 0 0; }
+.fms-join[data-vertical] > :last-child { border-bottom: 0; border-radius: 0 0 var(--r) var(--r); }
+@media (prefers-reduced-motion: reduce) {
+  .fms-join, .fms-join::before, .fms-join::after,
+  .fms-join *, .fms-join ::before, .fms-join ::after { transition: none !important; animation: none !important; }
+}

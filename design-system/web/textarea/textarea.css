@@ -20,6 +20,7 @@
   gap: 8px;
   width: min(100% - 32px, 340px);
   color: var(--ink);
+  line-height: 1.5;
 }
 .fms-area label { font-weight: var(--bold); }
 .fms-area textarea {

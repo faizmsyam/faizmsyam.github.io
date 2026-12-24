@@ -33,6 +33,7 @@
   width: min(100% - 32px, 260px);
   color: var(--ink);
   font-size: var(--text);
+  line-height: 1.5;
 }
 .fms-time > label:first-child, .fms-time > span:first-child { font-weight: var(--bold); }
 .fms-time-box {
@@ -83,5 +84,5 @@
 .fms-time-pop [role="listbox"]:focus-visible { outline: var(--ring) solid var(--tone); outline-offset: 0; border-radius: var(--rb); }
 @media (prefers-reduced-motion: reduce) {
   .fms-time, .fms-time::before, .fms-time::after,
-  .fms-time *, .fms-time ::before, .fms-time ::after { transition-duration: .01ms !important; animation: none !important; }
+  .fms-time *, .fms-time ::before, .fms-time ::after { transition: none !important; animation: none !important; }
 }

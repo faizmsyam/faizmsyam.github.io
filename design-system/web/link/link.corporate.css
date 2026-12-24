@@ -1,0 +1,6 @@
+.fms-link { font-weight: 400; background-size: 100% 1px; }
+.fms-link[data-go], .fms-link[data-back] { font-weight: var(--semi); }
+.fms-link[data-go]::after, .fms-link[data-back]::before, .fms-link[target="_blank"]::after { width: 15px; height: 15px; }
+.fms-link[data-go]:hover::after { translate: 2px; }
+.fms-link[data-back]:hover::before { translate: -2px; }
+.fms-link[target="_blank"]:hover::after { translate: 1px -1px; }

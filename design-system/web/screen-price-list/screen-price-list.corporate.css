@@ -1,0 +1,23 @@
+.fms-prices h1 { font-size: calc(var(--text) * 1.35); font-weight: var(--semi); letter-spacing: -.01em; }
+.fms-prices [type="search"] { height: var(--field-h); font-size: calc(var(--text) - 1px); }
+.fms-prices nav a { min-height: calc(var(--btn-h) - 6px); font-size: calc(var(--text) - 1px); font-weight: 400; }
+.fms-prices nav a[aria-current] { font-weight: var(--semi); }
+.fms-prices h2 { padding-bottom: 6px; font-size: var(--text); font-weight: var(--semi); }
+.fms-prices [data-price] { padding: 9px 0; border-top: 1px solid var(--line); font-size: calc(var(--text) - 1px); }
+.fms-prices [data-price] :is(b, data) { font-size: calc(var(--text) - 1px); font-weight: var(--semi); }
+.fms-prices [data-price] data { font-weight: 400; }
+.fms-prices [data-price] i { background: none; }
+.fms-prices [data-price] > span { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.fms-prices [data-price] output { font-size: calc(var(--text) - 1px); font-weight: var(--semi); }
+.fms-prices [data-price] button::before, .fms-prices [data-price] [data-more]::after { width: 10px; }
+.fms-prices .is-picked > span { background: var(--surface); }
+.fms-prices .is-picked [data-more] { background: none; color: var(--tone); }
+.fms-prices [data-price] em { font-weight: 400; }
+.fms-prices aside { border-radius: 0; font-size: calc(var(--text) - 1px); }
+.fms-prices aside li b { font-weight: var(--semi); }
+.fms-prices aside [data-sum] b { font-size: calc(var(--text) + 2px); font-weight: var(--semi); }
+.fms-prices aside [data-order] { font-size: calc(var(--text) - 1px); font-weight: var(--semi); }
+.fms-prices-done { font-weight: var(--semi); }
+@container fms-prices (min-width: 760px) {
+  .fms-prices aside, .fms-prices aside.is-empty { border-radius: var(--rx); background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
+}

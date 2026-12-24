@@ -32,6 +32,7 @@
   width: min(100% - 32px, 340px);
   color: var(--ink);
   font-size: var(--text);
+  line-height: 1.5;
 }
 .fms-cascade > label:first-child, .fms-cascade > span:first-child { font-weight: var(--bold); }
 .fms-cascade-box {
@@ -92,5 +93,5 @@
 .fms-cascade-view p { margin: 0; padding: 12px 10px; color: var(--muted); }
 @media (prefers-reduced-motion: reduce) {
   .fms-cascade, .fms-cascade::before, .fms-cascade::after,
-  .fms-cascade *, .fms-cascade ::before, .fms-cascade ::after { transition-duration: .01ms !important; animation: none !important; }
+  .fms-cascade *, .fms-cascade ::before, .fms-cascade ::after { transition: none !important; animation: none !important; }
 }

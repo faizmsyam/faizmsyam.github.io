@@ -1,0 +1,12 @@
+/* names */
+.fms-panel {
+  --semi: var(--fms-semi, 500);
+}
+.fms-panel { border-radius: calc(var(--r) + 2px); }
+.fms-panel h3 { font-size: var(--text); font-weight: var(--semi); }
+.fms-panel p { font-size: calc(var(--text) - 2px); }
+.fms-panel strong { font-size: calc(var(--text) + 9px); font-weight: var(--semi); }
+.fms-panel button { min-height: calc(var(--btn-h) - 6px); font-size: calc(var(--text) - 1px); font-weight: var(--semi); }
+.fms-panel > footer { background: var(--subtle); }
+.fms-panel > footer button:not([data-main]) { background: var(--surface); }
+.fms-panel svg { width: 17px; stroke-width: 1.9; }

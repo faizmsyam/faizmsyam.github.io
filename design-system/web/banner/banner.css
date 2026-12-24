@@ -1,0 +1,56 @@
+.fms-banner {
+  --brand: var(--fms-brand, #ffb800);
+  --on-brand: var(--fms-on-brand, #2f1c00);
+  --ink: var(--fms-ink, #241a07);
+  --surface: var(--fms-surface, #ffffff);
+  --warn: var(--fms-warning, #9a5700);
+  --bad: var(--fms-danger, #c8232c);
+  --r: var(--fms-radius, 14px);
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  --text: var(--fms-text, 16px);
+  --heavy: var(--fms-heavy, 800);
+  --bold: var(--fms-bold, 700);
+  --btn-h: var(--fms-button-h, 48px);
+  --motion: var(--fms-motion, 1);
+  --ring: var(--fms-ring, 3px);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: calc(var(--btn-h) - 2px);
+  padding: 5px 8px;
+  overflow: clip;
+  background: var(--back, var(--brand));
+  color: var(--front, var(--on-brand));
+  font-size: calc(var(--text) - 1px);
+  text-align: center;
+  perspective: 500px;
+  container: fms-banner / inline-size;
+  transition: height .28s ease-in-out, min-height .28s, padding .28s, opacity .2s;
+  line-height: 1.5;
+}
+.fms-banner[data-tone="ink"] { --back: var(--ink); --front: var(--surface); }
+.fms-banner[data-tone="warn"] { --back: var(--warn); --front: var(--surface); }
+.fms-banner[data-tone="bad"] { --back: var(--bad); --front: var(--surface); }
+.fms-banner.is-gone { height: 0 !important; min-height: 0; padding-block: 0; opacity: 0; }
+.fms-banner ul { grid-column: 2; display: grid; margin: 0; padding: 0; list-style: none; }
+.fms-banner li { grid-area: 1 / 1; align-self: center; padding: 3px 6px; text-wrap: balance; visibility: hidden; opacity: 0; transform: rotateX(calc(-80deg * var(--motion) * var(--way, 1))) translateY(calc(8px * var(--way, 1))); transform-origin: 50% 50% -18px; transition: transform .22s ease-in, opacity .18s, visibility 0s .22s; }
+.fms-banner li.is-past { --way: -1; }
+.fms-banner li.is-on { visibility: visible; opacity: 1; transform: none; transition: transform var(--dur) .08s var(--spring), opacity .2s .08s; }
+/* Before the script runs the first message is simply there. */
+.fms-banner ul:not(.is-ready) li:first-child { visibility: visible; opacity: 1; transform: none; }
+.fms-banner b { font-weight: var(--heavy); }
+.fms-banner a { color: inherit; text-decoration: underline; font-weight: var(--bold); text-underline-offset: 3px; }
+.fms-banner button { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: var(--r); background: none; color: inherit; cursor: pointer; }
+.fms-banner button:hover { background: color-mix(in oklab, currentColor 13%, transparent); }
+.fms-banner :is(a, button):focus-visible { outline: var(--ring) solid currentColor; outline-offset: 1px; border-radius: 4px; }
+.fms-banner > div { display: flex; align-items: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fms-banner > button { grid-column: 3; }
+.fms-banner svg { width: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+@container fms-banner (max-width: 480px) { .fms-banner > div span { display: none; } .fms-banner > div button:first-child { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .fms-banner, .fms-banner::before, .fms-banner::after,
+  .fms-banner *, .fms-banner ::before, .fms-banner ::after { transition: none !important; animation: none !important; }
+}

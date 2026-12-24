@@ -1,0 +1,39 @@
+.fms-links { display: grid; justify-items: start; gap: 14px; width: min(100% - 32px, 330px); color: var(--fms-ink, #241a07); font-size: var(--fms-text, 16px); }
+.fms-links p { margin: 0; }
+.fms-link {
+  --tone: var(--fms-brand-text, #875f00);
+  --ink: var(--fms-ink, #241a07);
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  --bold: var(--fms-bold, 700);
+  --semi: var(--fms-semi, 600);
+  --motion: var(--fms-motion, 1);
+  --ring: var(--fms-ring, 3px);
+  color: var(--tone);
+  font-weight: var(--semi);
+  text-decoration: none;
+  border-radius: 3px;
+  /* The line is a background, so it can draw itself and still wrap. */
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1.5px no-repeat;
+  box-sizing: content-box;
+  padding-bottom: 1px;
+  transition: background-size .3s ease-out;
+}
+.fms-link:hover { animation: fms-link-draw calc(.5s * var(--motion)) ease-out; background-size: 100% 2px; }
+.fms-link:focus-visible { outline: var(--ring) solid var(--tone); outline-offset: 3px; }
+.fms-link[data-go], .fms-link[data-back], .fms-link[target="_blank"] { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; }
+.fms-link[data-go], .fms-link[data-back] { background-size: 0 2px; font-weight: var(--bold); }
+.fms-link[data-go]:hover, .fms-link[data-back]:hover { background-size: 100% 2px; animation: none; }
+.fms-link[data-go]::after, .fms-link[data-back]::before, .fms-link[target="_blank"]::after { content: ""; flex: none; width: 18px; height: 18px; background: currentColor; mask: var(--mark) center / contain no-repeat; -webkit-mask: var(--mark) center / contain no-repeat; transition: translate var(--dur) var(--spring); }
+.fms-link[data-go] { --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E"); }
+.fms-link[data-back] { --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 12H5M11 6l-6 6 6 6'/%3E%3C/svg%3E"); color: var(--ink); }
+.fms-link[target="_blank"] { --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 16 17 7M9.5 7H17v7.5'/%3E%3C/svg%3E"); }
+.fms-link[data-go]:hover::after { translate: 5px; }
+.fms-link[data-back]:hover::before { translate: -5px; }
+.fms-link[target="_blank"]:hover::after { translate: 3px -3px; }
+.fms-link span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@keyframes fms-link-draw { from { background-size: 0 2px; } }
+@media (prefers-reduced-motion: reduce) {
+  .fms-link, .fms-link::before, .fms-link::after,
+  .fms-link *, .fms-link ::before, .fms-link ::after { transition: none !important; animation: none !important; }
+}

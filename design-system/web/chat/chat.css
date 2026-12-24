@@ -1,0 +1,73 @@
+.fms-chat {
+  --brand: var(--fms-brand, #ffb800);
+  --on-brand: var(--fms-on-brand, #2f1c00);
+  --tone: var(--fms-brand-text, #875f00);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --subtle: var(--fms-subtle, #f9f6f0);
+  --surface: var(--fms-surface, #ffffff);
+  --line: var(--fms-line, #e3ddd3);
+  --r: var(--fms-field-radius, var(--fms-radius, 14px));
+  --rb: var(--fms-button-radius, var(--fms-radius, 14px));
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  --text: var(--fms-text, 16px);
+  --heavy: var(--fms-heavy, 800);
+  --semi: var(--fms-semi, 600);
+  --btn-h: var(--fms-button-h, 48px);
+  --bg: var(--fms-field, var(--fms-subtle, #f9f6f0));
+  --edge: var(--fms-field-line, transparent);
+  --focus: var(--fms-focus, var(--fms-ink, #241a07));
+  --line-w: var(--fms-line-w, 2px);
+  --motion: var(--fms-motion, 1);
+  --rx: var(--fms-box-radius, calc(var(--fms-radius, 14px) * 1.5));
+  --ring: var(--fms-ring, 3px);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: min(100% - 28px, 380px);
+  height: 380px;
+  overflow: hidden;
+  border-radius: var(--rx);
+  background: var(--surface);
+  box-shadow: 0 0 0 var(--line-w) var(--line);
+  color: var(--ink);
+  font-size: var(--text);
+  line-height: 1.5;
+}
+.fms-chat header { padding: 12px 18px; border-bottom: var(--line-w) solid var(--line); }
+.fms-chat header b { font-weight: var(--heavy); }
+.fms-chat small { margin-left: 8px; color: var(--muted); font-size: calc(var(--text) - 2px); }
+.fms-chat-log { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+.fms-chat ol { display: flex; flex-direction: column; gap: 3px; box-sizing: border-box; min-height: 100%; margin: 0; padding: 14px; list-style: none; }
+.fms-chat li { display: flex; flex-direction: column; align-items: flex-start; max-width: 82%; align-self: flex-start; }
+.fms-chat li:first-child { margin-top: auto; }
+.fms-chat li.is-first { margin-top: 9px; }
+.fms-chat li.is-first:first-child { margin-top: auto; }
+.fms-chat li.is-first:not([data-mine])::before { content: attr(data-name); padding: 0 4px 3px; color: var(--muted); font-size: calc(var(--text) - 3px); font-weight: var(--semi); }
+.fms-chat [data-mine] { align-self: flex-end; align-items: flex-end; }
+.fms-chat li p { margin: 0; padding: 9px 14px; border-radius: min(18px, var(--rx)); border-bottom-left-radius: 5px; background: var(--subtle); line-height: 1.4; overflow-wrap: anywhere; }
+.fms-chat [data-mine] p { border-radius: min(18px, var(--rx)); border-bottom-right-radius: 5px; background: var(--brand); color: var(--on-brand); }
+.fms-chat time { display: none; padding: 3px 4px 0; color: var(--muted); font-size: calc(var(--text) - 4px); }
+.fms-chat li.is-last time { display: block; }
+/* A sent message grows out of the box it was typed in. */
+.fms-chat li.is-new { transform-origin: 0 100%; animation: fms-chat-in var(--dur) var(--spring); }
+.fms-chat [data-mine].is-new { transform-origin: 100% 100%; }
+.fms-chat .is-typing p { display: flex; gap: 5px; align-items: center; min-height: 1.4em; }
+.fms-chat .is-typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: fms-chat-dot 1s infinite ease-in-out; }
+.fms-chat .is-typing i:nth-child(2) { animation-delay: .14s; }
+.fms-chat .is-typing i:nth-child(3) { animation-delay: .28s; }
+.fms-chat form { display: flex; gap: 8px; padding: 10px; border-top: var(--line-w) solid var(--line); }
+.fms-chat input { flex: 1; min-width: 0; height: calc(var(--btn-h) - 2px); box-sizing: border-box; padding: 0 16px; border: 0; border-radius: var(--r); background: var(--bg); box-shadow: inset 0 0 0 var(--line-w) var(--edge); color: inherit; font: inherit; font-size: max(16px, var(--text)); outline: 0; }
+.fms-chat input:focus { box-shadow: inset 0 0 0 2px var(--focus); }
+.fms-chat button { flex: none; display: grid; place-items: center; width: calc(var(--btn-h) - 2px); height: calc(var(--btn-h) - 2px); padding: 0; border: 0; border-radius: var(--rb); background: var(--brand); color: var(--on-brand); cursor: pointer; transition: transform var(--dur) var(--spring); }
+.fms-chat button:active { transform: scale(calc(1 - .14 * var(--motion))); }
+.fms-chat button:focus-visible { outline: var(--ring) solid var(--tone); outline-offset: 2px; }
+.fms-chat-log:focus-visible { outline: var(--ring) solid var(--tone); outline-offset: calc(var(--ring) * -1); }
+.fms-chat svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes fms-chat-in { from { opacity: 0; transform: scale(calc(1 - .5 * var(--motion))) translateY(calc(6px + 14px * var(--motion))); } }
+@keyframes fms-chat-dot { 0%, 60%, 100% { transform: none; opacity: .5; } 30% { transform: translateY(calc(-5px * var(--motion))); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .fms-chat, .fms-chat::before, .fms-chat::after,
+  .fms-chat *, .fms-chat ::before, .fms-chat ::after { transition: none !important; animation: none !important; }
+}

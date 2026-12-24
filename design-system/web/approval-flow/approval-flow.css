@@ -1,0 +1,70 @@
+.fms-flow {
+  --brand: var(--fms-brand, #ffb800);
+  --on-brand: var(--fms-on-brand, #2f1c00);
+  --tone: var(--fms-brand-text, #875f00);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --subtle: var(--fms-subtle, #f9f6f0);
+  --surface: var(--fms-surface, #ffffff);
+  --line: var(--fms-line, #e3ddd3);
+  --ok: var(--fms-success, #16794a);
+  --bad: var(--fms-danger, #c8232c);
+  --r: var(--fms-button-radius, var(--fms-radius, 14px));
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  --text: var(--fms-text, 16px);
+  --bold: var(--fms-bold, 700);
+  --btn-h: var(--fms-button-h, 48px);
+  --btn-pad: var(--fms-button-pad, 22px);
+  --field-edge: var(--fms-edge, #8e8575);
+  --line-w: var(--fms-line-w, 2px);
+  --motion: var(--fms-motion, 1);
+  --ring: var(--fms-ring, 3px);
+  --dot: 34px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  color: var(--ink);
+  font-size: var(--text);
+  text-align: left;
+  list-style: none;
+  line-height: 1.5;
+}
+.fms-flow li { position: relative; box-sizing: border-box; min-width: 0; min-height: 76px; padding: 4px 0 18px calc(var(--dot) + 14px); }
+.fms-flow li:focus { outline: 0; }
+.fms-flow li:last-child { min-height: 0; padding-bottom: 0; }
+/* The pipe to the next step fills up when this one is settled. */
+.fms-flow li:not(:last-child)::before { content: ""; position: absolute; left: calc(var(--dot) / 2 - 3px); top: calc(var(--dot) + 2px); bottom: 2px; width: 6px; border-radius: 9px; background: linear-gradient(var(--ok) 0 0) 0 0 / 100% 0 no-repeat, var(--line); transition: background-size .55s cubic-bezier(.5, 0, .2, 1); }
+.fms-flow li[data-state="ok"]:not(:last-child)::before { background-size: 100% 100%; }
+.fms-flow-dot { position: absolute; left: 0; top: 0; display: grid; place-items: center; box-sizing: border-box; width: var(--dot); height: var(--dot); border-radius: 50%; background: var(--subtle); box-shadow: inset 0 0 0 var(--line-w) var(--line); color: var(--muted); font-weight: var(--bold); font-variant-numeric: tabular-nums; transition: background .25s, color .2s; }
+.fms-flow-dot svg { width: 20px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.fms-flow [data-state="ok"] .fms-flow-dot { background: var(--ok); box-shadow: none; color: var(--surface); }
+.fms-flow [data-state="bad"] .fms-flow-dot { background: var(--bad); box-shadow: none; color: var(--surface); }
+.fms-flow [data-state="now"] .fms-flow-dot { background: var(--brand); box-shadow: 0 0 0 4px color-mix(in oklab, var(--brand) 30%, transparent); color: var(--on-brand); }
+.fms-flow .is-fresh .fms-flow-dot { animation: fms-flow-pop calc(var(--dur) * .8) var(--spring); }
+.fms-flow h3 { margin: 0; font-size: var(--text); font-weight: var(--bold); line-height: 1.5; }
+.fms-flow p { margin: 0; color: var(--muted); font-size: calc(var(--text) - 1px); }
+.fms-flow p b { color: var(--ink); font-weight: 400; }
+.fms-flow time { display: block; font-size: calc(var(--text) - 2px); }
+.fms-flow [data-state="ok"] time { color: var(--ok); }
+.fms-flow [data-state="bad"] time { color: var(--bad); }
+.fms-flow q { display: block; margin-top: 4px; quotes: none; color: var(--ink); }
+.fms-flow form { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 2px; }
+.fms-flow button { min-height: calc(var(--btn-h) - 6px); padding: 0 calc(var(--btn-pad) - 6px); border: 0; border-radius: var(--r); background: var(--subtle); color: var(--ink); font: inherit; font-weight: var(--bold); cursor: pointer; transition: transform var(--dur) var(--spring); }
+.fms-flow button:active { transform: scale(calc(1 - .06 * var(--motion))); }
+.fms-flow button[value="ok"] { background: var(--ok); color: var(--surface); }
+.fms-flow button[value="send"] { background: var(--bad); color: var(--surface); }
+.fms-flow input { flex: 1 0 100%; box-sizing: border-box; min-width: 0; height: var(--btn-h); padding: 0 14px; border: 0; border-radius: var(--r); background: var(--surface); box-shadow: inset 0 0 0 2px var(--field-edge); color: inherit; font: inherit; outline: 0; }
+.fms-flow input:focus { box-shadow: inset 0 0 0 2px var(--bad); }
+.fms-flow button:focus-visible { outline: var(--ring) solid var(--tone); outline-offset: 2px; }
+.fms-flow.is-stopped li:not([data-state]) { opacity: .55; }
+@keyframes fms-flow-pop { from { transform: scale(calc(1 - .6 * var(--motion))); } }
+/* Room enough: the steps lie side by side. */
+.fms-flow.is-wide { display: flex; }
+.fms-flow.is-wide li { flex: 1 1 0; min-height: 0; padding: calc(var(--dot) + 10px) 12px 0 0; }
+.fms-flow.is-wide li:not(:last-child)::before { left: calc(var(--dot) + 6px); right: 6px; top: calc(var(--dot) / 2 - 3px); bottom: auto; width: auto; height: 6px; background-size: 0 100%; }
+.fms-flow.is-wide li[data-state="ok"]:not(:last-child)::before { background-size: 100% 100%; }
+@media (prefers-reduced-motion: reduce) {
+  .fms-flow, .fms-flow::before, .fms-flow::after,
+  .fms-flow *, .fms-flow ::before, .fms-flow ::after { transition: none !important; animation: none !important; }
+}

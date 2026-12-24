@@ -16,8 +16,9 @@
   border: 0;
   text-align: center;
   color: var(--ink);
+  line-height: 1.5;
 }
-.fms-rate legend { width: 100%; padding: 0 0 6px; font-size: calc(var(--text) + 2px); font-weight: var(--heavy); }
+.fms-rate legend { float: none; width: 100%; margin: 0; padding: 0 0 6px; font-size: calc(var(--text) + 2px); font-weight: var(--heavy); }
 .fms-rate-stars { display: inline-flex; }
 .fms-rate label { padding: 6px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .fms-rate input { position: absolute; opacity: 0; width: 1px; height: 1px; }

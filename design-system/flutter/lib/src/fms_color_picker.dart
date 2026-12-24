@@ -37,7 +37,8 @@ class _FmsColorPickerState extends State<FmsColorPicker> {
       .map((double v) => (v * 255).round().toRadixString(16).padLeft(2, '0'))
       .join();
 
-  String get _code => '#${_write(_color.toColor())}';
+  String _codeOf(HSVColor color) => '#${_write(color.toColor())}';
+  String get _code => _codeOf(_color);
 
   @override
   void initState() {
@@ -82,7 +83,7 @@ class _FmsColorPickerState extends State<FmsColorPicker> {
     required Offset dot,
     required Color color,
     required void Function(double x, double y) onMove,
-    required void Function(int dir) onStep,
+    required HSVColor Function(int dir) step,
   }) {
     final double r = height < 30 ? 9 : 10;
     return LayoutBuilder(
@@ -95,8 +96,10 @@ class _FmsColorPickerState extends State<FmsColorPicker> {
           slider: true,
           label: name,
           value: _code,
-          onIncrease: () => onStep(1),
-          onDecrease: () => onStep(-1),
+          increasedValue: _codeOf(step(1)),
+          decreasedValue: _codeOf(step(-1)),
+          onIncrease: () => _set(step(1)),
+          onDecrease: () => _set(step(-1)),
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onPanDown: (DragDownDetails d) => at(d.localPosition),
@@ -147,8 +150,8 @@ class _FmsColorPickerState extends State<FmsColorPicker> {
           color: _color.toColor(),
           onMove: (double x, double y) =>
               _set(_color.withSaturation(x).withValue(1 - y)),
-          onStep: (int dir) =>
-              _set(_color.withValue((_color.value + dir * 0.05).clamp(0, 1))),
+          step: (int dir) =>
+              _color.withValue((_color.value + dir * 0.05).clamp(0, 1)),
           child: DecoratedBox(
             decoration: BoxDecoration(
               borderRadius: corner,
@@ -174,8 +177,7 @@ class _FmsColorPickerState extends State<FmsColorPicker> {
           color: pure,
           onMove: (double x, double y) =>
               _set(_color.withHue((x * 360).clamp(0, 359.9))),
-          onStep: (int dir) =>
-              _set(_color.withHue((_color.hue + dir * 5) % 360)),
+          step: (int dir) => _color.withHue((_color.hue + dir * 5) % 360),
           child: DecoratedBox(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(7),

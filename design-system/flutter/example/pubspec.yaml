@@ -1,6 +1,6 @@
 name: fms_ui_example
 description: Katalog semua widget FMS Design System.
-version: 2.0.0-beta.2
+version: 2.0.0
 publish_to: none
 
 environment:

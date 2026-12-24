@@ -27,8 +27,9 @@
   color: var(--ink);
   overflow: hidden;
   touch-action: pan-y;
+  line-height: 1.5;
 }
-.fms-stat h3 { margin: 0; font-size: calc(var(--text) - 1px); font-weight: var(--semi); color: var(--muted); }
+.fms-stat h3 { margin: 0; font-size: calc(var(--text) - 1px); font-weight: var(--semi); line-height: 1.5; color: var(--muted); }
 .fms-stat-value { margin: 2px 0 4px; font-size: clamp(28px, 10.4vw, 40px); white-space: nowrap; line-height: 1.15; font-weight: var(--heavy); letter-spacing: -.035em; }
 .fms-stat-note { display: flex; align-items: center; gap: 5px; margin: 0; font-size: calc(var(--text) - 1px); color: var(--muted); }
 .fms-stat-note b { display: inline-flex; align-items: center; gap: 2px; color: var(--ok); }

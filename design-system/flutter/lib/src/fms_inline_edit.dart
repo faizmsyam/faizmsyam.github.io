@@ -226,7 +226,7 @@ class _FmsInlineEditState extends State<FmsInlineEdit> {
                               key: ValueKey<bool>(_done),
                               size: _fms.by(20, 17),
                               color: _done
-                                  ? const Color(0xFF16794A)
+                                  ? FmsTone.ok.of(c)
                                   : c.onSurfaceVariant,
                             ),
                           ),

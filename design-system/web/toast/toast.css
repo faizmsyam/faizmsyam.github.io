@@ -20,6 +20,7 @@
   width: min(100% - 32px, 370px);
   transform: translateX(-50%);
   pointer-events: none;
+  line-height: 1.5;
 }
 .fms-toast {
   grid-area: 1 / 1;

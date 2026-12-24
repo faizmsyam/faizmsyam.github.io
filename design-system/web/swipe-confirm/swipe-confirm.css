@@ -28,6 +28,7 @@
   user-select: none;
   -webkit-user-select: none;
   transition: color .3s;
+  line-height: 1.5;
 }
 .fms-swipe::before {
   content: "";

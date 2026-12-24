@@ -33,6 +33,7 @@
   width: min(100% - 32px, 330px);
   color: var(--ink);
   font-size: var(--text);
+  line-height: 1.5;
 }
 .fms-datepick > label:first-child, .fms-datepick > span:first-child { font-weight: var(--bold); }
 .fms-datepick-box {
@@ -96,5 +97,5 @@
 @keyframes fms-datepick-pop { from { transform: scale(calc(1 - .5 * var(--motion))); } }
 @media (prefers-reduced-motion: reduce) {
   .fms-datepick, .fms-datepick::before, .fms-datepick::after,
-  .fms-datepick *, .fms-datepick ::before, .fms-datepick ::after { transition-duration: .01ms !important; animation: none !important; }
+  .fms-datepick *, .fms-datepick ::before, .fms-datepick ::after { transition: none !important; animation: none !important; }
 }

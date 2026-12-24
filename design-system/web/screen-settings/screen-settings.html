@@ -1,0 +1,38 @@
+<section class="fms-prefs">
+  <div>
+    <h1>Pengaturan</h1>
+    <nav aria-label="Bagian">
+      <a href="#fms-prefs-toko">Toko</a>
+      <a href="#fms-prefs-pesanan">Pesanan</a>
+      <a href="#fms-prefs-kabar">Pemberitahuan</a>
+      <a href="#fms-prefs-akun">Akun</a>
+    </nav>
+    <form>
+      <fieldset id="fms-prefs-toko">
+        <legend>Toko</legend>
+        <label><span>Nama toko<small>Tampil di nota dan katalog</small></span><input name="nama" value="Karya Utama"></label>
+        <label><span>Buka untuk pesanan<small>Matikan kalau tim sedang penuh</small></span><input type="checkbox" role="switch" name="buka" checked></label>
+      </fieldset>
+      <fieldset id="fms-prefs-pesanan">
+        <legend>Pesanan</legend>
+        <label><span>Batas waktu proses<small>Lewat dari ini, pesanannya ditandai</small></span>
+          <select name="batas"><option>10 menit</option><option selected>15 menit</option><option>20 menit</option><option>30 menit</option></select></label>
+        <label><span>Terima pesanan online<small>Pelanggan memesan lewat tautan toko</small></span><input type="checkbox" role="switch" name="meja" checked></label>
+        <label data-needs="meja"><span>Admin menyetujui dulu<small>Pesanan menunggu sebelum diproses</small></span><input type="checkbox" role="switch" name="setuju"></label>
+      </fieldset>
+      <fieldset id="fms-prefs-kabar">
+        <legend>Pemberitahuan</legend>
+        <label><span>Bunyi pesanan baru</span><input type="checkbox" role="switch" name="bunyi" checked></label>
+        <label data-needs="bunyi"><span>Keras bunyi</span><input type="range" name="keras" min="1" max="10" value="7"></label>
+        <label><span>Ringkasan harian lewat WhatsApp<small>Dikirim setiap pukul 21.00</small></span><input type="checkbox" role="switch" name="ringkasan"></label>
+      </fieldset>
+      <fieldset id="fms-prefs-akun" data-danger>
+        <legend>Akun</legend>
+        <div>
+          <p>Hapus toko ini<small>Semua pesanan dan laporan ikut terhapus dan tidak bisa dikembalikan.</small></p>
+          <button type="button" data-word="Karya Utama">Hapus toko</button>
+        </div>
+      </fieldset>
+    </form>
+  </div>
+</section>

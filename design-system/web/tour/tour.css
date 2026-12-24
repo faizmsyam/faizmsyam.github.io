@@ -1,0 +1,64 @@
+.fms-tour {
+  --brand: var(--fms-brand, #ffb800);
+  --on-brand: var(--fms-on-brand, #2f1c00);
+  --tone: var(--fms-brand-text, #875f00);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --subtle: var(--fms-subtle, #f9f6f0);
+  --surface: var(--fms-surface, #ffffff);
+  --line: var(--fms-line, #e3ddd3);
+  --r: var(--fms-button-radius, var(--fms-radius, 14px));
+  --rr: var(--fms-radius, 14px);
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  --text: var(--fms-text, 16px);
+  --heavy: var(--fms-heavy, 800);
+  --bold: var(--fms-bold, 700);
+  --btn-h: var(--fms-button-h, 48px);
+  --btn-pad: var(--fms-button-pad, 22px);
+  --box-pad: var(--fms-box-pad, 18px);
+  --line-w: var(--fms-line-w, 2px);
+  --shadow: var(--fms-shadow, 0 18px 40px rgb(0 0 0 / .16));
+  --motion: var(--fms-motion, 1);
+  --rx: var(--fms-box-radius, calc(var(--fms-radius, 14px) * 1.5));
+  --ring: var(--fms-ring, 3px);
+  display: grid;
+  justify-items: center;
+  gap: 26px;
+  width: min(100% - 32px, 330px);
+  color: var(--ink);
+  font-size: var(--text);
+  line-height: 1.5;
+}
+.fms-tour header { display: flex; gap: 6px; box-sizing: border-box; width: 100%; padding: 7px; border-radius: calc(var(--rr) + 6px); background: var(--surface); box-shadow: 0 0 0 var(--line-w) var(--line); }
+.fms-tour label { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; padding: 0 10px; border-radius: var(--r); }
+.fms-tour input { width: 100%; min-width: 0; height: 40px; padding: 0; border: 0; background: none; color: inherit; font: inherit; outline: 0; }
+.fms-tour label:focus-within { box-shadow: inset 0 0 0 2px var(--tone); }
+.fms-tour input::placeholder { color: var(--muted); opacity: 1; }
+.fms-tour svg { flex: none; width: 21px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+.fms-tour header button { display: grid; place-items: center; flex: none; width: 42px; height: 42px; padding: 0; border: 0; border-radius: var(--r); background: var(--subtle); color: inherit; cursor: pointer; }
+.fms-tour [data-start], .fms-tour-card footer button { min-height: var(--btn-h); padding: 0 calc(var(--btn-pad) - 2px); border: 0; border-radius: var(--r); background: var(--brand); color: var(--on-brand); font: inherit; font-weight: var(--bold); cursor: pointer; transition: transform var(--dur) var(--spring); }
+.fms-tour [data-start]:active { transform: scale(calc(1 - .05 * var(--motion))); }
+.fms-tour button:focus-visible { outline: var(--ring) solid var(--tone); outline-offset: 2px; }
+/* A dialog fills the screen; one box in it is the light, its huge shadow is the dark. */
+.fms-tour dialog { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; overflow: hidden; border: 0; background: none; color: inherit; font-size: inherit; }
+.fms-tour dialog::backdrop { background: none; }
+.fms-tour-light { position: absolute; left: 0; top: 0; border-radius: calc(var(--rr) + 4px); box-shadow: 0 0 0 200vmax rgb(0 0 0 / .62); transition: transform calc(var(--dur) * .8) var(--spring), width calc(var(--dur) * .8) var(--spring), height calc(var(--dur) * .8) var(--spring); animation: fms-tour-dim .3s; }
+.fms-tour-light::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 3px var(--brand); animation: fms-tour-ping 1.6s ease-out infinite; }
+.fms-tour-card { --tip: 50%; position: absolute; left: 0; top: 0; box-sizing: border-box; width: min(100vw - 24px, 300px); padding: var(--box-pad); border-radius: var(--rx); background: var(--surface); box-shadow: var(--shadow); text-align: left; transition: transform calc(var(--dur) * .8) var(--spring); }
+.fms-tour-card::before { content: ""; position: absolute; left: var(--tip); top: -6px; width: 15px; height: 15px; margin-left: -7.5px; border-radius: 4px 0 0; background: inherit; rotate: 45deg; transition: left .3s; }
+.fms-tour-card.is-above::before { top: auto; bottom: -6px; border-radius: 0 0 4px; }
+.fms-tour-card.is-still, .fms-tour-light.is-still { transition: none; }
+.fms-tour-card b { display: block; font-size: calc(var(--text) + 2px); font-weight: var(--heavy); line-height: 1.3; outline: 0; }
+.fms-tour-card p { margin: 4px 0 0; color: var(--muted); }
+.fms-tour-card footer { display: flex; align-items: center; gap: 6px; margin-top: 16px; }
+.fms-tour-card footer i { flex: none; width: 8px; height: 8px; border-radius: 9px; background: var(--line); transition: width .3s cubic-bezier(.3, 1.3, .4, 1), background .2s; }
+.fms-tour-card footer i.is-now { width: 22px; background: var(--brand); }
+.fms-tour-card footer button { min-height: calc(var(--btn-h) - 8px); padding: 0 calc(var(--btn-pad) - 6px); }
+.fms-tour-card footer button:first-of-type { margin-left: auto; padding-inline: 8px; background: none; color: var(--tone); }
+@keyframes fms-tour-dim { from { opacity: 0; } }
+@keyframes fms-tour-ping { 60%, 100% { transform: scale(calc(1 + .09 * var(--motion)), calc(1 + .2 * var(--motion))); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .fms-tour, .fms-tour::before, .fms-tour::after,
+  .fms-tour *, .fms-tour ::before, .fms-tour ::after { transition: none !important; animation: none !important; }
+}

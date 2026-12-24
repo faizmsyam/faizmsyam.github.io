@@ -1,0 +1,37 @@
+.fms-divider {
+  --muted: var(--fms-muted, #695f4e);
+  --line: var(--fms-line, #e3ddd3);
+  --text: var(--fms-text, 16px);
+  --semi: var(--fms-semi, 600);
+  --line-w: var(--fms-line-w, 2px);
+  --motion: var(--fms-motion, 1);
+  --thick: var(--line-w);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 24px;
+  margin: 0;
+  color: var(--muted);
+  font-size: calc(var(--text) - 1px);
+  font-weight: var(--semi);
+  line-height: 1.5;
+}
+.fms-divider::before, .fms-divider::after { content: ""; flex: 1; height: var(--thick); border-radius: 9px; background: var(--line); }
+.fms-divider:empty, .fms-divider.is-plain { gap: 0; }
+.fms-divider[data-align="start"]::before, .fms-divider[data-align="end"]::after { flex: 0 0 24px; }
+.fms-divider[data-line="dash"] { --gapped: 1; }
+.fms-divider[data-line="dash"]::before, .fms-divider[data-line="dash"]::after { background: repeating-linear-gradient(90deg, var(--line) 0 8px, transparent 8px 14px); }
+.fms-divider[data-vertical] { display: inline-block; width: var(--thick); min-height: 0; height: 1.1em; margin: 0 8px; border-radius: 9px; background: var(--line); vertical-align: -.18em; }
+.fms-divider[data-vertical]::before, .fms-divider[data-vertical]::after { content: none; }
+/* Once the script runs, each line is a string that can be plucked. */
+.fms-divider.is-string::before, .fms-divider.is-string::after { content: none; }
+.fms-divider svg { flex: 1; width: 0; min-width: 0; height: 44px; margin: -20px 0; fill: none; stroke: var(--line); stroke-width: var(--thick); stroke-linecap: round; touch-action: pan-y; }
+.fms-divider[data-align="start"] svg:first-child, .fms-divider[data-align="end"] svg:last-child { flex: 0 0 24px; }
+.fms-divider[data-line="dash"] svg { stroke-dasharray: 7 8; }
+.fms-divided { width: 100%; max-width: 380px; margin: 0 auto; text-align: center; }
+.fms-divided p { margin: 14px 0; text-wrap: balance; }
+@media (prefers-reduced-motion: reduce) {
+  .fms-divider, .fms-divider::before, .fms-divider::after,
+  .fms-divider *, .fms-divider ::before, .fms-divider ::after { transition: none !important; animation: none !important; }
+}

@@ -1,0 +1,15 @@
+/* names */
+.fms-duo {
+  --semi: var(--fms-semi, 500);
+  --rx: var(--fms-box-radius, calc(var(--fms-radius, 6px) * 1.5));
+  --subtle: var(--fms-subtle, #f5f6f8);
+  --line: var(--fms-line, #dcdee1);
+  --field-edge: var(--fms-edge, #83868b);
+}
+.fms-duo h2 { font-size: calc(var(--text) * 1.6); font-weight: var(--semi); letter-spacing: -.01em; }
+.fms-duo p { font-size: var(--text); }
+.fms-duo a { font-size: calc(var(--text) - 1px); font-weight: var(--semi); }
+.fms-duo figure { border-radius: var(--rx); background: var(--subtle); box-shadow: inset 0 0 0 1px var(--line); }
+.fms-duo figure::before { height: 1px; margin-top: 6px; background: var(--field-edge); }
+.fms-duo li { padding-top: 22px; clip-path: none; border: 1px solid var(--line); }
+.fms-duo li b { font-weight: var(--semi); }

@@ -30,6 +30,7 @@
   width: min(100% - 32px, 330px);
   color: var(--ink);
   font-size: var(--text);
+  line-height: 1.5;
 }
 .fms-auto > label:first-child, .fms-auto > span:first-child { font-weight: var(--bold); }
 .fms-auto-box {
@@ -79,5 +80,5 @@
 @keyframes fms-auto-in { from { opacity: 0; transform: translateY(calc(-10px * var(--motion))); } }
 @media (prefers-reduced-motion: reduce) {
   .fms-auto, .fms-auto::before, .fms-auto::after,
-  .fms-auto *, .fms-auto ::before, .fms-auto ::after { transition-duration: .01ms !important; animation: none !important; }
+  .fms-auto *, .fms-auto ::before, .fms-auto ::after { transition: none !important; animation: none !important; }
 }

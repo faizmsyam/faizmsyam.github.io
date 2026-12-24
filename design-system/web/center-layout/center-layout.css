@@ -1,0 +1,50 @@
+.fms-center {
+  --brand: var(--fms-brand, #ffb800);
+  --on-brand: var(--fms-on-brand, #2f1c00);
+  --tone: var(--fms-brand-text, #875f00);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --surface: var(--fms-surface, #ffffff);
+  --r: var(--fms-button-radius, var(--fms-radius, 14px));
+  --rr: var(--fms-radius, 14px);
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  --text: var(--fms-text, 16px);
+  --heavy: var(--fms-heavy, 800);
+  --bold: var(--fms-bold, 700);
+  --btn-h: var(--fms-button-h, 48px);
+  --btn-pad: var(--fms-button-pad, 22px);
+  --motion: var(--fms-motion, 1);
+  --ring: var(--fms-ring, 3px);
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 100%;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--text);
+  text-align: center;
+  line-height: 1.5;
+}
+.fms-center > header { padding: 16px 20px; font-size: calc(var(--text) + 2px); font-weight: var(--heavy); }
+.fms-center > main { display: grid; place-items: center; min-width: 0; padding: 10px 20px; }
+.fms-center > footer { padding: 14px 20px; color: var(--muted); font-size: calc(var(--text) - 1px); }
+.fms-center form { display: grid; justify-items: center; gap: 6px; width: min(100%, 300px); }
+.fms-center h2 { margin: 0; font-size: calc(var(--text) * 1.75); font-weight: var(--heavy); line-height: 1.15; letter-spacing: -.02em; }
+.fms-center p { margin: 0; color: var(--muted); }
+/* The field is the number sign that stands on the table. */
+.fms-center input { box-sizing: border-box; width: 168px; height: 128px; margin: 14px 0 16px; padding: 0 0 8px; border: 0; border-radius: var(--rr) var(--rr) 4px 4px; background: linear-gradient(var(--brand) calc(100% - 16px), color-mix(in oklab, var(--brand) 78%, #000) 0); color: var(--on-brand); font: inherit; font-size: 84px; font-weight: var(--heavy); line-height: 1; letter-spacing: -.03em; text-align: center; font-variant-numeric: tabular-nums; caret-color: transparent; transform-origin: 50% 100%; transition: border-radius .2s; }
+.fms-center input::placeholder { color: inherit; opacity: .5; }
+.fms-center input:focus { outline: var(--ring) solid var(--ink); outline-offset: 4px; }
+.fms-center input.is-typed { animation: fms-center-stand calc(var(--dur) * .9) var(--spring); }
+.fms-center input.is-empty { animation: fms-center-shake .4s; }
+.fms-center button { width: 100%; min-height: var(--btn-h); padding: 0 var(--btn-pad); border: 0; border-radius: var(--r); background: var(--ink); color: var(--surface); font: inherit; font-weight: var(--bold); cursor: pointer; transition: transform var(--dur) var(--spring); }
+.fms-center button:active { transform: scale(calc(1 - .04 * var(--motion))); }
+.fms-center button:focus-visible { outline: var(--ring) solid var(--tone); outline-offset: 2px; }
+@keyframes fms-center-stand { from { transform: perspective(500px) rotateX(calc(-46deg * var(--motion))) scaleY(calc(1 - .12 * var(--motion))); } }
+@keyframes fms-center-shake { 20%, 60% { translate: -7px; } 40%, 80% { translate: 7px; } }
+@media (prefers-reduced-motion: reduce) {
+  .fms-center, .fms-center::before, .fms-center::after,
+  .fms-center *, .fms-center ::before, .fms-center ::after { transition: none !important; animation: none !important; }
+}

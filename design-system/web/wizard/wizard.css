@@ -30,6 +30,7 @@
   width: min(100% - 32px, 400px);
   color: var(--ink);
   font-size: var(--text);
+  line-height: 1.5;
 }
 .fms-wizard ol { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .fms-wizard ol button { display: block; width: 100%; padding: 10px 0 0; border: 0; background: linear-gradient(var(--brand), var(--brand)) 0 0 / calc(var(--done) * 100%) 5px no-repeat, linear-gradient(var(--line), var(--line)) 0 0 / 100% 5px no-repeat; color: var(--muted); font: inherit; font-size: calc(var(--text) - 2px); font-weight: var(--semi); text-align: left; cursor: pointer; transition: background-size .5s cubic-bezier(.3, 1.1, .4, 1); }
@@ -40,7 +41,7 @@
 .fms-wizard-view { position: relative; overflow: hidden; margin: 0 -4px; transition: height .32s cubic-bezier(.3, .9, .3, 1); }
 .fms-wizard fieldset { display: grid; gap: 12px; min-width: 0; margin: 0; padding: 2px 4px 4px; border: 0; }
 .fms-wizard fieldset[hidden] { display: none; }
-.fms-wizard legend { float: left; width: 100%; padding: 0 0 4px; font-size: calc(var(--text) + 6px); font-weight: var(--heavy); letter-spacing: -.01em; }
+.fms-wizard legend { float: none; width: auto; margin: 0; padding: 0 0 16px; font-size: calc(var(--text) + 6px); font-weight: var(--heavy); letter-spacing: -.01em; }
 .fms-wizard p { display: grid; gap: 6px; margin: 0; clear: both; }
 .fms-wizard label { font-weight: var(--semi); }
 .fms-wizard input { box-sizing: border-box; width: 100%; height: var(--field-h); padding: 0 var(--field-pad); border: 0; border-radius: var(--r); background: var(--bg); box-shadow: inset 0 0 0 var(--line-w) var(--edge); color: inherit; font: inherit; font-size: max(16px, var(--text)); outline: 0; }
@@ -61,5 +62,5 @@
 .fms-wizard.is-sent nav, .fms-wizard.is-sent ol { opacity: .4; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) {
   .fms-wizard, .fms-wizard::before, .fms-wizard::after,
-  .fms-wizard *, .fms-wizard ::before, .fms-wizard ::after { transition-duration: .01ms !important; animation: none !important; }
+  .fms-wizard *, .fms-wizard ::before, .fms-wizard ::after { transition: none !important; animation: none !important; }
 }

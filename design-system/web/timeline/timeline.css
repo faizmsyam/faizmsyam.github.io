@@ -20,6 +20,7 @@
   padding: 0;
   list-style: none;
   color: var(--ink);
+  line-height: 1.5;
 }
 .fms-track li { position: relative; padding: 0 0 22px calc(var(--dot) + 20px); color: var(--muted); animation: fms-track-in .4s calc(var(--i, 0) * .16s) ease-out backwards; }
 .fms-track li:nth-child(2) { --i: 1; }

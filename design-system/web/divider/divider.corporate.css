@@ -1,0 +1,2 @@
+.fms-divider { min-height: 20px; gap: 12px; font-size: calc(var(--text) - 2px); font-weight: 400; }
+.fms-divided p { margin: 10px 0; }

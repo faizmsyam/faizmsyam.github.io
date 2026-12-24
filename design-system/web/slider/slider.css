@@ -16,6 +16,7 @@
   --motion: var(--fms-motion, 1);
   width: min(100% - 32px, 340px);
   color: var(--ink);
+  line-height: 1.5;
 }
 .fms-slider label { font-weight: var(--bold); }
 .fms-slider-rail { position: relative; padding-top: 58px; }

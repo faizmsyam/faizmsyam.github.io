@@ -1,0 +1,104 @@
+.fms-data {
+  --brand: var(--fms-brand, #ffb800);
+  --on-brand: var(--fms-on-brand, #2f1c00);
+  --tone: var(--fms-brand-text, #875f00);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --subtle: var(--fms-subtle, #f9f6f0);
+  --surface: var(--fms-surface, #ffffff);
+  --line: var(--fms-line, #e3ddd3);
+  --ok: var(--fms-success, #16794a);
+  --warn: var(--fms-warning, #9a5700);
+  --bad: var(--fms-danger, #c8232c);
+  --rb: var(--fms-button-radius, var(--fms-radius, 14px));
+  --rf: var(--fms-field-radius, var(--fms-radius, 14px));
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  --text: var(--fms-text, 16px);
+  --heavy: var(--fms-heavy, 800);
+  --bold: var(--fms-bold, 700);
+  --semi: var(--fms-semi, 600);
+  --btn-h: var(--fms-button-h, 48px);
+  --field-edge: var(--fms-edge, #8e8575);
+  --cell-h: var(--fms-cell-h, 50px);
+  --cell-pad: var(--fms-cell-pad, 16px);
+  --check: var(--fms-check, 28px);
+  --line-w: var(--fms-line-w, 2px);
+  --rx: var(--fms-box-radius, calc(var(--fms-radius, 14px) * 1.5));
+  --rs: var(--fms-small-radius, calc(var(--fms-radius, 14px) * .6));
+  --ring: var(--fms-ring, 3px);
+  position: relative;
+  box-sizing: border-box;
+  width: min(100% - 24px, 760px);
+  overflow: hidden;
+  border-radius: var(--rx);
+  background: var(--surface);
+  box-shadow: 0 0 0 var(--line-w) var(--line);
+  color: var(--ink);
+  font-size: var(--text);
+  text-align: left;
+  line-height: 1.5;
+}
+.fms-data-top, .fms-data-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px var(--cell-pad); }
+.fms-data-top { border-bottom: var(--line-w) solid var(--line); }
+.fms-data-top b { margin-right: auto; font-size: calc(var(--text) + 2px); font-weight: var(--heavy); }
+.fms-data :is(input[type="search"], select) { box-sizing: border-box; height: calc(var(--btn-h) - 6px); padding: 0 12px; border: 0; border-radius: var(--rf); background: var(--subtle); box-shadow: inset 0 0 0 var(--line-w) transparent; color: inherit; font: inherit; font-size: max(16px, calc(var(--text) - 1px)); outline: 0; }
+.fms-data input[type="search"] { flex: 0 1 190px; min-width: 120px; }
+.fms-data select { cursor: pointer; }
+.fms-data :is(input[type="search"], select):focus-visible { box-shadow: inset 0 0 0 2px var(--tone); }
+.fms-data-wrap { position: relative; overflow-x: auto; scrollbar-width: thin; }
+.fms-data-wrap:focus-visible { outline: var(--ring) solid var(--tone); outline-offset: calc(var(--ring) * -1); }
+.fms-data table { width: 100%; border-spacing: 0; }
+.fms-data :is(th, td) { height: var(--cell-h); box-sizing: border-box; padding: 0 var(--cell-pad); border-bottom: var(--line-w) solid var(--line); background: var(--surface); text-align: left; white-space: nowrap; }
+.fms-data tbody tr:last-child td { border-bottom: 0; }
+.fms-data th { height: calc(var(--cell-h) - 6px); padding: 0 calc(var(--cell-pad) - 8px); background: var(--subtle); font-weight: var(--semi); }
+.fms-data th button { display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 0 8px; border: 0; border-radius: var(--rb); background: none; color: var(--muted); font: inherit; font-size: calc(var(--text) - 2px); font-weight: var(--bold); cursor: pointer; }
+.fms-data th button:hover, .fms-data th[aria-sort] button { color: var(--ink); }
+.fms-data th svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transition: rotate .3s cubic-bezier(.3, 1.4, .4, 1), opacity .15s; }
+.fms-data th button:hover svg { opacity: .5; }
+.fms-data th[aria-sort] svg { opacity: 1; }
+.fms-data th[aria-sort="descending"] svg { rotate: 180deg; }
+.fms-data [data-num] { text-align: right; font-variant-numeric: tabular-nums; }
+.fms-data th[data-num] button { flex-direction: row-reverse; }
+/* The first two columns stay while the rest scrolls sideways. */
+.fms-data :is(th, td):first-child { position: sticky; left: 0; z-index: 1; width: calc(var(--check) + var(--cell-pad) * 2); padding: 0 var(--cell-pad); }
+.fms-data :is(th, td):nth-child(2) { position: sticky; left: calc(var(--check) + var(--cell-pad) * 2); z-index: 1; }
+.fms-data td:nth-child(2) { font-weight: var(--bold); }
+.fms-data-wrap.is-moved :is(th, td):nth-child(2) { box-shadow: calc(var(--line-w)) 0 var(--line); }
+.fms-data tbody tr:hover td { background: var(--subtle); }
+.fms-data tbody tr[aria-selected="true"] td { background: color-mix(in oklab, var(--brand) 11%, var(--surface)); }
+.fms-data input[type="checkbox"] { display: grid; place-items: center; width: var(--check); height: var(--check); margin: 0; appearance: none; border-radius: max(3px, min(calc(var(--check) / 2), var(--rs))); box-shadow: inset 0 0 0 calc(var(--line-w) + .5px) var(--field-edge); cursor: pointer; }
+.fms-data input[type="checkbox"]::before { content: ""; width: 64%; height: 64%; background: var(--on-brand); clip-path: polygon(6% 52%, 20% 38%, 39% 57%, 80% 14%, 95% 28%, 39% 86%); scale: 0; transition: scale var(--dur) var(--spring); }
+.fms-data input:checked, .fms-data input:indeterminate { background: var(--brand); box-shadow: none; }
+.fms-data input:checked::before, .fms-data input:indeterminate::before { scale: 1; }
+.fms-data input:indeterminate::before { clip-path: polygon(10% 41%, 90% 41%, 90% 59%, 10% 59%); }
+.fms-data-tag { --hue: var(--muted); display: inline-flex; align-items: center; gap: 6px; min-height: 25px; padding: 0 9px; border-radius: min(var(--rs), 12px); background: color-mix(in oklab, var(--hue) 12%, var(--surface)); color: var(--hue); font-size: calc(var(--text) - 2px); font-weight: var(--bold); }
+.fms-data-tag::before { content: ""; width: 7px; height: 7px; box-sizing: border-box; border: 2px solid; border-radius: 50%; }
+.fms-data [data-tone="ok"] .fms-data-tag { --hue: var(--ok); }
+.fms-data [data-tone="ok"] .fms-data-tag::before { background: currentColor; }
+.fms-data [data-tone="warn"] .fms-data-tag { --hue: var(--warn); }
+.fms-data [data-tone="bad"] .fms-data-tag { --hue: var(--bad); }
+.fms-data-foot { border-top: var(--line-w) solid var(--line); color: var(--muted); font-size: calc(var(--text) - 1px); }
+.fms-data-foot label { display: flex; align-items: center; gap: 8px; margin-right: auto; }
+.fms-data-foot button { display: grid; place-items: center; width: calc(var(--btn-h) - 8px); height: calc(var(--btn-h) - 8px); padding: 0; border: 0; border-radius: var(--rb); background: none; color: var(--ink); cursor: pointer; }
+.fms-data-foot button:hover:enabled { background: var(--subtle); }
+.fms-data-foot button:disabled { opacity: .35; cursor: default; }
+.fms-data-foot svg { width: 20px; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+.fms-data :is(button, input[type="checkbox"]):focus-visible { outline: var(--ring) solid var(--tone); outline-offset: 1px; }
+/* Ticking rows slides the action bar over the page buttons. */
+.fms-data [data-bulk] { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 64px; box-sizing: border-box; padding: 8px 12px 8px var(--cell-pad); background: var(--ink); color: var(--surface); visibility: hidden; transform: translateY(100%); transition: transform .22s ease-in, visibility 0s .22s; }
+.fms-data.is-picking [data-bulk] { visibility: visible; transform: none; transition: transform .45s cubic-bezier(.3, 1.2, .4, 1); }
+.fms-data [data-bulk] span { margin-right: auto; font-weight: var(--bold); }
+.fms-data [data-bulk] button { min-height: calc(var(--btn-h) - 8px); padding: 0 15px; border: 0; border-radius: var(--rb); background: color-mix(in oklab, var(--surface) 16%, var(--ink)); color: inherit; font: inherit; font-weight: var(--bold); cursor: pointer; }
+.fms-data [data-bulk] button:focus-visible { outline-color: var(--surface); }
+.fms-data [data-bulk] [data-danger] { background: var(--surface); color: var(--bad); }
+.fms-data-none { padding: 38px 20px; color: var(--muted); text-align: center; white-space: normal; }
+/* Waiting for the server: the old rows stay, and a line runs along the top. */
+.fms-data-wrap::before { content: ""; position: absolute; z-index: 3; left: 0; top: 0; width: 30%; height: 3px; background: var(--tone); opacity: 0; }
+.fms-data[aria-busy="true"] .fms-data-wrap::before { opacity: 1; animation: fms-data-wait 1.1s infinite ease-in-out; }
+.fms-data[aria-busy="true"] tbody { opacity: .45; }
+@keyframes fms-data-wait { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
+@media (prefers-reduced-motion: reduce) {
+  .fms-data, .fms-data::before, .fms-data::after,
+  .fms-data *, .fms-data ::before, .fms-data ::after { transition: none !important; animation: none !important; }
+}

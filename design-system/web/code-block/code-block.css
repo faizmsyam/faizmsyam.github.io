@@ -1,0 +1,48 @@
+.fms-code {
+  --brand: var(--fms-brand, #ffb800);
+  --on-brand: var(--fms-on-brand, #2f1c00);
+  --ink: var(--fms-ink, #241a07);
+  --subtle: var(--fms-subtle, #f9f6f0);
+  --surface: var(--fms-surface, #ffffff);
+  --rb: var(--fms-button-radius, var(--fms-radius, 14px));
+  --text: var(--fms-text, 16px);
+  --bold: var(--fms-bold, 700);
+  --semi: var(--fms-semi, 600);
+  --line-w: var(--fms-line-w, 2px);
+  --rx: var(--fms-box-radius, calc(var(--fms-radius, 14px) * 1.5));
+  --ring: var(--fms-ring, 3px);
+  position: relative;
+  box-sizing: border-box;
+  width: min(100% - 32px, 520px);
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--rx);
+  /* Stays dark in both themes, so the colors of the code keep their contrast. */
+  --ground: light-dark(var(--ink), var(--subtle));
+  --glyph: light-dark(var(--surface), var(--ink));
+  background: var(--ground);
+  color: var(--glyph);
+  font-size: calc(var(--text) - 2px);
+  line-height: 1.5;
+}
+@supports not (color: light-dark(#000, #fff)) { .fms-code { --ground: var(--ink); --glyph: var(--surface); } }
+.fms-code figcaption { display: flex; align-items: center; justify-content: space-between; box-sizing: content-box; min-height: 48px; padding: 0 6px 0 18px; border-bottom: var(--line-w) solid color-mix(in oklab, var(--glyph) 14%, var(--ground)); font-weight: var(--semi); }
+.fms-code button { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 12px; border: 0; border-radius: var(--rb); background: none; color: inherit; font: inherit; font-weight: var(--bold); cursor: pointer; transition: background .15s, color .15s; }
+.fms-code button:hover { background: color-mix(in oklab, var(--glyph) 14%, transparent); }
+.fms-code button.is-copied { background: var(--brand); color: var(--on-brand); }
+.fms-code :is(button, pre):focus-visible { outline: var(--ring) solid var(--brand); outline-offset: calc(var(--ring) * -1); }
+.fms-code svg { width: 17px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+.fms-code pre { margin: 0; padding: 14px 0; overflow-x: auto; scrollbar-width: thin; }
+.fms-code code { display: grid; width: max-content; min-width: 100%; font: 500 calc(var(--text) - 3px)/1.75 var(--fms-mono, ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace); }
+.fms-code code > span { display: block; padding: 0 20px 0 0; counter-increment: line; white-space: pre; }
+.fms-code code > span::before { content: counter(line); display: inline-block; box-sizing: border-box; width: 44px; padding-right: 16px; color: color-mix(in oklab, var(--glyph) 64%, var(--ground)); text-align: right; user-select: none; -webkit-user-select: none; }
+/* Added and removed lines keep their sign, so the color is only a bonus. */
+.fms-code .is-plus { background: color-mix(in oklab, #37c978 24%, transparent); }
+.fms-code .is-minus { background: color-mix(in oklab, #ff5a52 24%, transparent); }
+.fms-code b { font-weight: var(--bold); color: var(--brand); }
+.fms-code i { font-style: normal; color: color-mix(in oklab, var(--glyph) 68%, var(--ground)); }
+.fms-code u { text-decoration: none; color: #8be3ae; }
+@media (prefers-reduced-motion: reduce) {
+  .fms-code, .fms-code::before, .fms-code::after,
+  .fms-code *, .fms-code ::before, .fms-code ::after { transition: none !important; animation: none !important; }
+}

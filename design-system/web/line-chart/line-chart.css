@@ -1,0 +1,56 @@
+.fms-line {
+  --brand: var(--fms-brand, #ffb800);
+  --tone: var(--fms-brand-text, #875f00);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --surface: var(--fms-surface, #ffffff);
+  --line: var(--fms-line, #e3ddd3);
+  --rb: var(--fms-button-radius, var(--fms-radius, 14px));
+  --text: var(--fms-text, 16px);
+  --heavy: var(--fms-heavy, 800);
+  --bold: var(--fms-bold, 700);
+  --motion: var(--fms-motion, 1);
+  --ring: var(--fms-ring, 3px);
+  position: relative;
+  box-sizing: border-box;
+  width: min(100% - 32px, 620px);
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--text);
+  line-height: 1.5;
+}
+.fms-line figcaption { font-size: calc(var(--text) + 2px); font-weight: var(--heavy); }
+.fms-line table { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.fms-line-key { display: flex; flex-wrap: wrap; gap: 2px 18px; margin: 4px 0 6px; color: var(--muted); font-size: calc(var(--text) - 2px); }
+.fms-line-key span { display: inline-flex; align-items: center; gap: 7px; }
+.fms-line-key i { width: 18px; height: 0; border-top: 3px solid var(--main); }
+.fms-line-key span + span i { border-top: 2px dashed var(--muted); }
+.fms-line-key b { color: var(--ink); font-weight: var(--bold); font-variant-numeric: tabular-nums; }
+.fms-line-plot { --main: var(--ink); position: relative; height: 216px; border-radius: var(--rb); touch-action: pan-y; }
+.fms-line-key { --main: var(--ink); }
+.fms-line-plot:focus-visible { outline: var(--ring) solid var(--tone); outline-offset: 4px; }
+.fms-line svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.fms-line text { fill: var(--muted); font-size: calc(var(--text) - 4px); font-variant-numeric: tabular-nums; }
+.fms-line-grid { stroke: var(--line); stroke-width: 1; }
+.fms-line-area { fill: var(--brand); opacity: .24; }
+.fms-line-main, .fms-line-past { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.fms-line-main { stroke: var(--main); stroke-width: 3; }
+.fms-line-past { stroke: var(--muted); stroke-width: 2; stroke-dasharray: 1 5; }
+/* The line draws itself once, then the marker follows the pointer. */
+.fms-line.is-drawing .fms-line-main { stroke-dasharray: 1; animation: fms-line-draw calc(.4s + .7s * var(--motion)) cubic-bezier(.4, 0, .2, 1) backwards; }
+.fms-line.is-drawing .fms-line-area { animation: fms-line-fade .5s calc(.6s * var(--motion)) backwards; }
+.fms-line-rule { stroke: var(--ink); stroke-width: 1; opacity: 0; transition: opacity .15s; }
+.fms-line-dot { fill: var(--brand); stroke: var(--main); stroke-width: 3; transition: transform calc(.25s * var(--motion) + .001s) cubic-bezier(.3, 1.5, .5, 1); }
+.fms-line-dot.is-past { fill: var(--surface); stroke: var(--muted); stroke-width: 2; opacity: 0; }
+.fms-line.is-reading .fms-line-rule { opacity: .5; }
+.fms-line.is-reading .fms-line-dot.is-past { opacity: 1; }
+.fms-line-tip { position: absolute; z-index: 2; left: 0; top: 0; display: grid; gap: 1px; padding: 8px 12px; border-radius: var(--rb); background: var(--ink); color: var(--surface); font-size: calc(var(--text) - 2px); white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .15s, transform calc(.25s * var(--motion) + .001s) cubic-bezier(.3, 1.3, .5, 1); }
+.fms-line.is-reading .fms-line-tip { opacity: 1; }
+.fms-line-tip b { font-weight: var(--bold); font-variant-numeric: tabular-nums; }
+.fms-line-tip span { opacity: .78; }
+@keyframes fms-line-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes fms-line-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .fms-line, .fms-line::before, .fms-line::after,
+  .fms-line *, .fms-line ::before, .fms-line ::after { transition: none !important; animation: none !important; }
+}

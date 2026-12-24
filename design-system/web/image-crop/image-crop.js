@@ -34,6 +34,9 @@ for (const root of document.querySelectorAll('.fms-crop')) {
   };
   const fit = () => {
     if (!image.naturalWidth) return;
+    // One unit is one pixel of the photo, also for a picture that states no size.
+    image.style.width = `${image.naturalWidth}px`;
+    image.style.height = `${image.naturalHeight}px`;
     const [w, h] = [frame.clientWidth, frame.clientHeight];
     const cw = Math.min(w - 32, (h - 32) * ratio);
     cut = { x: (w - cw) / 2, y: (h - cw / ratio) / 2, w: cw, h: cw / ratio };

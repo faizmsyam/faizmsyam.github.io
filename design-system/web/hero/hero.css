@@ -1,0 +1,53 @@
+.fms-hero {
+  --brand: var(--fms-brand, #ffb800);
+  --on-brand: var(--fms-on-brand, #2f1c00);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --surface: var(--fms-surface, #ffffff);
+  --line: var(--fms-line, #e3ddd3);
+  --r: var(--fms-button-radius, var(--fms-radius, 14px));
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  --text: var(--fms-text, 16px);
+  --heavy: var(--fms-heavy, 800);
+  --bold: var(--fms-bold, 700);
+  --semi: var(--fms-semi, 600);
+  --btn-h: var(--fms-button-h, 48px);
+  --btn-pad: var(--fms-button-pad, 22px);
+  --motion: var(--fms-motion, 1);
+  --ring: var(--fms-ring, 3px);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: clamp(26px, 5%, 64px);
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  padding: clamp(22px, 5%, 56px);
+  background: var(--brand);
+  color: var(--on-brand);
+  font-size: var(--text);
+  text-align: left;
+  line-height: 1.5;
+}
+.fms-hero > * { min-width: 0; }
+.fms-hero h1 { margin: 0 0 14px; font-size: clamp(32px, calc(var(--text) * 2.7), 54px); font-weight: var(--heavy); line-height: 1.04; letter-spacing: -.03em; text-wrap: balance; }
+.fms-hero > div > p { max-width: 46ch; margin: 0 0 20px; font-size: calc(var(--text) + 2px); text-wrap: pretty; }
+.fms-hero a { display: inline-flex; align-items: center; box-sizing: border-box; min-height: calc(var(--btn-h) + 4px); margin: 0 6px 8px 0; padding: 0 var(--btn-pad); border-radius: var(--r); color: inherit; font-weight: var(--bold); text-decoration: none; box-shadow: inset 0 0 0 2px color-mix(in oklab, currentColor 34%, transparent); transition: transform var(--dur) var(--spring); }
+.fms-hero a:first-of-type { background: var(--on-brand); color: var(--brand); box-shadow: none; }
+.fms-hero a:active, .fms-hero button:active { transform: scale(calc(1 - .06 * var(--motion))); }
+.fms-hero :is(a, button):focus-visible { outline: var(--ring) solid var(--on-brand); outline-offset: 3px; }
+/* The visitor works the product instead of looking at a picture of it. */
+.fms-hero .fms-hero-try > p { margin: 0 0 10px; font-size: calc(var(--text) - 1px); font-weight: var(--semi); }
+.fms-hero-try > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.fms-hero button { min-height: 44px; padding: 0 14px; border: 0; border-radius: var(--r); background: color-mix(in oklab, var(--on-brand) 12%, var(--brand)); color: inherit; font: inherit; font-weight: var(--semi); cursor: pointer; transition: transform var(--dur) var(--spring), background .15s; }
+.fms-hero button:hover { background: color-mix(in oklab, var(--on-brand) 20%, var(--brand)); }
+.fms-hero output { position: relative; display: block; height: 232px; margin: 16px 0 0; overflow: clip; }
+.fms-hero output::before { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: 14px; border-radius: 9px; background: var(--on-brand); }
+.fms-hero-paper { position: absolute; left: 18px; right: 18px; top: 7px; padding: 20px 16px 22px; background: var(--surface); color: var(--ink); font-size: calc(var(--text) - 1px); font-variant-numeric: tabular-nums; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), 95% 100%, 90% calc(100% - 7px), 85% 100%, 80% calc(100% - 7px), 75% 100%, 70% calc(100% - 7px), 65% 100%, 60% calc(100% - 7px), 55% 100%, 50% calc(100% - 7px), 45% 100%, 40% calc(100% - 7px), 35% 100%, 30% calc(100% - 7px), 25% 100%, 20% calc(100% - 7px), 15% 100%, 10% calc(100% - 7px), 5% 100%, 0 calc(100% - 7px)); }
+.fms-hero-paper div { box-sizing: border-box; display: flex; justify-content: space-between; gap: 12px; min-height: 26px; align-items: center; }
+.fms-hero-paper div:last-child { min-height: 36px; margin-top: 6px; padding-top: 8px; border-top: 2px dashed var(--line); font-size: calc(var(--text) + 2px); font-weight: var(--heavy); }
+.fms-hero-paper span { color: var(--muted); }
+@media (prefers-reduced-motion: reduce) {
+  .fms-hero, .fms-hero::before, .fms-hero::after,
+  .fms-hero *, .fms-hero ::before, .fms-hero ::after { transition: none !important; animation: none !important; }
+}

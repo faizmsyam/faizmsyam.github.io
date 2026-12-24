@@ -1,0 +1,37 @@
+.fms-gauge {
+  --brand: var(--fms-brand, #ffb800);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --surface: var(--fms-surface, #ffffff);
+  --ok: var(--fms-success, #16794a);
+  --bad: var(--fms-danger, #c8232c);
+  --text: var(--fms-text, 16px);
+  --heavy: var(--fms-heavy, 800);
+  --bold: var(--fms-bold, 700);
+  --motion: var(--fms-motion, 1);
+  position: relative;
+  width: min(100% - 32px, 290px);
+  color: var(--ink);
+  font-size: var(--text);
+  text-align: center;
+  line-height: 1.5;
+}
+.fms-gauge svg { display: block; width: 100%; overflow: visible; }
+.fms-gauge path { fill: none; stroke-width: 20; stroke-linecap: round; }
+.fms-gauge path[data-zone="0"] { stroke: var(--ok); }
+.fms-gauge path[data-zone="1"] { stroke: var(--brand); }
+.fms-gauge path[data-zone="2"] { stroke: var(--bad); }
+/* Only the zone the needle is in keeps its full color. */
+.fms-gauge path { opacity: .26; transition: opacity .3s; }
+.fms-gauge path.is-on { opacity: 1; }
+.fms-gauge g { transform-origin: 100px 100px; transform: rotate(var(--turn, -90deg)); }
+.fms-gauge polygon { fill: var(--ink); }
+.fms-gauge circle { fill: var(--ink); stroke: var(--surface); stroke-width: 4; }
+.fms-gauge b { display: block; margin-top: 2px; font-size: calc(var(--text) * 2.5); font-weight: var(--heavy); line-height: 1.1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.fms-gauge b small { margin-left: 2px; font-size: .5em; font-weight: var(--bold); letter-spacing: 0; }
+.fms-gauge p { margin: 0; color: var(--muted); }
+.fms-gauge p strong { color: var(--ink); font-weight: var(--bold); }
+@media (prefers-reduced-motion: reduce) {
+  .fms-gauge, .fms-gauge::before, .fms-gauge::after,
+  .fms-gauge *, .fms-gauge ::before, .fms-gauge ::after { transition: none !important; animation: none !important; }
+}

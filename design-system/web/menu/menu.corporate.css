@@ -1,0 +1,8 @@
+.fms-menu > button svg { width: 16px; }
+.fms-menu-pop { width: 212px; }
+.fms-menu ul { padding: 5px; }
+.fms-menu-glow { left: 5px; right: 5px; }
+.fms-menu li button { gap: 9px; font-weight: 400; font-size: calc(var(--text) - 1px); }
+.fms-menu li svg { width: 17px; stroke-width: 1.8; }
+.fms-menu .fms-menu-in { width: 15px; }
+.fms-menu li hr { margin: 5px -5px; }

@@ -1,0 +1,8 @@
+.fms-command label { padding: 0 14px; gap: 10px; }
+.fms-command svg { width: 18px; stroke-width: 1.9; }
+.fms-command input { height: calc(var(--field-h) + 4px); font-weight: 400; }
+.fms-command-list { padding: 4px 6px 8px; }
+.fms-command-glow { left: 6px; right: 6px; }
+.fms-command h4 { font-weight: var(--semi); }
+.fms-command [role="option"] { min-height: calc(var(--btn-h) - 6px); font-weight: 400; }
+.fms-command [role="option"] mark { font-weight: var(--semi); }

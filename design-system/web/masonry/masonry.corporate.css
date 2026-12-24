@@ -1,0 +1,10 @@
+/* names */
+.fms-masonry {
+  --surface: var(--fms-surface, #ffffff);
+  --line: var(--fms-line, #dcdee1);
+  --semi: var(--fms-semi, 500);
+}
+.fms-masonry > li { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.fms-masonry b, .fms-masonry button { font-weight: var(--semi); }
+.fms-masonry p { font-size: calc(var(--text) - 1px); }
+.fms-masonry button { font-size: calc(var(--text) - 2px); }

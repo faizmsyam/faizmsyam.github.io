@@ -20,8 +20,10 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 9px;
-  max-width: 330px;
+  box-sizing: border-box;
+  max-width: 362px;
   padding: 0 16px;
+  line-height: 1.5;
 }
 .fms-chips button {
   display: inline-flex;

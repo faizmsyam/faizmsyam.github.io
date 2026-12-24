@@ -23,8 +23,9 @@
   background: var(--surface);
   box-shadow: inset 0 0 0 var(--line-w) var(--line);
   color: var(--ink);
+  line-height: 1.5;
 }
-.fms-copy code { font: 600 16px/1 ui-monospace, "JetBrains Mono", Menlo, monospace; }
+.fms-copy code { color: inherit; font: 600 16px/1 ui-monospace, "JetBrains Mono", Menlo, monospace; }
 .fms-copy button {
   display: inline-flex;
   align-items: center;

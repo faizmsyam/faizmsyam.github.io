@@ -1,0 +1,98 @@
+.fms-phone {
+  --tone: var(--fms-brand-text, #875f00);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --subtle: var(--fms-subtle, #f9f6f0);
+  --surface: var(--fms-surface, #ffffff);
+  --line: var(--fms-line, #e3ddd3);
+  --ok: var(--fms-success, #16794a);
+  --bad: var(--fms-danger, #c8232c);
+  --r: var(--fms-field-radius, var(--fms-radius, 14px));
+  --rb: var(--fms-button-radius, var(--fms-radius, 14px));
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  --text: var(--fms-text, 16px);
+  --bold: var(--fms-bold, 700);
+  --semi: var(--fms-semi, 600);
+  --btn-h: var(--fms-button-h, 48px);
+  --field-h: var(--fms-field-h, 56px);
+  --field-pad: var(--fms-field-pad, 17px);
+  --bg: var(--fms-field, var(--fms-subtle, #f9f6f0));
+  --edge: var(--fms-field-line, transparent);
+  --focus: var(--fms-focus, var(--fms-ink, #241a07));
+  --line-w: var(--fms-line-w, 2px);
+  --shadow: var(--fms-shadow, 0 18px 40px rgb(0 0 0 / .16));
+  --motion: var(--fms-motion, 1);
+  --rx: var(--fms-box-radius, calc(var(--fms-radius, 14px) * 1.5));
+  --ring: var(--fms-ring, 3px);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  width: min(100% - 32px, 330px);
+  color: var(--ink);
+  font-size: var(--text);
+  line-height: 1.5;
+}
+.fms-phone > label:first-child, .fms-phone > span:first-child { font-weight: var(--bold); }
+.fms-phone-box {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: var(--field-h);
+  border-radius: var(--r);
+  background: var(--bg);
+  box-shadow: inset 0 0 0 var(--line-w) var(--edge);
+  transition: box-shadow .15s;
+}
+.fms-phone-box:focus-within { box-shadow: inset 0 0 0 2px var(--focus); }
+.fms-phone-box { position: relative; }
+.fms-phone-box > input { flex: 1; box-sizing: border-box; min-width: 0; height: var(--field-h); padding: 0 var(--field-pad) 0 8px; border: 0; background: none; color: inherit; font: inherit; font-weight: var(--semi); font-variant-numeric: tabular-nums; outline: 0; }
+.fms-phone-box > input::placeholder { color: var(--muted); font-weight: 400; opacity: 1; }
+.fms-phone-box > button { display: flex; align-items: center; gap: 7px; flex: none; height: calc(var(--field-h) - 8px); margin-left: 4px; padding: 0 8px; border: 0; border-radius: var(--r); background: none; color: inherit; font: inherit; font-weight: var(--semi); font-variant-numeric: tabular-nums; cursor: pointer; }
+.fms-phone-box > button:hover { background: color-mix(in oklab, var(--ink) 7%, transparent); }
+.fms-phone-box > button:focus-visible { outline: var(--ring) solid var(--tone); outline-offset: -1px; }
+.fms-phone-box > button::after { content: ""; box-sizing: content-box; width: 6px; height: 6px; margin: -4px 1px 0; border: solid currentColor; border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate .2s, margin .2s; }
+.fms-phone.is-open button::after { margin-top: 3px; rotate: 225deg; }
+.fms-phone i { display: grid; place-items: center; flex: none; width: 32px; height: 22px; border-radius: 5px; background: var(--ink); color: var(--surface); font-size: 12px; font-style: normal; font-weight: var(--bold); letter-spacing: .03em; }
+.fms-phone i.is-new { animation: fms-phone-flip calc(var(--dur) * .8) var(--spring); }
+/* The tick is drawn once the number is long enough. */
+.fms-phone svg { flex: none; width: 22px; margin: 0 14px 0 -10px; fill: none; stroke: var(--ok); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 20; stroke-dashoffset: 20; opacity: 0; transition: stroke-dashoffset .3s .05s, opacity .1s; }
+.fms-phone.is-full svg { stroke-dashoffset: 0; opacity: 1; }
+.fms-phone > small { color: var(--muted); font-size: calc(var(--text) - 2px); }
+.fms-phone.is-short > small { color: var(--bad); }
+.fms-phone.is-short .fms-phone-box { box-shadow: inset 0 0 0 2px var(--bad); }
+.fms-phone-pop {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 6px);
+  left: 0;
+  box-sizing: border-box;
+  border-radius: var(--rx);
+  background: var(--surface);
+  box-shadow: 0 0 0 var(--line-w) var(--line), var(--shadow);
+  outline: 0;
+  visibility: hidden;
+  opacity: 0;
+  transform: scaleY(calc(1 - .4 * var(--motion))) translateY(-4px);
+  transform-origin: 50% 0;
+  transition: transform .16s ease-in, opacity .14s, visibility 0s .16s;
+}
+.fms-phone.is-open .fms-phone-pop { visibility: visible; opacity: 1; transform: none; transition: transform var(--dur) var(--spring), opacity .14s; }
+.fms-phone.is-up .fms-phone-pop { top: auto; bottom: calc(100% + 6px); transform-origin: 50% 100%; }
+.fms-phone-pop { width: 100%; padding: 6px; }
+.fms-phone-pop > input { box-sizing: border-box; width: 100%; height: calc(var(--btn-h) - 4px); margin: 0 0 6px; padding: 0 12px; border: 0; border-radius: var(--rb); background: var(--subtle); color: inherit; font: inherit; outline: 0; }
+.fms-phone-pop > input:focus { box-shadow: inset 0 0 0 2px var(--focus); }
+.fms-phone-pop > input::placeholder { color: var(--muted); opacity: 1; }
+.fms-phone-pop ul { max-height: 216px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.fms-phone-pop li { display: flex; align-items: center; gap: 10px; min-height: calc(var(--btn-h) - 4px); padding: 0 10px; border-radius: var(--rb); cursor: pointer; }
+.fms-phone-pop li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fms-phone-pop li b { color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+.fms-phone-pop li.is-active { background: var(--subtle); }
+.fms-phone-pop li[aria-selected="true"] span { font-weight: var(--bold); }
+.fms-phone-pop p { margin: 0; padding: 12px 10px; color: var(--muted); }
+@keyframes fms-phone-flip { from { transform: perspective(140px) rotateX(calc(-90deg * var(--motion))); } }
+@media (prefers-reduced-motion: reduce) {
+  .fms-phone, .fms-phone::before, .fms-phone::after,
+  .fms-phone *, .fms-phone ::before, .fms-phone ::after { transition: none !important; animation: none !important; }
+}

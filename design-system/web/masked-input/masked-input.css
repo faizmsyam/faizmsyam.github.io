@@ -20,6 +20,7 @@
   gap: 8px;
   color: var(--ink);
   font-size: var(--text);
+  line-height: 1.5;
 }
 .fms-mask > label:first-child, .fms-mask > span:first-child { font-weight: var(--bold); }
 .fms-mask-box {
@@ -50,5 +51,5 @@
 @keyframes fms-mask-tick { from { stroke-dashoffset: 1; } }
 @media (prefers-reduced-motion: reduce) {
   .fms-mask, .fms-mask::before, .fms-mask::after,
-  .fms-mask *, .fms-mask ::before, .fms-mask ::after { transition-duration: .01ms !important; animation: none !important; }
+  .fms-mask *, .fms-mask ::before, .fms-mask ::after { transition: none !important; animation: none !important; }
 }

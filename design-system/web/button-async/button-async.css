@@ -29,12 +29,13 @@
   overflow: hidden;
   cursor: pointer;
   transition: width var(--dur) var(--spring), border-radius .3s, background .3s, color .3s, transform var(--dur) var(--spring);
+  line-height: 1.5;
 }
 .fms-async:active { transform: scale(calc(1 - .05 * var(--motion))); }
 .fms-async:focus-visible { outline: var(--fms-ring, 3px) solid var(--tone); outline-offset: 3px; }
 .fms-async-label { transition: opacity .2s; }
 .fms-async-check { width: 0; height: 24px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: width .3s; }
-.fms-async-spin { position: absolute; width: 26px; height: 26px; border: 3px solid currentColor; border-right-color: transparent; border-radius: 50%; opacity: 0; }
+.fms-async-spin { position: absolute; box-sizing: content-box; width: 26px; height: 26px; border: 3px solid currentColor; border-right-color: transparent; border-radius: 50%; opacity: 0; }
 .fms-async[data-state="busy"] { width: var(--size); border-radius: calc(var(--size) / 2); cursor: progress; }
 .fms-async[data-state="busy"] .fms-async-label { opacity: 0; }
 .fms-async[data-state="busy"] .fms-async-spin { opacity: 1; animation: fms-async-spin .7s linear infinite; }

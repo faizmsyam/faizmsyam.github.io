@@ -1,0 +1,68 @@
+.fms-shell {
+  --brand: var(--fms-brand, #ffb800);
+  --on-brand: var(--fms-on-brand, #2f1c00);
+  --tone: var(--fms-brand-text, #875f00);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --subtle: var(--fms-subtle, #f9f6f0);
+  --surface: var(--fms-surface, #ffffff);
+  --line: var(--fms-line, #e3ddd3);
+  --r: var(--fms-radius, 14px);
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  --text: var(--fms-text, 16px);
+  --heavy: var(--fms-heavy, 800);
+  --semi: var(--fms-semi, 600);
+  --btn-h: var(--fms-button-h, 48px);
+  --rx: var(--fms-box-radius, calc(var(--fms-radius, 14px) * 1.5));
+  --ring: var(--fms-ring, 3px);
+  --side: 216px;
+  width: 100%;
+  height: 100%;
+  min-height: 300px;
+  max-height: 100dvh;
+  overflow: hidden;
+  background: var(--subtle);
+  color: var(--ink);
+  font-size: var(--text);
+  text-align: left;
+  container: fms-shell / inline-size;
+  line-height: 1.5;
+}
+/* Narrow: one column with the menu at the bottom, within reach of a thumb. */
+.fms-shell > div { position: relative; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); height: 100%; min-height: inherit; }
+.fms-shell header { display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 0 16px; }
+.fms-shell header b { font-size: calc(var(--text) + 3px); font-weight: var(--heavy); white-space: nowrap; }
+.fms-shell main { grid-row: 2; min-width: 0; padding: 20px; overflow: auto; border-radius: var(--rx) var(--rx) 0 0; background: var(--surface); }
+.fms-shell h2 { margin: 0 0 6px; font-size: calc(var(--text) * 1.6); font-weight: var(--heavy); line-height: 1.25; letter-spacing: -.01em; }
+.fms-shell main p { margin: 0; color: var(--muted); }
+.fms-shell nav { position: relative; grid-row: 3; display: flex; padding: 6px 8px max(6px, env(safe-area-inset-bottom)); background: var(--surface); box-shadow: 0 -1px 0 var(--line); }
+.fms-shell nav a { position: relative; flex: 1; display: grid; justify-items: center; gap: 2px; min-width: 0; padding: 7px 4px 5px; border-radius: var(--r); color: var(--muted); font-size: 12px; font-weight: var(--semi); line-height: 1.3; text-decoration: none; transition: color .2s; }
+.fms-shell nav a[aria-current] { color: var(--on-brand); }
+.fms-shell nav a span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.fms-shell svg { flex: none; width: 23px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.fms-shell nav a:not([aria-current]):hover { background: color-mix(in oklab, var(--ink) 6%, transparent); color: var(--ink); }
+/* One patch of color travels between the links, stretching on the way. */
+.fms-shell nav i { position: absolute; left: 0; top: 0; border-radius: var(--r); background: var(--brand); transition: transform calc(var(--dur) * .75) var(--spring), width calc(var(--dur) * .75) var(--spring), height .3s; }
+.fms-shell nav i.is-still { transition: none; }
+.fms-shell [data-fold] { display: none; place-items: center; width: 40px; height: 40px; margin-left: auto; padding: 0; border: 0; border-radius: var(--r); background: none; color: inherit; cursor: pointer; }
+.fms-shell [data-fold]:hover { background: color-mix(in oklab, var(--ink) 8%, transparent); }
+.fms-shell :is(a, button):focus-visible { outline: var(--ring) solid var(--tone); outline-offset: 1px; }
+/* Wide: the menu moves to the side, and folds down to its icons. */
+@container fms-shell (min-width: 560px) {
+  .fms-shell > div { grid-template: auto minmax(0, 1fr) / var(--side) minmax(0, 1fr); transition: grid-template .32s cubic-bezier(.3, 1, .4, 1); }
+  .fms-shell > div.is-folded { grid-template-columns: 74px minmax(0, 1fr); }
+  .fms-shell header { grid-area: 1 / 1; padding: 0 17px 0 20px; }
+  .fms-shell main { grid-area: 1 / 2 / 3; margin: 10px 10px 10px 0; padding: 26px 28px; border-radius: var(--rx); }
+  .fms-shell nav { grid-area: 2 / 1; flex-direction: column; gap: 4px; padding: 6px 12px; background: none; box-shadow: none; }
+  .fms-shell nav a { flex: none; display: flex; align-items: center; gap: 12px; min-height: var(--btn-h); box-sizing: border-box; padding: 0 13px; overflow: hidden; font-size: var(--text); white-space: nowrap; }
+  .fms-shell nav a span { transition: opacity .2s; }
+  .fms-shell [data-fold] { display: grid; }
+  .is-folded header b, .is-folded nav a span { opacity: 0; }
+  .fms-shell .is-folded header { gap: 0; padding-left: 17px; }
+  .fms-shell .is-folded header b { width: 0; overflow: hidden; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fms-shell, .fms-shell::before, .fms-shell::after,
+  .fms-shell *, .fms-shell ::before, .fms-shell ::after { transition: none !important; animation: none !important; }
+}

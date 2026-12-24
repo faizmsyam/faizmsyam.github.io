@@ -18,6 +18,7 @@
   --rx: var(--fms-box-radius, calc(var(--fms-radius, 14px) * 1.5));
   width: min(100% - 32px, 350px);
   color: var(--ink);
+  line-height: 1.5;
 }
 .fms-upload-drop { position: relative; display: grid; justify-items: center; gap: 3px; padding: calc(var(--box-pad) + 6px) calc(var(--box-pad) - 2px) calc(var(--box-pad) + 2px); border: calc(var(--line-w) + .5px) dashed var(--line); border-radius: var(--rx); text-align: center; cursor: pointer; transition: background .2s, border-color .2s, transform var(--dur) var(--spring); }
 .fms-upload-drop span { font-size: calc(var(--text) - 2px); color: var(--muted); }

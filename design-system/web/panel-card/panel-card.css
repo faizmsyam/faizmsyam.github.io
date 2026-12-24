@@ -1,0 +1,57 @@
+.fms-panel {
+  --brand: var(--fms-brand, #ffb800);
+  --on-brand: var(--fms-on-brand, #2f1c00);
+  --tone: var(--fms-brand-text, #875f00);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --subtle: var(--fms-subtle, #f9f6f0);
+  --surface: var(--fms-surface, #ffffff);
+  --line: var(--fms-line, #e3ddd3);
+  --r: var(--fms-button-radius, var(--fms-radius, 14px));
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  --text: var(--fms-text, 16px);
+  --heavy: var(--fms-heavy, 800);
+  --bold: var(--fms-bold, 700);
+  --btn-h: var(--fms-button-h, 48px);
+  --btn-pad: var(--fms-button-pad, 22px);
+  --box-pad: var(--fms-box-pad, 18px);
+  --gap: var(--fms-gap, 10px);
+  --line-w: var(--fms-line-w, 2px);
+  --shadow: var(--fms-shadow, 0 18px 40px rgb(0 0 0 / .16));
+  --motion: var(--fms-motion, 1);
+  --rx: var(--fms-box-radius, calc(var(--fms-radius, 14px) * 1.5));
+  --ring: var(--fms-ring, 3px);
+  box-sizing: border-box;
+  width: min(100% - 32px, 360px);
+  overflow: hidden;
+  border-radius: var(--rx);
+  background: var(--surface);
+  box-shadow: 0 0 0 var(--line-w) var(--line);
+  color: var(--ink);
+  font-size: var(--text);
+  text-align: left;
+  line-height: 1.5;
+}
+.fms-panel > * { padding: var(--box-pad); }
+.fms-panel > header { display: flex; align-items: flex-start; gap: 10px; padding-bottom: 0; }
+.fms-panel > header > div { flex: 1; min-width: 0; }
+.fms-panel h3 { margin: 0; font-size: calc(var(--text) + 2px); font-weight: var(--heavy); line-height: 1.3; }
+.fms-panel p { margin: 2px 0 0; color: var(--muted); font-size: calc(var(--text) - 1px); }
+.fms-panel strong { font-size: calc(var(--text) + 13px); font-weight: var(--heavy); letter-spacing: -.02em; line-height: 1.2; }
+.fms-panel > footer { display: flex; justify-content: flex-end; gap: var(--gap); padding-block: calc(var(--box-pad) - 5px); border-top: var(--line-w) solid var(--line); }
+.fms-panel button { min-height: calc(var(--btn-h) - 4px); padding: 0 calc(var(--btn-pad) - 5px); border: 0; border-radius: var(--r); background: none; box-shadow: inset 0 0 0 var(--line-w) var(--line); color: inherit; font: inherit; font-weight: var(--bold); cursor: pointer; transition: transform var(--dur) var(--spring), background .15s; }
+.fms-panel button:hover { background: var(--subtle); }
+.fms-panel button:active { transform: scale(calc(1 - .05 * var(--motion))); }
+.fms-panel button[data-main] { background: var(--brand); box-shadow: none; color: var(--on-brand); }
+.fms-panel button:focus-visible { outline: var(--ring) solid var(--tone); outline-offset: 2px; }
+.fms-panel > header button { display: grid; place-items: center; width: calc(var(--btn-h) - 8px); min-height: calc(var(--btn-h) - 8px); margin: -4px -4px 0 0; padding: 0; box-shadow: none; }
+.fms-panel svg { width: 20px; fill: none; stroke: var(--muted); stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; transition: rotate .7s cubic-bezier(.3, 1.2, .4, 1); }
+.fms-panel > header button:active svg { rotate: -300deg; transition-duration: 0s; }
+/* A card that is a link as a whole lifts under the pointer. */
+a.fms-panel { display: block; text-decoration: none; transition: transform var(--dur) var(--spring), box-shadow .2s; }
+a.fms-panel:hover { transform: translateY(calc(-4px * var(--motion))); box-shadow: 0 0 0 var(--line-w) var(--tone), var(--shadow); }
+@media (prefers-reduced-motion: reduce) {
+  .fms-panel, .fms-panel::before, .fms-panel::after,
+  .fms-panel *, .fms-panel ::before, .fms-panel ::after { transition: none !important; animation: none !important; }
+}

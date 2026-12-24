@@ -1,0 +1,56 @@
+.fms-donut {
+  --brand: var(--fms-brand, #ffb800);
+  --tone: var(--fms-brand-text, #875f00);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --subtle: var(--fms-subtle, #f9f6f0);
+  --surface: var(--fms-surface, #ffffff);
+  --rb: var(--fms-button-radius, var(--fms-radius, 14px));
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  --text: var(--fms-text, 16px);
+  --heavy: var(--fms-heavy, 800);
+  --bold: var(--fms-bold, 700);
+  --btn-h: var(--fms-button-h, 48px);
+  --motion: var(--fms-motion, 1);
+  --rs: var(--fms-small-radius, calc(var(--fms-radius, 14px) * .6));
+  --ring: var(--fms-ring, 3px);
+  --c1: var(--brand);
+  --c2: var(--ink);
+  --c3: var(--tone);
+  --c4: color-mix(in oklab, var(--muted) 55%, var(--surface));
+  --c5: color-mix(in oklab, var(--tone) 45%, var(--surface));
+  display: grid;
+  grid-template-columns: 168px minmax(150px, 1fr);
+  align-items: center;
+  gap: 8px 24px;
+  box-sizing: border-box;
+  width: min(100% - 32px, 420px);
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--text);
+  text-align: left;
+  line-height: 1.5;
+}
+.fms-donut figcaption { grid-column: 1 / -1; font-size: calc(var(--text) + 2px); font-weight: var(--heavy); }
+.fms-donut.is-narrow { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+.fms-donut.is-narrow ul { width: 100%; }
+.fms-donut-ring { position: relative; width: 168px; aspect-ratio: 1; }
+.fms-donut svg { display: block; width: 100%; overflow: visible; }
+.fms-donut circle { fill: none; stroke-width: 15; cursor: pointer; transition: stroke-width var(--dur) var(--spring), opacity .2s; }
+/* The slice that is read swells, the others step back. */
+.fms-donut circle.is-on { stroke-width: calc(15px + 5px * var(--motion)); }
+.fms-donut.is-reading circle:not(.is-on) { opacity: .38; }
+.fms-donut-ring div { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; pointer-events: none; }
+.fms-donut-ring b { font-size: calc(var(--text) + 13px); font-weight: var(--heavy); letter-spacing: -.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.fms-donut-ring span { color: var(--muted); font-size: calc(var(--text) - 3px); }
+.fms-donut ul { margin: 0; padding: 0; list-style: none; }
+.fms-donut li button { display: grid; grid-template-columns: 13px minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%; min-height: calc(var(--btn-h) - 10px); padding: 0 9px; border: 0; border-radius: var(--rb); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background .15s; }
+.fms-donut li button:hover, .fms-donut li button.is-on { background: var(--subtle); }
+.fms-donut li button:focus-visible { outline: var(--ring) solid var(--tone); outline-offset: -1px; }
+.fms-donut li i { width: 13px; height: 13px; border-radius: min(4px, var(--rs)); }
+.fms-donut li b { font-weight: var(--bold); font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) {
+  .fms-donut, .fms-donut::before, .fms-donut::after,
+  .fms-donut *, .fms-donut ::before, .fms-donut ::after { transition: none !important; animation: none !important; }
+}

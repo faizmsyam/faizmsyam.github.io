@@ -29,6 +29,7 @@
   opacity: 0;
   transform: scale(.3);
   transition: transform .2s ease-in, opacity .16s, overlay .2s allow-discrete, display .2s allow-discrete;
+  line-height: 1.5;
 }
 .fms-dialog::backdrop { background: rgb(0 0 0 / .55); opacity: 0; transition: opacity .2s, overlay .2s allow-discrete, display .2s allow-discrete; }
 .fms-dialog[open] { opacity: 1; transform: none; transition: transform var(--dur) var(--spring), opacity .16s; }
@@ -37,7 +38,7 @@
   .fms-dialog[open] { opacity: 0; transform: scale(.3); }
   .fms-dialog[open]::backdrop { opacity: 0; }
 }
-.fms-dialog h2 { margin: 0 0 8px; font-size: calc(var(--text) + 8px); line-height: 1.2; letter-spacing: -.02em; }
+.fms-dialog h2 { margin: 0 0 8px; font-size: calc(var(--text) + 8px); font-weight: 700; line-height: 1.2; letter-spacing: -.02em; }
 .fms-dialog p { margin: 0 0 22px; color: var(--muted); }
 .fms-dialog div { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--gap); }
 .fms-dialog button { height: var(--btn-h); padding: 0 calc(var(--btn-pad) - 2px); border: 0; border-radius: var(--r); background: var(--bad); color: var(--surface); font: inherit; font-weight: var(--bold); cursor: pointer; }

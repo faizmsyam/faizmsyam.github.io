@@ -1,0 +1,90 @@
+.fms-prefs {
+  --soft: var(--fms-brand-soft, #feecce);
+  --tone: var(--fms-brand-text, #875f00);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --subtle: var(--fms-subtle, #f9f6f0);
+  --surface: var(--fms-surface, #ffffff);
+  --line: var(--fms-line, #e3ddd3);
+  --ok: var(--fms-success, #16794a);
+  --bad: var(--fms-danger, #c8232c);
+  --r: var(--fms-button-radius, var(--fms-radius, 14px));
+  --rf: var(--fms-field-radius, var(--fms-radius, 14px));
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  --text: var(--fms-text, 16px);
+  --heavy: var(--fms-heavy, 800);
+  --bold: var(--fms-bold, 700);
+  --semi: var(--fms-semi, 600);
+  --btn-h: var(--fms-button-h, 48px);
+  --btn-pad: var(--fms-button-pad, 22px);
+  --bg: var(--fms-field, var(--fms-subtle, #f9f6f0));
+  --edge: var(--fms-field-line, transparent);
+  --field-edge: var(--fms-edge, #8e8575);
+  --focus: var(--fms-focus, var(--fms-ink, #241a07));
+  --cell-h: var(--fms-cell-h, 50px);
+  --line-w: var(--fms-line-w, 2px);
+  --motion: var(--fms-motion, 1);
+  --ring: var(--fms-ring, 3px);
+  box-sizing: border-box;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 460px;
+  max-height: 100dvh;
+  overflow: auto;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--text);
+  text-align: left;
+  container: fms-prefs / inline-size;
+  line-height: 1.5;
+}
+.fms-prefs > div { padding: 18px 16px 40px; }
+.fms-prefs h1 { margin: 0; font-size: calc(var(--text) * 1.6); font-weight: var(--heavy); line-height: 1.2; letter-spacing: -.02em; }
+.fms-prefs nav { position: sticky; z-index: 2; top: 0; display: flex; gap: 2px; margin: 8px -16px 12px; padding: 8px 12px; overflow-x: auto; background: var(--surface); box-shadow: 0 1px 0 var(--line); scrollbar-width: none; }
+.fms-prefs nav a { flex: none; display: flex; align-items: center; min-height: calc(var(--btn-h) - 10px); padding: 0 12px; border-radius: var(--r); color: var(--muted); font-weight: var(--semi); text-decoration: none; transition: background .2s, color .2s; }
+.fms-prefs nav a:hover { color: var(--ink); }
+.fms-prefs nav a[aria-current] { background: var(--soft); color: var(--tone); }
+.fms-prefs fieldset { min-width: 0; margin: 0 0 26px; padding: 0; border: 0; scroll-margin-top: 76px; }
+.fms-prefs legend { float: none; width: auto; margin: 0 0 4px; padding: 0; font-size: calc(var(--text) + 3px); font-weight: var(--heavy); line-height: 1.4; }
+.fms-prefs label, .fms-prefs fieldset > div { position: relative; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 8px 18px; min-height: calc(var(--cell-h) + 10px); padding: 9px 0; border-top: 1px solid var(--line); font-weight: var(--semi); cursor: pointer; transition: opacity .2s; }
+.fms-prefs fieldset > div { flex-wrap: wrap; cursor: auto; }
+.fms-prefs legend + :is(label, div) { border: 0; }
+.fms-prefs label > span, .fms-prefs p { flex: 1; min-width: 0; margin: 0; }
+.fms-prefs p { flex-basis: 220px; }
+.fms-prefs small { display: block; color: var(--muted); font-size: calc(var(--text) - 2px); font-weight: 400; }
+.fms-prefs label.is-off { opacity: .45; cursor: default; }
+/* A child setting moves in under the one it depends on. */
+.fms-prefs label[data-needs] { padding-left: 18px; }
+.fms-prefs label[data-needs]::before { content: ""; position: absolute; left: 2px; top: -1px; bottom: 50%; box-sizing: border-box; width: 9px; border: solid var(--field-edge); border-width: 0 0 var(--line-w) var(--line-w); border-radius: 0 0 0 5px; }
+.fms-prefs [role="switch"] { position: relative; flex: none; box-sizing: border-box; width: 52px; height: 32px; margin: 0; border-radius: 99px; background: var(--field-edge); appearance: none; cursor: inherit; transition: background .2s; }
+.fms-prefs [role="switch"]::before { content: ""; position: absolute; left: 4px; top: 4px; width: 24px; height: 24px; border-radius: 50%; background: var(--surface); transition: transform calc(var(--dur) * .6) var(--spring), width .15s; }
+.fms-prefs [role="switch"]:checked { background: var(--tone); }
+.fms-prefs [role="switch"]:checked::before { transform: translateX(20px); }
+.fms-prefs label:active [role="switch"]:not(:disabled)::before { width: calc(24px + 5px * var(--motion)); }
+.fms-prefs :is(select, input:not(:where([type]))) { box-sizing: border-box; width: 172px; height: calc(var(--btn-h) - 4px); margin: 0; padding: 0 12px; border: 0; border-radius: var(--rf); background-color: var(--bg); box-shadow: inset 0 0 0 var(--line-w) var(--edge); color: inherit; font: inherit; font-weight: 400; outline: 0; appearance: none; }
+.fms-prefs select { padding-right: 32px; background-image: linear-gradient(45deg, transparent 50%, currentColor 0), linear-gradient(-45deg, transparent 50%, currentColor 0); background-position: calc(100% - 18px) 52%, calc(100% - 12px) 52%; background-size: 6px 6px; background-repeat: no-repeat; cursor: pointer; }
+.fms-prefs :is(select, input:not(:where([type]))):focus { box-shadow: inset 0 0 0 2px var(--focus); }
+.fms-prefs [type="range"] { flex: 0 1 172px; min-width: 0; margin: 0; background: none; accent-color: var(--tone); }
+.fms-prefs :is(form input, select, form button) { scroll-margin-block: 80px 24px; }
+.fms-prefs :is(a, button, [role="switch"], [type="range"]):focus-visible { outline: var(--ring) solid var(--tone); outline-offset: 2px; }
+/* Saved: a word at the row itself, so nobody has to look for a Save button. */
+.fms-prefs output { position: absolute; right: 0; bottom: 1px; color: var(--ok); font-size: 12px; font-weight: var(--semi); line-height: 1.2; pointer-events: none; animation: fms-prefs-saved 1.8s both; }
+.fms-prefs button { min-height: calc(var(--btn-h) - 4px); padding: 0 calc(var(--btn-pad) - 4px); border: 0; border-radius: var(--r); background: color-mix(in oklab, var(--bad) 11%, var(--surface)); color: var(--bad); font: inherit; font-weight: var(--bold); cursor: pointer; }
+.fms-prefs button[data-cancel] { background: var(--subtle); color: var(--ink); }
+.fms-prefs button.is-ready { background: var(--bad); color: var(--surface); }
+.fms-prefs button[disabled] { opacity: .5; cursor: default; }
+.fms-prefs [data-danger] > div > input { flex: 1 1 160px; }
+@keyframes fms-prefs-saved { 0% { opacity: 0; transform: translateY(calc(6px * var(--motion))); } 12%, 75% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@container fms-prefs (min-width: 660px) {
+  .fms-prefs > div { display: grid; grid-template: auto auto / 190px minmax(0, 1fr); gap: 16px 36px; padding: 28px 32px 60px; }
+  .fms-prefs h1 { grid-column: 1 / -1; }
+  .fms-prefs nav { top: 24px; flex-direction: column; align-self: start; margin: 0 0 0 -12px; padding: 0; box-shadow: none; background: none; }
+  .fms-prefs fieldset { scroll-margin-top: 24px; }
+  .fms-prefs form { max-width: 640px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fms-prefs, .fms-prefs::before, .fms-prefs::after,
+  .fms-prefs *, .fms-prefs ::before, .fms-prefs ::after { transition: none !important; animation: none !important; }
+}

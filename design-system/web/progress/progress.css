@@ -21,6 +21,7 @@
   gap: 24px;
   padding: 0 16px;
   color: var(--ink);
+  line-height: 1.5;
 }
 .fms-ring { position: relative; display: grid; place-items: center; flex: none; width: 132px; height: 132px; }
 .fms-ring svg { position: absolute; inset: 0; fill: none; stroke-width: 13; stroke-linecap: round; stroke-linejoin: round; }

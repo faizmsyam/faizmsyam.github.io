@@ -22,6 +22,7 @@
   background: var(--surface);
   box-shadow: 0 0 0 var(--line-w) var(--line);
   color: var(--ink);
+  line-height: 1.5;
 }
 .fms-table table { width: 100%; border-collapse: collapse; font-size: calc(var(--text) - 1px); }
 .fms-table th { padding: 0; text-align: left; border-bottom: var(--line-w) solid var(--line); }
@@ -29,13 +30,13 @@
 .fms-table .fms-table-num { text-align: right; font-variant-numeric: tabular-nums; }
 .fms-table .fms-table-num button { justify-content: flex-end; }
 /* A caret drawn with one border corner; it flips with the sort order. */
-.fms-table th button::after { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 0 2.5px 2.5px 0; opacity: 0; transform: translateY(-2px) rotate(45deg); transition: transform .3s, opacity .2s; }
+.fms-table th button::after { content: ""; box-sizing: content-box; width: 7px; height: 7px; border: solid currentColor; border-width: 0 2.5px 2.5px 0; opacity: 0; transform: translateY(-2px) rotate(45deg); transition: transform .3s, opacity .2s; }
 .fms-table th[aria-sort="ascending"] button::after { opacity: 1; transform: translateY(2px) rotate(-135deg); }
 .fms-table th[aria-sort="descending"] button::after { opacity: 1; }
 .fms-table th:not([aria-sort="none"]) button { color: var(--ink); }
 .fms-table th button:hover::after { opacity: 1; }
 .fms-table th button:focus-visible { outline: var(--fms-ring, 3px) solid var(--tone); outline-offset: -4px; border-radius: var(--r); }
-.fms-table td { height: var(--cell-h); padding: 0 var(--cell-pad); white-space: nowrap; }
+.fms-table td { box-sizing: content-box; height: var(--cell-h); padding: 0 var(--cell-pad); white-space: nowrap; }
 .fms-table tbody tr { position: relative; background: var(--surface); }
 .fms-table tbody tr + tr td { border-top: 1px solid var(--line); }
 .fms-table tbody tr:hover { background: var(--subtle); }

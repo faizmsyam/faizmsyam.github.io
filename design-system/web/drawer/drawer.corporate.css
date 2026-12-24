@@ -1,0 +1,14 @@
+/* names */
+.fms-drawer {
+
+}
+.fms-drawer h2 { font-size: calc(var(--text) + 2px); font-weight: var(--semi); letter-spacing: -.005em; }
+.fms-drawer header { margin-bottom: 14px; padding: 10px 10px 10px calc(var(--box-pad) + 4px); border-bottom: 1px solid var(--line); }
+.fms-drawer header svg { width: 19px; stroke-width: 2; }
+.fms-drawer legend { font-size: calc(var(--text) - 2px); font-weight: var(--semi); }
+.fms-drawer label { font-weight: 400; }
+.fms-drawer input { width: var(--check); height: var(--check); }
+.fms-drawer button { font-weight: var(--semi); }
+.fms-drawer footer { padding-block: 12px; background: var(--subtle); }
+.fms-drawer footer [type="reset"] { background: var(--surface); }
+.fms-drawer dialog::backdrop { background: rgb(0 0 0 / calc(.4 * var(--shade, 1))); }

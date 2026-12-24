@@ -1,0 +1,21 @@
+<div class="fms-modal">
+  <button type="button">Ubah menu</button>
+  <dialog aria-labelledby="fms-modal-title">
+    <form method="dialog">
+      <header>
+        <h2 id="fms-modal-title">Ubah menu</h2>
+        <button type="button" data-close aria-label="Tutup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 6.5 11 11m0-11-11 11"/></svg></button>
+      </header>
+      <div>
+        <label>Nama menu<input name="nama" value="Mug keramik" autocomplete="off" required autofocus></label>
+        <label>Harga<input name="harga" value="18.000" inputmode="numeric" autocomplete="off"></label>
+        <label>Catatan untuk tim<textarea name="catatan" rows="3">Dibungkus terpisah.</textarea></label>
+        <p>Harga baru berlaku untuk pesanan berikutnya. Pesanan yang sudah masuk tetap memakai harga lama.</p>
+      </div>
+      <footer>
+        <button type="button" data-close>Batal</button>
+        <button value="simpan">Simpan</button>
+      </footer>
+    </form>
+  </dialog>
+</div>

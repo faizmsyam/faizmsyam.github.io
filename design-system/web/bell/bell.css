@@ -20,6 +20,7 @@
   justify-items: center;
   gap: 22px;
   color: var(--ink);
+  line-height: 1.5;
 }
 .fms-bell button { border: 0; font: inherit; color: inherit; cursor: pointer; }
 .fms-bell-main { position: relative; display: grid; place-items: center; width: 104px; height: 104px; padding: 0; border-radius: calc(var(--r) * 2); background: var(--surface); box-shadow: 0 0 0 var(--line-w) var(--line); }

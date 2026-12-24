@@ -1,0 +1,4 @@
+.fms-tree { font-size: calc(var(--text) - 1px); }
+.fms-tree-row { gap: 8px; min-height: calc(var(--btn-h) - 10px); font-weight: 400; }
+.fms-tree-row[aria-current="true"] { font-weight: var(--semi); }
+.fms-tree svg { width: 17px; stroke-width: 1.6; }

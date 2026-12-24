@@ -1,0 +1,4 @@
+.fms-photos { gap: 6px; }
+.fms-photos nav button { width: 42px; height: 42px; margin-top: -21px; border-radius: var(--r); }
+.fms-photos nav span { line-height: 42px; font-weight: 400; }
+.fms-photos nav p { font-size: calc(var(--text) - 1px); }

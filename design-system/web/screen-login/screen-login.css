@@ -34,6 +34,7 @@
   background: var(--brand);
   color: var(--ink);
   overflow: hidden;
+  line-height: 1.5;
 }
 /* The sun climbs one notch per step, then floods the screen. */
 .fms-login-sun { position: absolute; left: 50%; top: 70px; width: 170px; height: 170px; margin-left: -85px; border-radius: 50%; background: var(--on-brand); transition: transform .7s cubic-bezier(.4, 0, .1, 1), background .4s; }

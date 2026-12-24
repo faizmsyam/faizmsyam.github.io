@@ -1,7 +1,7 @@
-// FMS Design System v2.0.0-beta.2 | MIT License | (c) 2026 FMS Projects
+// FMS Design System v2.0.0 | MIT License | (c) 2026 FMS Projects
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math' as math;
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'dart:ui' show lerpDouble;
 import 'dart:ui' show PathMetric;
@@ -9,7 +9,12 @@ import 'dart:ui' show PathMetric;
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/foundation.dart' show setEquals;
+import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/physics.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter/services.dart';
 
 /// Dua gaya: Global yang penuh warna dan bergerak lincah, Corporate yang bersih dan padat.
@@ -39,6 +44,7 @@ class FmsTokens extends ThemeExtension<FmsTokens> {
     this.chipHeight = 44,
     this.text = 16,
     this.gap = 10,
+    this.space = 4,
     this.lively = true,
     this.duration = const Duration(milliseconds: 450),
     this.spring = const Cubic(0.34, 1.55, 0.64, 1),
@@ -77,6 +83,7 @@ class FmsTokens extends ThemeExtension<FmsTokens> {
         chipHeight: 32,
         text: 15,
         gap: 8,
+        space: 4,
         lively: false,
         duration: const Duration(milliseconds: 180),
         spring: const Cubic(0.2, 0, 0, 1),
@@ -94,44 +101,62 @@ class FmsTokens extends ThemeExtension<FmsTokens> {
 
   /// Global atau Corporate.
   final FmsStyle style;
+
   /// Sudut dasar. Sudut tombol, kolom, kotak, dan chip mengikutinya kalau tidak diisi.
   final double radius;
+
   /// Tinggi dan padding tombol.
   final double buttonHeight;
   final double buttonPad;
+
   /// Tinggi dan padding kolom isian.
   final double fieldHeight;
   final double fieldPad;
+
   /// Kolom isian bergaris, bukan terisi warna.
   final bool outlined;
+
   /// Label di dalam kolom, bukan di atasnya.
   final bool labelInside;
+
   /// Padding kartu dan dialog.
   final double boxPad;
+
   /// Tebal garis.
   final double line;
+
   /// Kekuatan bayangan, 0 sampai 2.
   final double shadow;
+
   /// Tinggi baris tabel dan daftar.
   final double cellHeight;
   final double cellPad;
+
   /// Ukuran checkbox dan radio.
   final double control;
   final double chipHeight;
+
   /// Ukuran huruf dasar.
   final double text;
   final double gap;
+
+  /// Satu langkah jarak utilitas: `.p(4)` berarti 4 x space, sama dengan `p-4` di Web.
+  final double space;
+
   /// Gerak penuh dengan pantulan dan hiasan. false berarti singkat dan tenang.
   final bool lively;
   final Duration duration;
   final Curve spring;
+
   /// Tebal huruf judul, tombol, dan label.
   final FontWeight heavy;
   final FontWeight bold;
   final FontWeight semi;
+
   /// Garis kolom isian di mode terang dan gelap.
   final Color edgeLight;
   final Color edgeDark;
+
   /// Teks bawaan, nama bulan, dan format angka dalam bahasa Inggris.
   final bool english;
   final double? _buttonRadius;
@@ -188,7 +213,8 @@ class FmsTokens extends ThemeExtension<FmsTokens> {
   Color onPick(ColorScheme c) => by(c.onPrimary, c.onPrimaryContainer);
 
   /// Latar kolom isian.
-  Color field(ColorScheme c) => outlined ? c.surface : c.surfaceContainerHighest;
+  Color field(ColorScheme c) =>
+      outlined ? c.surface : c.surfaceContainerHighest;
 
   /// Garis kolom isian: samar saat diam, tegas saat [active] atau [error].
   BorderSide fieldSide(
@@ -241,6 +267,7 @@ class FmsTokens extends ThemeExtension<FmsTokens> {
     double? chipHeight,
     double? text,
     double? gap,
+    double? space,
     bool? lively,
     Duration? duration,
     Curve? spring,
@@ -272,6 +299,7 @@ class FmsTokens extends ThemeExtension<FmsTokens> {
     chipHeight: chipHeight ?? this.chipHeight,
     text: text ?? this.text,
     gap: gap ?? this.gap,
+    space: space ?? this.space,
     lively: lively ?? this.lively,
     duration: duration ?? this.duration,
     spring: spring ?? this.spring,
@@ -323,6 +351,7 @@ abstract final class FmsTheme {
 
   static const Color success = Color(0xFF16794A);
   static const Color warning = Color(0xFF9A5700);
+  static const Color info = Color(0xFF1D5FB8);
 
   static const ColorScheme lightScheme = ColorScheme(
     brightness: Brightness.light,
@@ -443,6 +472,8 @@ abstract final class FmsTheme {
       colorScheme: scheme,
       fontFamily: fontFamily,
       scaffoldBackgroundColor: scheme.surface,
+      // Heights come from the tokens; desktop must not shrink them again.
+      visualDensity: VisualDensity.standard,
       dividerColor: scheme.outlineVariant,
       extensions: <ThemeExtension<dynamic>>[t],
       filledButtonTheme: FilledButtonThemeData(
@@ -612,6 +643,7 @@ class FmsPopover extends StatefulWidget {
     required this.child,
     this.width,
     this.padding,
+    this.arrow = false,
   });
 
   final bool open;
@@ -624,6 +656,9 @@ class FmsPopover extends StatefulWidget {
   /// Lebar panel. Kosong berarti selebar [child].
   final double? width;
   final EdgeInsetsGeometry? padding;
+
+  /// Panel di tengah [child] dengan panah yang menunjuk ke sana.
+  final bool arrow;
 
   @override
   State<FmsPopover> createState() => _FmsPopoverState();
@@ -642,6 +677,8 @@ class _FmsPopoverState extends State<FmsPopover>
   );
   bool _up = false;
   Offset _shift = Offset.zero;
+
+  double get _gap => widget.arrow ? 12 : 6;
 
   @override
   void initState() {
@@ -699,10 +736,13 @@ class _FmsPopoverState extends State<FmsPopover>
     setState(() {
       _up = room < 14 && at.dy > panel.size.height + 14;
       // With no room on either side it slides over its own field.
+      final double left = widget.arrow
+          ? at.dx + (box.size.width - panel.size.width) / 2
+          : at.dx;
       _shift = Offset(
         math.max(
-          8 - at.dx,
-          math.min(0, view.size.width - 8 - at.dx - panel.size.width),
+          8 - left,
+          math.min(0, view.size.width - 8 - left - panel.size.width),
         ),
         _up ? 0 : math.max(math.min(0, room - 14), 8 - low),
       );
@@ -728,17 +768,23 @@ class _FmsPopoverState extends State<FmsPopover>
                 OverlayPortal(
                   controller: _portal,
                   overlayChildBuilder: (BuildContext context) => Positioned(
-                    width: widget.width ?? box.maxWidth,
+                    left: widget.arrow ? 0 : null,
+                    top: widget.arrow ? 0 : null,
+                    width: widget.arrow
+                        ? widget.width
+                        : widget.width ?? box.maxWidth,
                     child: CompositedTransformFollower(
                       link: _link,
                       showWhenUnlinked: false,
-                      targetAnchor: _up
-                          ? Alignment.topLeft
-                          : Alignment.bottomLeft,
-                      followerAnchor: _up
-                          ? Alignment.bottomLeft
-                          : Alignment.topLeft,
-                      offset: Offset(0, _up ? -6 : 6) + _shift,
+                      targetAnchor: Alignment(
+                        widget.arrow ? 0 : -1,
+                        _up ? -1 : 1,
+                      ),
+                      followerAnchor: Alignment(
+                        widget.arrow ? 0 : -1,
+                        _up ? 1 : -1,
+                      ),
+                      offset: Offset(0, _up ? -_gap : _gap) + _shift,
                       child: TapRegion(
                         groupId: _group,
                         child: AnimatedBuilder(
@@ -770,16 +816,18 @@ class _FmsPopoverState extends State<FmsPopover>
                               maxHeight:
                                   MediaQuery.sizeOf(context).height - 16,
                             ),
-                            decoration: BoxDecoration(
+                            decoration: ShapeDecoration(
                               color: c.surface,
-                              borderRadius: BorderRadius.circular(
-                                fms.boxRadius,
+                              shape: FmsArrowBorder(
+                                radius: fms.boxRadius,
+                                side: BorderSide(
+                                  color: c.outlineVariant,
+                                  width: fms.line,
+                                ),
+                                up: !_up,
+                                at: widget.arrow ? -_shift.dx : null,
                               ),
-                              border: Border.all(
-                                color: c.outlineVariant,
-                                width: fms.line,
-                              ),
-                              boxShadow: fms.lift(),
+                              shadows: fms.lift(),
                             ),
                             child: Material(
                               type: MaterialType.transparency,
@@ -803,6 +851,64 @@ class _FmsPopoverState extends State<FmsPopover>
       ),
     );
   }
+}
+
+/// Sudut tumpul dengan panah kecil di sisi atas atau bawah.
+class FmsArrowBorder extends ShapeBorder {
+  const FmsArrowBorder({
+    required this.radius,
+    this.side = BorderSide.none,
+    this.up = true,
+    this.at,
+  });
+
+  final double radius;
+  final BorderSide side;
+
+  /// Panah di sisi atas. false berarti di sisi bawah.
+  final bool up;
+
+  /// Letak panah dari tengah. Kosong berarti tanpa panah.
+  final double? at;
+
+  @override
+  EdgeInsetsGeometry get dimensions => EdgeInsets.all(side.width);
+
+  @override
+  Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
+      getOuterPath(rect.deflate(side.width), textDirection: textDirection);
+
+  @override
+  Path getOuterPath(Rect rect, {TextDirection? textDirection}) {
+    final double corner = math.min(radius, rect.shortestSide / 2);
+    final Path box = Path()
+      ..addRRect(RRect.fromRectAndRadius(rect, Radius.circular(corner)));
+    if (at == null) return box;
+    // Never on the rounded corner, where it would come loose.
+    final double room = math.max(0, rect.width / 2 - corner - 9);
+    final double x = rect.center.dx + at!.clamp(-room, room);
+    final double y = up ? rect.top + 1 : rect.bottom - 1;
+    final Path tip = Path()
+      ..moveTo(x - 9, y)
+      ..quadraticBezierTo(x - 3, y, x, up ? y - 9 : y + 9)
+      ..quadraticBezierTo(x + 3, y, x + 9, y)
+      ..close();
+    return Path.combine(PathOperation.union, box, tip);
+  }
+
+  @override
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {
+    if (side.style == BorderStyle.none || side.width == 0) return;
+    canvas.drawPath(getOuterPath(rect.deflate(side.width / 2)), side.toPaint());
+  }
+
+  @override
+  ShapeBorder scale(double t) => FmsArrowBorder(
+    radius: radius * t,
+    side: side.scale(t),
+    up: up,
+    at: at == null ? null : at! * t,
+  );
 }
 
 /// Kotak centang. null berarti sebagian, digambar sebagai strip.
@@ -1711,6 +1817,522 @@ class FmsMatch extends StatelessWidget {
       ),
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
+    );
+  }
+}
+
+/// Arti warna: merek, berhasil, perlu perhatian, bermasalah, atau netral.
+enum FmsTone {
+  brand,
+  ok,
+  warn,
+  bad,
+  muted;
+
+  /// Warna teks dan ikon untuk arti ini, cukup kontras di atas permukaan.
+  Color of(ColorScheme c) {
+    final bool dark = c.brightness == Brightness.dark;
+    return switch (this) {
+      FmsTone.brand => c.onPrimaryContainer,
+      FmsTone.ok => dark ? const Color(0xFF5FD697) : const Color(0xFF16794A),
+      FmsTone.warn => dark ? const Color(0xFFFFC65C) : const Color(0xFF9A5700),
+      FmsTone.bad => c.error,
+      FmsTone.muted => c.onSurfaceVariant,
+    };
+  }
+
+  /// Latar lembut untuk teks berwarna [of].
+  Color fill(ColorScheme c) =>
+      Color.alphaBlend(of(c).withValues(alpha: 0.11), c.surface);
+}
+
+/// Ukuran layar, sama dengan kelas di Web: `md:` mulai 768 px.
+enum FmsScreen {
+  sm(640),
+  md(768),
+  lg(1024),
+  xl(1280),
+  xxl(1536);
+
+  const FmsScreen(this.width);
+
+  final double width;
+}
+
+extension FmsScreenContext on BuildContext {
+  /// `if (context.up(FmsScreen.md))` sama dengan menulis `md:` di Web.
+  bool up(FmsScreen screen) => MediaQuery.sizeOf(this).width >= screen.width;
+
+  /// Satu nilai per ukuran layar: `context.at(1, md: 2, lg: 3)`.
+  T at<T>(T base, {T? sm, T? md, T? lg, T? xl}) {
+    if (xl != null && up(FmsScreen.xl)) return xl;
+    if (lg != null && up(FmsScreen.lg)) return lg;
+    if (md != null && up(FmsScreen.md)) return md;
+    if (sm != null && up(FmsScreen.sm)) return sm;
+    return base;
+  }
+
+  /// Jarak dalam piksel: `context.space(4)` adalah 16 px.
+  double space(double steps) => FmsTokens.of(this).space * steps;
+}
+
+/// Kelas utilitas Web dalam bentuk method. `mb-4` menjadi `.mb(4)`, dengan
+/// langkah yang sama dari [FmsTokens.space].
+///
+/// Ditulis dari dalam ke luar, jadi padding sebelum latar dan margin sesudahnya:
+/// `Text('Halo').p(4).bg(warna).rounded().mb(4)`.
+extension FmsUtilities on Widget {
+  Widget p(double n) =>
+      _FmsSpace(start: n, top: n, end: n, bottom: n, child: this);
+  Widget px(double n) => _FmsSpace(start: n, end: n, child: this);
+  Widget py(double n) => _FmsSpace(top: n, bottom: n, child: this);
+  Widget pt(double n) => _FmsSpace(top: n, child: this);
+  Widget pb(double n) => _FmsSpace(bottom: n, child: this);
+  Widget ps(double n) => _FmsSpace(start: n, child: this);
+  Widget pe(double n) => _FmsSpace(end: n, child: this);
+
+  /// Margin sama dengan padding, hanya ditulis setelah latarnya.
+  Widget m(double n) => p(n);
+  Widget mx(double n) => px(n);
+  Widget my(double n) => py(n);
+  Widget mt(double n) => pt(n);
+  Widget mb(double n) => pb(n);
+  Widget ms(double n) => ps(n);
+  Widget me(double n) => pe(n);
+
+  /// Ukuran dalam langkah: `.w(20)` adalah 80 px.
+  Widget w(double n) => _FmsSize(width: n, child: this);
+  Widget h(double n) => _FmsSize(height: n, child: this);
+  Widget size(double n) => _FmsSize(width: n, height: n, child: this);
+  Widget wFull() => SizedBox(width: double.infinity, child: this);
+
+  /// Lebar maksimum dalam piksel, seperti `max-w-[480px]`.
+  Widget maxW(double px) => ConstrainedBox(
+    constraints: BoxConstraints(maxWidth: px),
+    child: this,
+  );
+
+  Widget center() => Center(child: this);
+  Widget alignStart() =>
+      Align(alignment: AlignmentDirectional.centerStart, child: this);
+  Widget alignEnd() =>
+      Align(alignment: AlignmentDirectional.centerEnd, child: this);
+
+  /// Mengisi sisa tempat di Row atau Column, seperti `flex-1`.
+  Widget expanded([int flex = 1]) => Expanded(flex: flex, child: this);
+
+  Widget bg(Color color) => ColoredBox(color: color, child: this);
+
+  /// Sudut tumpul. Kosong berarti mengikuti rounded tema.
+  Widget rounded([double? radius]) => _FmsRound(radius: radius, child: this);
+  Widget roundedFull() =>
+      ClipRRect(borderRadius: BorderRadius.circular(999), child: this);
+
+  /// Latar, garis, sudut, dan bayangan sekaligus, seperti
+  /// `bg-surface border rounded shadow`.
+  Widget box({
+    Color? color,
+    double? radius,
+    bool border = true,
+    double shadow = 0,
+  }) => _FmsBox(
+    color: color,
+    radius: radius,
+    border: border,
+    shadow: shadow,
+    child: this,
+  );
+
+  Widget opacity(double value) => Opacity(opacity: value, child: this);
+
+  /// Tampil mulai ukuran layar ini, seperti `d-none d-md-block`.
+  Widget showFrom(FmsScreen screen) =>
+      _FmsShow(screen: screen, from: true, child: this);
+
+  /// Hilang mulai ukuran layar ini, seperti `d-md-none`.
+  Widget hideFrom(FmsScreen screen) =>
+      _FmsShow(screen: screen, from: false, child: this);
+
+  /// Ukuran huruf, dihitung dari ukuran dasar tema. Berlaku untuk semua [Text]
+  /// di dalamnya yang tidak punya gaya sendiri.
+  Widget textXs() => _FmsText(more: -4, child: this);
+  Widget textSm() => _FmsText(more: -2, child: this);
+  Widget textLg() => _FmsText(more: 2, child: this);
+  Widget textXl() => _FmsText(more: 4, child: this);
+  Widget text2xl() => _FmsText(more: 8, child: this);
+  Widget text3xl() => _FmsText(more: 14, child: this);
+  Widget text4xl() => _FmsText(more: 20, child: this);
+
+  /// Tebal huruf dari tema, jadi Corporate lebih tipis dari Global.
+  Widget semibold() => _FmsText(weight: _FmsWeight.semi, child: this);
+  Widget bold() => _FmsText(weight: _FmsWeight.bold, child: this);
+  Widget heavy() => _FmsText(weight: _FmsWeight.heavy, child: this);
+
+  /// Warna teks pendukung, seperti `text-muted`.
+  Widget muted() => _FmsText(muted: true, child: this);
+  Widget textColor(Color color) => _FmsText(color: color, child: this);
+  Widget textCenter() => _FmsText(align: TextAlign.center, child: this);
+}
+
+class _FmsSpace extends StatelessWidget {
+  const _FmsSpace({
+    this.start = 0,
+    this.top = 0,
+    this.end = 0,
+    this.bottom = 0,
+    required this.child,
+  });
+
+  final double start;
+  final double top;
+  final double end;
+  final double bottom;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final double step = FmsTokens.of(context).space;
+    return Padding(
+      padding: EdgeInsetsDirectional.fromSTEB(
+        start * step,
+        top * step,
+        end * step,
+        bottom * step,
+      ),
+      child: child,
+    );
+  }
+}
+
+class _FmsSize extends StatelessWidget {
+  const _FmsSize({this.width, this.height, required this.child});
+
+  final double? width;
+  final double? height;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final double step = FmsTokens.of(context).space;
+    return SizedBox(
+      width: width == null ? null : width! * step,
+      height: height == null ? null : height! * step,
+      child: child,
+    );
+  }
+}
+
+class _FmsRound extends StatelessWidget {
+  const _FmsRound({this.radius, required this.child});
+
+  final double? radius;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(radius ?? FmsTokens.of(context).radius),
+    child: child,
+  );
+}
+
+class _FmsBox extends StatelessWidget {
+  const _FmsBox({
+    this.color,
+    this.radius,
+    required this.border,
+    required this.shadow,
+    required this.child,
+  });
+
+  final Color? color;
+  final double? radius;
+  final bool border;
+  final double shadow;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final BorderRadius corner = BorderRadius.circular(radius ?? fms.boxRadius);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: color ?? c.surface,
+        borderRadius: corner,
+        boxShadow: shadow > 0 ? fms.lift(shadow) : null,
+      ),
+      child: DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(
+          borderRadius: corner,
+          border: border && fms.line > 0
+              ? Border.all(color: c.outlineVariant, width: fms.line)
+              : null,
+        ),
+        child: ClipRRect(borderRadius: corner, child: child),
+      ),
+    );
+  }
+}
+
+class _FmsShow extends StatelessWidget {
+  const _FmsShow({
+    required this.screen,
+    required this.from,
+    required this.child,
+  });
+
+  final FmsScreen screen;
+  final bool from;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      context.up(screen) == from ? child : const SizedBox.shrink();
+}
+
+enum _FmsWeight { semi, bold, heavy }
+
+class _FmsText extends StatelessWidget {
+  const _FmsText({
+    this.more,
+    this.weight,
+    this.color,
+    this.muted = false,
+    this.align,
+    required this.child,
+  });
+
+  final double? more;
+  final _FmsWeight? weight;
+  final Color? color;
+  final bool muted;
+  final TextAlign? align;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    return DefaultTextStyle.merge(
+      textAlign: align,
+      style: TextStyle(
+        fontSize: more == null ? null : fms.text + more!,
+        fontWeight: switch (weight) {
+          _FmsWeight.semi => fms.semi,
+          _FmsWeight.bold => fms.bold,
+          _FmsWeight.heavy => fms.heavy,
+          null => null,
+        },
+        color: muted ? Theme.of(context).colorScheme.onSurfaceVariant : color,
+      ),
+      child: child,
+    );
+  }
+}
+
+/// Jarak kosong di dalam Row atau Column: `FmsGap(4)` adalah 16 px.
+class FmsGap extends StatelessWidget {
+  const FmsGap(this.steps, {super.key});
+
+  final double steps;
+
+  @override
+  Widget build(BuildContext context) =>
+      SizedBox.square(dimension: context.space(steps));
+}
+
+/// Susunan ke bawah dengan jarak rata, seperti `vstack gap-4`.
+class FmsVStack extends StatelessWidget {
+  const FmsVStack({
+    super.key,
+    this.gap = 4,
+    this.align = CrossAxisAlignment.stretch,
+    required this.children,
+  });
+
+  final double gap;
+  final CrossAxisAlignment align;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: align,
+    spacing: context.space(gap),
+    children: children,
+  );
+}
+
+/// Susunan mendatar dengan jarak rata, seperti `hstack gap-2`.
+class FmsHStack extends StatelessWidget {
+  const FmsHStack({
+    super.key,
+    this.gap = 2,
+    this.justify = MainAxisAlignment.start,
+    this.align = CrossAxisAlignment.center,
+    required this.children,
+  });
+
+  final double gap;
+  final MainAxisAlignment justify;
+  final CrossAxisAlignment align;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisAlignment: justify,
+    crossAxisAlignment: align,
+    spacing: context.space(gap),
+    children: children,
+  );
+}
+
+/// Turun baris kalau tidak muat, seperti `layout-cluster`.
+class FmsCluster extends StatelessWidget {
+  const FmsCluster({super.key, this.gap = 2, required this.children});
+
+  final double gap;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    crossAxisAlignment: WrapCrossAlignment.center,
+    spacing: context.space(gap),
+    runSpacing: context.space(gap),
+    children: children,
+  );
+}
+
+/// Pembungkus halaman yang berhenti melebar, seperti `container`.
+class FmsContainer extends StatelessWidget {
+  const FmsContainer({super.key, this.maxWidth, required this.child});
+
+  /// Kosong berarti mengikuti ukuran layar terbesar yang sudah terlewati.
+  final double? maxWidth;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    double limit = double.infinity;
+    for (final FmsScreen screen in FmsScreen.values) {
+      if (context.up(screen)) limit = screen.width;
+    }
+    return Align(
+      alignment: Alignment.topCenter,
+      heightFactor: 1,
+      child: child.px(4).maxW(maxWidth ?? limit),
+    );
+  }
+}
+
+/// Satu kolom di [FmsCols]. Lebarnya 1 sampai 12, per ukuran layar.
+@immutable
+class FmsCol {
+  const FmsCol({
+    this.span,
+    this.sm,
+    this.md,
+    this.lg,
+    this.xl,
+    this.offset = 0,
+    required this.child,
+  });
+
+  /// Lebar di layar terkecil, seperti `col-12`. Kosong berarti membagi sisa
+  /// tempat dengan kolom kosong lainnya, seperti `col`.
+  final int? span;
+  final int? sm;
+  final int? md;
+  final int? lg;
+  final int? xl;
+
+  /// Kolom kosong di sebelah kiri, seperti `offset-2`.
+  final int offset;
+  final Widget child;
+}
+
+/// Grid 12 kolom, seperti `row` dan `col-md-6` di Web.
+///
+/// ```dart
+/// FmsCols(children: [
+///   FmsCol(span: 12, md: 8, child: isi),
+///   FmsCol(span: 12, md: 4, child: samping),
+/// ])
+/// ```
+class FmsCols extends StatelessWidget {
+  const FmsCols({
+    super.key,
+    this.gap = 6,
+    this.stretch = false,
+    required this.children,
+  });
+
+  /// Jarak antar kolom dan baris, dalam langkah.
+  final double gap;
+
+  /// Menyamakan tinggi kolom di satu baris. Isinya tidak boleh memakai
+  /// LayoutBuilder.
+  final bool stretch;
+  final List<FmsCol> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final double space = context.space(gap);
+    int? spanOf(FmsCol col) => context
+        .at<int?>(col.span, sm: col.sm, md: col.md, lg: col.lg, xl: col.xl)
+        ?.clamp(1, 12);
+
+    final List<List<FmsCol>> rows = <List<FmsCol>>[];
+    int used = 13;
+    for (final FmsCol col in children) {
+      final int size = (spanOf(col) ?? 1) + col.offset;
+      if (used + size > 12) {
+        rows.add(<FmsCol>[]);
+        used = 0;
+      }
+      rows.last.add(col);
+      used += size;
+    }
+
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints box) {
+        // Satu dari dua belas bagian, sudah termasuk satu jarak.
+        final double part = (box.maxWidth + space) / 12;
+        Widget line(List<FmsCol> row) {
+          int fixed = 0;
+          int open = 0;
+          for (final FmsCol col in row) {
+            final int? span = spanOf(col);
+            fixed += (span ?? 0) + col.offset;
+            if (span == null) open++;
+          }
+          final double share = open == 0 ? 0 : (12 - fixed) / open;
+          final Widget cells = Row(
+            crossAxisAlignment: stretch
+                ? CrossAxisAlignment.stretch
+                : CrossAxisAlignment.start,
+            spacing: space,
+            children: <Widget>[
+              for (final FmsCol col in row)
+                Padding(
+                  padding: EdgeInsetsDirectional.only(start: part * col.offset),
+                  child: SizedBox(
+                    width: part * (spanOf(col) ?? share) - space,
+                    child: col.child,
+                  ),
+                ),
+            ],
+          );
+          return stretch ? IntrinsicHeight(child: cells) : cells;
+        }
+
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: space,
+          children: <Widget>[for (final List<FmsCol> row in rows) line(row)],
+        );
+      },
     );
   }
 }
@@ -2792,6 +3414,908 @@ class _FmsCopyFieldState extends State<FmsCopyField> {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Satu tombol di [FmsButtonGroup]. Tanpa [onTap] berarti teks biasa.
+@immutable
+class FmsGroupButton {
+  const FmsGroupButton({
+    this.icon,
+    this.label,
+    this.onTap,
+    this.selected = false,
+    this.tooltip,
+  });
+
+  final IconData? icon;
+  final String? label;
+  final VoidCallback? onTap;
+  final bool selected;
+
+  /// Nama untuk tombol yang hanya berisi ikon.
+  final String? tooltip;
+}
+
+/// Beberapa tombol yang menyatu. Yang ditekan mendesak tetangganya.
+class FmsButtonGroup extends StatefulWidget {
+  const FmsButtonGroup({
+    super.key,
+    required this.children,
+    this.vertical = false,
+    this.radius,
+  });
+
+  final List<FmsGroupButton> children;
+  final bool vertical;
+  final double? radius;
+
+  @override
+  State<FmsButtonGroup> createState() => _FmsButtonGroupState();
+}
+
+class _FmsButtonGroupState extends State<FmsButtonGroup> {
+  int? _down;
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final BorderSide line = BorderSide(
+      color: c.outlineVariant,
+      width: fms.line,
+    );
+
+    Widget part(int i) {
+      final FmsGroupButton item = widget.children[i];
+      final bool next = _down != null && (i - _down!).abs() == 1;
+      final double pad =
+          fms.buttonPad -
+          5 +
+          (!fms.lively || widget.vertical
+              ? 0
+              : _down == i
+              ? 6
+              : next
+              ? -6
+              : 0);
+      final Color ink = item.selected
+          ? fms.onPick(c)
+          : item.onTap == null
+          ? c.onSurfaceVariant
+          : c.onSurface;
+      return Semantics(
+        button: item.onTap != null,
+        selected: item.selected ? true : null,
+        label: item.label == null ? item.tooltip : null,
+        child: InkWell(
+          onTap: item.onTap,
+          onTapDown: (_) => setState(() => _down = i),
+          onTapUp: (_) => setState(() => _down = null),
+          onTapCancel: () => setState(() => _down = null),
+          child: AnimatedContainer(
+            duration: _down == null ? fms.duration : fms.time(90),
+            curve: _down == null ? fms.spring : Curves.easeOut,
+            height: fms.buttonHeight,
+            padding: EdgeInsets.symmetric(horizontal: pad),
+            decoration: BoxDecoration(
+              color: item.selected ? fms.pick(c) : null,
+              border: i == 0
+                  ? null
+                  : widget.vertical
+                  ? Border(top: line)
+                  : BorderDirectional(start: line),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 8,
+              children: [
+                if (item.icon != null)
+                  Icon(item.icon, size: fms.by(20, 17), color: ink),
+                if (item.label != null)
+                  Text(
+                    item.label!,
+                    style: TextStyle(
+                      color: ink,
+                      fontSize: fms.text,
+                      fontWeight: item.onTap == null
+                          ? fms.by(fms.semi, FontWeight.w400)
+                          : fms.by(fms.bold, fms.semi),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    final List<Widget> parts = [
+      for (int i = 0; i < widget.children.length; i++) part(i),
+    ];
+    return Material(
+      color: c.surface,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(widget.radius ?? fms.buttonRadius),
+        side: line,
+      ),
+      child: widget.vertical
+          ? IntrinsicWidth(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: parts,
+              ),
+            )
+          // Shrinks a little instead of spilling over on a narrow phone.
+          : FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(mainAxisSize: MainAxisSize.min, children: parts),
+            ),
+    );
+  }
+}
+
+/// Satu pilihan di [FmsSplitButton].
+@immutable
+class FmsSplitOption {
+  const FmsSplitOption(this.value, this.label, [this.caption]);
+
+  final String value;
+  final String label;
+  final String? caption;
+}
+
+/// Tombol utama dengan variasinya di samping. Pilihan terakhir menjadi nama tombol.
+class FmsSplitButton extends StatefulWidget {
+  const FmsSplitButton({
+    super.key,
+    required this.options,
+    required this.onPressed,
+    this.radius,
+  });
+
+  final List<FmsSplitOption> options;
+
+  /// Dipanggil dengan nilai yang sedang aktif.
+  final ValueChanged<String> onPressed;
+  final double? radius;
+
+  @override
+  State<FmsSplitButton> createState() => _FmsSplitButtonState();
+}
+
+class _FmsSplitButtonState extends State<FmsSplitButton> {
+  int _at = 0;
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final FmsSplitOption now = widget.options[_at];
+    return FmsPopover(
+      open: _open,
+      width: 280,
+      onClose: () => setState(() => _open = false),
+      panel: (BuildContext context) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final (int i, FmsSplitOption option) in widget.options.indexed)
+            FmsRow(
+              padding: EdgeInsets.symmetric(
+                horizontal: 8,
+                vertical: fms.by(9, 7),
+              ),
+              leading: SizedBox(
+                width: 20,
+                child: i == _at
+                    ? Icon(
+                        Icons.check_rounded,
+                        size: 20,
+                        color: c.onPrimaryContainer,
+                      )
+                    : null,
+              ),
+              onTap: () => setState(() {
+                _at = i;
+                _open = false;
+              }),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    option.label,
+                    style: TextStyle(fontWeight: fms.by(fms.bold, fms.semi)),
+                  ),
+                  if (option.caption != null)
+                    Text(
+                      option.caption!,
+                      style: TextStyle(
+                        color: c.onSurfaceVariant,
+                        fontSize: fms.text - 3,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+        ],
+      ),
+      child: Material(
+        color: c.primary,
+        borderRadius: BorderRadius.circular(widget.radius ?? fms.buttonRadius),
+        clipBehavior: Clip.antiAlias,
+        child: SizedBox(
+          height: fms.buttonHeight,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              InkWell(
+                onTap: () => widget.onPressed(now.value),
+                child: Container(
+                  height: double.infinity,
+                  alignment: Alignment.center,
+                  padding: EdgeInsets.symmetric(horizontal: fms.buttonPad),
+                  child: AnimatedSize(
+                    duration: fms.time(320),
+                    curve: fms.by(fms.spring, Curves.easeOut),
+                    child: AnimatedSwitcher(
+                      duration: fms.time(320),
+                      layoutBuilder: (Widget? now, List<Widget> old) =>
+                          now ?? const SizedBox.shrink(),
+                      transitionBuilder: (Widget child, Animation<double> a) =>
+                          SlideTransition(
+                            position: Tween<Offset>(
+                              begin: Offset(0, fms.by(1, 0.2)),
+                              end: Offset.zero,
+                            ).animate(a),
+                            child: FadeTransition(opacity: a, child: child),
+                          ),
+                      child: Text(
+                        now.label,
+                        key: ValueKey<int>(_at),
+                        style: TextStyle(
+                          color: c.onPrimary,
+                          fontSize: fms.text,
+                          fontWeight: fms.by(fms.bold, fms.semi),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Container(
+                width: fms.line,
+                color: c.onPrimary.withValues(alpha: 0.22),
+              ),
+              Semantics(
+                button: true,
+                expanded: _open,
+                label: fms.say('Pilihan lain', 'More options'),
+                child: InkWell(
+                  onTap: () => setState(() => _open = !_open),
+                  child: SizedBox(
+                    width: fms.buttonHeight,
+                    height: double.infinity,
+                    child: AnimatedRotation(
+                      turns: _open ? 0.5 : 0,
+                      duration: fms.duration,
+                      curve: fms.spring,
+                      child: Icon(
+                        Icons.expand_more_rounded,
+                        size: fms.by(24, 19),
+                        color: c.onPrimary,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Tombol berisi ikon, sekali tekan atau menyala dan mati.
+class FmsIconButton extends StatefulWidget {
+  const FmsIconButton({
+    super.key,
+    required this.icon,
+    required this.label,
+    this.selectedIcon,
+    this.selected,
+    this.onChanged,
+    this.onTap,
+    this.radius,
+  });
+
+  final IconData icon;
+
+  /// Nama tombolnya, dibacakan dan muncul saat ditunjuk.
+  final String label;
+  final IconData? selectedIcon;
+
+  /// null untuk aksi biasa, selain itu tombolnya menyala dan mati.
+  final bool? selected;
+  final ValueChanged<bool>? onChanged;
+  final VoidCallback? onTap;
+  final double? radius;
+
+  @override
+  State<FmsIconButton> createState() => _FmsIconButtonState();
+}
+
+class _FmsIconButtonState extends State<FmsIconButton> {
+  late bool? _on = widget.selected;
+  bool _down = false;
+
+  @override
+  void didUpdateWidget(FmsIconButton old) {
+    super.didUpdateWidget(old);
+    if (widget.selected != old.selected) _on = widget.selected;
+  }
+
+  void _tap() {
+    widget.onTap?.call();
+    if (_on == null) return;
+    setState(() => _on = !_on!);
+    widget.onChanged?.call(_on!);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final bool on = _on ?? false;
+    return Tooltip(
+      message: widget.label,
+      excludeFromSemantics: true,
+      waitDuration: const Duration(milliseconds: 600),
+      child: Semantics(
+        button: true,
+        toggled: _on,
+        label: widget.label,
+        child: AnimatedScale(
+          scale: _down ? fms.press(0.86) : 1,
+          duration: _down ? fms.time(90) : fms.duration,
+          curve: _down ? Curves.easeOut : fms.spring,
+          child: Material(
+            color: on ? fms.pick(c) : fms.by(c.surface, Colors.transparent),
+            clipBehavior: Clip.antiAlias,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(
+                widget.radius ?? fms.buttonRadius,
+              ),
+              side: on || fms.corporate
+                  ? BorderSide.none
+                  : BorderSide(color: c.outlineVariant, width: fms.line),
+            ),
+            child: InkWell(
+              onTap: _tap,
+              onTapDown: (_) => setState(() => _down = true),
+              onTapUp: (_) => setState(() => _down = false),
+              onTapCancel: () => setState(() => _down = false),
+              child: SizedBox.square(
+                dimension: fms.buttonHeight,
+                child: AnimatedSwitcher(
+                  duration: fms.duration,
+                  switchInCurve: fms.spring,
+                  switchOutCurve: const Threshold(0.99),
+                  transitionBuilder: (Widget child, Animation<double> a) =>
+                      ScaleTransition(
+                        scale: Tween<double>(
+                          begin: fms.by(0.3, 0.8),
+                          end: 1,
+                        ).animate(a),
+                        child: FadeTransition(opacity: a, child: child),
+                      ),
+                  child: Icon(
+                    on ? widget.selectedIcon ?? widget.icon : widget.icon,
+                    key: ValueKey<bool>(on),
+                    size: fms.by(24, 20),
+                    color: on ? fms.onPick(c) : c.onSurface,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Satu baris di [FmsMenuButton].
+@immutable
+class FmsMenuItem {
+  const FmsMenuItem(
+    this.label, {
+    this.icon,
+    this.shortcut,
+    this.danger = false,
+    this.onTap,
+    this.children = const [],
+  });
+
+  /// Garis pemisah.
+  const FmsMenuItem.line()
+    : label = '',
+      icon = null,
+      shortcut = null,
+      danger = false,
+      onTap = null,
+      children = const [];
+
+  final String label;
+  final IconData? icon;
+
+  /// Teks pintasan di kanan, misalnya "Ctrl E".
+  final String? shortcut;
+  final bool danger;
+  final VoidCallback? onTap;
+
+  /// Menu di dalam menu.
+  final List<FmsMenuItem> children;
+}
+
+/// Tombol yang membuka daftar aksi. Menu di dalam menu bergeser di panel yang sama.
+class FmsMenuButton extends StatefulWidget {
+  const FmsMenuButton({
+    super.key,
+    required this.label,
+    required this.items,
+    this.icon,
+    this.width,
+    this.radius,
+  });
+
+  /// Teks tombolnya, atau namanya saja kalau [icon] diisi.
+  final String label;
+  final List<FmsMenuItem> items;
+  final IconData? icon;
+  final double? width;
+  final double? radius;
+
+  @override
+  State<FmsMenuButton> createState() => _FmsMenuButtonState();
+}
+
+class _FmsMenuButtonState extends State<FmsMenuButton> {
+  FmsTokens get _fms => FmsTokens.of(context);
+
+  final FocusScopeNode _scope = FocusScopeNode();
+  bool _open = false;
+  FmsMenuItem? _inside; // the row whose children are on screen
+
+  @override
+  void dispose() {
+    _scope.dispose();
+    super.dispose();
+  }
+
+  void _toggle(bool open) {
+    setState(() {
+      _open = open;
+      _inside = null;
+    });
+    if (open) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _scope.requestFocus();
+      });
+    }
+  }
+
+  KeyEventResult _key(FocusNode node, KeyEvent event) {
+    if (event is KeyUpEvent) return KeyEventResult.ignored;
+    final LogicalKeyboardKey key = event.logicalKey;
+    if (key == LogicalKeyboardKey.arrowDown) {
+      _scope.nextFocus();
+    } else if (key == LogicalKeyboardKey.arrowUp) {
+      _scope.previousFocus();
+    } else if (key == LogicalKeyboardKey.arrowLeft && _inside != null) {
+      setState(() => _inside = null);
+    } else {
+      return KeyEventResult.ignored;
+    }
+    return KeyEventResult.handled;
+  }
+
+  Widget _row(FmsMenuItem item) {
+    final ColorScheme c = Theme.of(context).colorScheme;
+    if (item.label.isEmpty) {
+      return Divider(
+        height: _fms.by(13, 11),
+        thickness: _fms.line,
+        color: c.outlineVariant,
+      );
+    }
+    final Color ink = item.danger ? c.error : c.onSurface;
+    return FmsRow(
+      onTap: () {
+        if (item.children.isNotEmpty) return setState(() => _inside = item);
+        _toggle(false);
+        item.onTap?.call();
+      },
+      leading: item.icon == null
+          ? null
+          : Icon(item.icon, size: _fms.by(20, 17), color: ink),
+      trailing: item.children.isNotEmpty
+          ? Icon(
+              Icons.chevron_right_rounded,
+              size: _fms.by(21, 18),
+              color: c.onSurfaceVariant,
+            )
+          : item.shortcut == null
+          ? null
+          : Text(
+              item.shortcut!,
+              style: TextStyle(
+                color: c.onSurfaceVariant,
+                fontSize: _fms.text - 3,
+                fontWeight: FontWeight.w400,
+              ),
+            ),
+      child: Text(item.label, style: TextStyle(color: ink)),
+    );
+  }
+
+  Widget _panel(BuildContext context) {
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final FmsMenuItem? inside = _inside;
+    return FocusScope(
+      node: _scope,
+      onKeyEvent: _key,
+      child: ClipRect(
+        child: AnimatedSize(
+          duration: _fms.time(300),
+          curve: Curves.easeOutCubic,
+          alignment: Alignment.topCenter,
+          child: AnimatedSwitcher(
+            duration: _fms.time(260),
+            layoutBuilder: (Widget? now, List<Widget> old) =>
+                now ?? const SizedBox.shrink(),
+            transitionBuilder: (Widget child, Animation<double> a) =>
+                FadeTransition(
+                  opacity: a,
+                  child: SlideTransition(
+                    position: Tween<Offset>(
+                      begin: Offset(
+                        _fms.by(0.3, 0.06) * (inside == null ? -1 : 1),
+                        0,
+                      ),
+                      end: Offset.zero,
+                    ).animate(a),
+                    child: child,
+                  ),
+                ),
+            child: Column(
+              key: ValueKey<FmsMenuItem?>(inside),
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (inside != null)
+                  FmsRow(
+                    onTap: () => setState(() => _inside = null),
+                    leading: Icon(
+                      Icons.chevron_left_rounded,
+                      size: _fms.by(21, 18),
+                      color: c.onSurfaceVariant,
+                    ),
+                    child: Text(
+                      inside.label,
+                      style: TextStyle(color: c.onSurfaceVariant),
+                    ),
+                  ),
+                for (final FmsMenuItem item in inside?.children ?? widget.items)
+                  _row(item),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme c = Theme.of(context).colorScheme;
+    return FmsPopover(
+      open: _open,
+      width: widget.width ?? _fms.by(236, 212),
+      onClose: () => _toggle(false),
+      panel: _panel,
+      child: Semantics(
+        button: true,
+        expanded: _open,
+        label: widget.icon == null ? null : widget.label,
+        child: Material(
+          color: c.surface,
+          clipBehavior: Clip.antiAlias,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(
+              widget.radius ?? _fms.buttonRadius,
+            ),
+            side: BorderSide(color: c.outlineVariant, width: _fms.line),
+          ),
+          child: InkWell(
+            onTap: () => _toggle(!_open),
+            child: widget.icon != null
+                ? SizedBox.square(
+                    dimension: _fms.buttonHeight,
+                    child: Icon(widget.icon, size: _fms.by(24, 20)),
+                  )
+                : Container(
+                    height: _fms.buttonHeight,
+                    padding: EdgeInsetsDirectional.only(
+                      start: _fms.buttonPad - 2,
+                      end: _fms.buttonPad - 6,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: 8,
+                      children: [
+                        Text(
+                          widget.label,
+                          style: TextStyle(
+                            color: c.onSurface,
+                            fontSize: _fms.text,
+                            fontWeight: _fms.by(_fms.bold, _fms.semi),
+                          ),
+                        ),
+                        AnimatedRotation(
+                          turns: _open ? 0.5 : 0,
+                          duration: _fms.duration,
+                          curve: _fms.spring,
+                          child: Icon(
+                            Icons.expand_more_rounded,
+                            size: _fms.by(22, 18),
+                            color: c.onSurface,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Memilih tema terang, gelap, atau mengikuti perangkat.
+///
+/// Simpan pilihannya, lalu teruskan ke `MaterialApp(themeMode: ...)`.
+class FmsThemeToggle extends StatefulWidget {
+  const FmsThemeToggle({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.radius,
+  });
+
+  final ThemeMode value;
+  final ValueChanged<ThemeMode> onChanged;
+  final double? radius;
+
+  @override
+  State<FmsThemeToggle> createState() => _FmsThemeToggleState();
+}
+
+class _FmsThemeToggleState extends State<FmsThemeToggle> {
+  static const List<ThemeMode> _order = [
+    ThemeMode.light,
+    ThemeMode.dark,
+    ThemeMode.system,
+  ];
+  late ThemeMode _value = widget.value;
+
+  @override
+  void didUpdateWidget(FmsThemeToggle old) {
+    super.didUpdateWidget(old);
+    if (widget.value != old.value) _value = widget.value;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final double pad = fms.by(4, 3);
+    final double side = fms.buttonHeight - 4;
+    final double radius = widget.radius ?? fms.buttonRadius;
+    final int at = _order.indexOf(_value);
+
+    Widget button(ThemeMode mode) {
+      final bool on = mode == _value;
+      final (IconData icon, String name) = switch (mode) {
+        ThemeMode.light => (
+          Icons.light_mode_outlined,
+          fms.say('Terang', 'Light'),
+        ),
+        ThemeMode.dark => (Icons.dark_mode_outlined, fms.say('Gelap', 'Dark')),
+        ThemeMode.system => (
+          Icons.desktop_windows_outlined,
+          fms.say('Ikuti perangkat', 'Follow the device'),
+        ),
+      };
+      return Semantics(
+        inMutuallyExclusiveGroup: true,
+        checked: on,
+        label: name,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(radius),
+          onTap: () {
+            setState(() => _value = mode);
+            widget.onChanged(mode);
+          },
+          child: SizedBox(
+            width: side,
+            height: side - 2,
+            child: AnimatedRotation(
+              turns: on && fms.lively && mode != ThemeMode.system ? 1 : 0,
+              duration: fms.duration,
+              curve: fms.spring,
+              child: Icon(
+                icon,
+                size: fms.by(21, 17),
+                color: on
+                    ? fms.by(c.onPrimary, c.onSurface)
+                    : c.onSurfaceVariant,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Material(
+      color: c.surfaceContainerHighest,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(radius + pad),
+        side: BorderSide(color: c.outlineVariant, width: fms.line),
+      ),
+      child: Padding(
+        padding: EdgeInsets.all(pad),
+        child: SizedBox(
+          width: side * 3,
+          height: side - 2,
+          child: Stack(
+            children: [
+              AnimatedPositioned(
+                duration: fms.duration,
+                curve: fms.spring,
+                left: at * side,
+                top: 0,
+                bottom: 0,
+                width: side,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: fms.by(c.primary, c.surface),
+                    borderRadius: BorderRadius.circular(radius),
+                    border: fms.corporate
+                        ? Border.all(color: c.outlineVariant)
+                        : null,
+                  ),
+                ),
+              ),
+              Row(
+                children: [for (final ThemeMode mode in _order) button(mode)],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+enum FmsLinkKind {
+  /// Di dalam kalimat, selalu bergaris bawah.
+  inline,
+
+  /// Lanjut ke halaman berikutnya.
+  go,
+
+  /// Membuka aplikasi atau situs lain.
+  external,
+
+  /// Kembali ke halaman sebelumnya.
+  back,
+}
+
+/// Tautan teks. Panahnya bergerak ke arah tujuannya saat ditunjuk.
+class FmsLink extends StatefulWidget {
+  const FmsLink(
+    this.text, {
+    super.key,
+    required this.onTap,
+    this.kind = FmsLinkKind.inline,
+  });
+
+  final String text;
+  final VoidCallback onTap;
+  final FmsLinkKind kind;
+
+  @override
+  State<FmsLink> createState() => _FmsLinkState();
+}
+
+class _FmsLinkState extends State<FmsLink> {
+  bool _over = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final bool inline = widget.kind == FmsLinkKind.inline;
+    final bool back = widget.kind == FmsLinkKind.back;
+    final Color ink = back ? c.onSurface : c.onPrimaryContainer;
+    final double far = fms.by(5, 2);
+    final Widget? arrow = inline
+        ? null
+        : AnimatedContainer(
+            duration: fms.duration,
+            curve: fms.spring,
+            transform: Matrix4.translationValues(
+              !_over
+                  ? 0
+                  : back
+                  ? -far
+                  : far,
+              _over && widget.kind == FmsLinkKind.external ? -far : 0,
+              0,
+            ),
+            child: Icon(
+              switch (widget.kind) {
+                FmsLinkKind.external => Icons.arrow_outward_rounded,
+                FmsLinkKind.back => Icons.arrow_back_rounded,
+                _ => Icons.arrow_forward_rounded,
+              },
+              size: fms.by(19, 16),
+              color: ink,
+            ),
+          );
+    return Semantics(
+      link: true,
+      child: InkWell(
+        onTap: widget.onTap,
+        onHover: (bool over) => setState(() => _over = over),
+        onHighlightChanged: (bool down) => setState(() => _over = down),
+        hoverColor: Colors.transparent,
+        borderRadius: BorderRadius.circular(4),
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: inline ? 0 : 4),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 6,
+            children: [
+              if (back) arrow!,
+              Flexible(
+                child: Text(
+                  widget.text,
+                  style: TextStyle(
+                    color: ink,
+                    fontSize: fms.text,
+                    fontWeight: inline
+                        ? fms.by(fms.semi, FontWeight.w400)
+                        : fms.by(fms.bold, fms.semi),
+                    decoration: inline || _over
+                        ? TextDecoration.underline
+                        : TextDecoration.none,
+                    decorationColor: ink,
+                    decorationThickness: 1.4,
+                  ),
+                ),
+              ),
+              if (!inline && !back) arrow!,
+            ],
+          ),
         ),
       ),
     );
@@ -8194,9 +9718,7 @@ class _FmsMaskedFieldState extends State<FmsMaskedField> {
                     Icons.check_circle_rounded,
                     key: const ValueKey<bool>(true),
                     size: 20,
-                    color: c.brightness == Brightness.dark
-                        ? const Color(0xFF5BD08D)
-                        : const Color(0xFF16794A),
+                    color: FmsTone.ok.of(c),
                     semanticLabel: _fms.say('Lengkap', 'Complete'),
                   )
                 : Text(
@@ -8601,7 +10123,8 @@ class _FmsColorPickerState extends State<FmsColorPicker> {
       .map((double v) => (v * 255).round().toRadixString(16).padLeft(2, '0'))
       .join();
 
-  String get _code => '#${_write(_color.toColor())}';
+  String _codeOf(HSVColor color) => '#${_write(color.toColor())}';
+  String get _code => _codeOf(_color);
 
   @override
   void initState() {
@@ -8646,7 +10169,7 @@ class _FmsColorPickerState extends State<FmsColorPicker> {
     required Offset dot,
     required Color color,
     required void Function(double x, double y) onMove,
-    required void Function(int dir) onStep,
+    required HSVColor Function(int dir) step,
   }) {
     final double r = height < 30 ? 9 : 10;
     return LayoutBuilder(
@@ -8659,8 +10182,10 @@ class _FmsColorPickerState extends State<FmsColorPicker> {
           slider: true,
           label: name,
           value: _code,
-          onIncrease: () => onStep(1),
-          onDecrease: () => onStep(-1),
+          increasedValue: _codeOf(step(1)),
+          decreasedValue: _codeOf(step(-1)),
+          onIncrease: () => _set(step(1)),
+          onDecrease: () => _set(step(-1)),
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onPanDown: (DragDownDetails d) => at(d.localPosition),
@@ -8711,8 +10236,8 @@ class _FmsColorPickerState extends State<FmsColorPicker> {
           color: _color.toColor(),
           onMove: (double x, double y) =>
               _set(_color.withSaturation(x).withValue(1 - y)),
-          onStep: (int dir) =>
-              _set(_color.withValue((_color.value + dir * 0.05).clamp(0, 1))),
+          step: (int dir) =>
+              _color.withValue((_color.value + dir * 0.05).clamp(0, 1)),
           child: DecoratedBox(
             decoration: BoxDecoration(
               borderRadius: corner,
@@ -8738,8 +10263,7 @@ class _FmsColorPickerState extends State<FmsColorPicker> {
           color: pure,
           onMove: (double x, double y) =>
               _set(_color.withHue((x * 360).clamp(0, 359.9))),
-          onStep: (int dir) =>
-              _set(_color.withHue((_color.hue + dir * 5) % 360)),
+          step: (int dir) => _color.withHue((_color.hue + dir * 5) % 360),
           child: DecoratedBox(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(7),
@@ -9611,7 +11135,7 @@ class _FmsInlineEditState extends State<FmsInlineEdit> {
                               key: ValueKey<bool>(_done),
                               size: _fms.by(20, 17),
                               color: _done
-                                  ? const Color(0xFF16794A)
+                                  ? FmsTone.ok.of(c)
                                   : c.onSurfaceVariant,
                             ),
                           ),
@@ -10571,6 +12095,909 @@ class _FmsWizardState extends State<FmsWizard> {
       ],
     );
   }
+}
+
+/// Satu negara di [FmsPhoneField].
+@immutable
+class FmsDial {
+  const FmsDial(
+    this.code,
+    this.dial,
+    this.groups,
+    this.min,
+    this.max,
+    this.id,
+    this.en,
+  );
+
+  final String code;
+  final String dial;
+
+  /// Cara angkanya dikelompokkan, misalnya 3-4-5.
+  final List<int> groups;
+  final int min;
+  final int max;
+  final String id;
+  final String en;
+
+  static const List<FmsDial> all = [
+    FmsDial('ID', '62', [3, 4, 5], 9, 12, 'Indonesia', 'Indonesia'),
+    FmsDial('MY', '60', [2, 4, 4], 8, 10, 'Malaysia', 'Malaysia'),
+    FmsDial('SG', '65', [4, 4], 8, 8, 'Singapura', 'Singapore'),
+    FmsDial('BN', '673', [3, 4], 7, 7, 'Brunei', 'Brunei'),
+    FmsDial('TL', '670', [4, 4], 7, 8, 'Timor Leste', 'Timor-Leste'),
+    FmsDial('TH', '66', [2, 3, 4], 8, 9, 'Thailand', 'Thailand'),
+    FmsDial('VN', '84', [3, 3, 3], 9, 10, 'Vietnam', 'Vietnam'),
+    FmsDial('PH', '63', [3, 3, 4], 10, 10, 'Filipina', 'Philippines'),
+    FmsDial('KH', '855', [2, 3, 4], 8, 9, 'Kamboja', 'Cambodia'),
+    FmsDial('LA', '856', [2, 4, 4], 8, 10, 'Laos', 'Laos'),
+    FmsDial('MM', '95', [2, 3, 4], 7, 10, 'Myanmar', 'Myanmar'),
+    FmsDial('AU', '61', [3, 3, 3], 9, 9, 'Australia', 'Australia'),
+    FmsDial('NZ', '64', [2, 3, 4], 8, 10, 'Selandia Baru', 'New Zealand'),
+    FmsDial('JP', '81', [2, 4, 4], 9, 10, 'Jepang', 'Japan'),
+    FmsDial('KR', '82', [2, 4, 4], 8, 10, 'Korea Selatan', 'South Korea'),
+    FmsDial('CN', '86', [3, 4, 4], 11, 11, 'Tiongkok', 'China'),
+    FmsDial('HK', '852', [4, 4], 8, 8, 'Hong Kong', 'Hong Kong'),
+    FmsDial('TW', '886', [3, 3, 3], 8, 9, 'Taiwan', 'Taiwan'),
+    FmsDial('IN', '91', [5, 5], 10, 10, 'India', 'India'),
+    FmsDial('SA', '966', [2, 3, 4], 8, 9, 'Arab Saudi', 'Saudi Arabia'),
+    FmsDial('AE', '971', [2, 3, 4], 8, 9, 'Uni Emirat Arab', 'UAE'),
+    FmsDial('TR', '90', [3, 3, 4], 10, 10, 'Turki', 'Türkiye'),
+    FmsDial('EG', '20', [3, 3, 4], 9, 10, 'Mesir', 'Egypt'),
+    FmsDial('GB', '44', [4, 6], 9, 10, 'Britania Raya', 'United Kingdom'),
+    FmsDial('NL', '31', [1, 4, 4], 9, 9, 'Belanda', 'Netherlands'),
+    FmsDial('DE', '49', [3, 4, 4], 7, 11, 'Jerman', 'Germany'),
+    FmsDial('FR', '33', [1, 2, 2, 2, 2], 9, 9, 'Prancis', 'France'),
+    FmsDial('US', '1', [3, 3, 4], 10, 10, 'Amerika Serikat', 'United States'),
+  ];
+
+  /// 81234567890 menjadi 812 3456 7890.
+  String format(String digits) {
+    final List<String> parts = [];
+    int at = 0;
+    for (int i = 0; i < groups.length && at < digits.length; i++) {
+      final int end = i == groups.length - 1
+          ? digits.length
+          : (at + groups[i]).clamp(0, digits.length);
+      parts.add(digits.substring(at, end));
+      at = end;
+    }
+    return parts.join(' ');
+  }
+}
+
+/// Nomor HP dengan kode negara. Nomor yang ditempel lengkap memilih negaranya.
+class FmsPhoneField extends StatefulWidget {
+  const FmsPhoneField({
+    super.key,
+    this.label,
+    this.helper,
+    this.country = 'ID',
+    this.countries,
+    this.onChanged,
+  });
+
+  final String? label;
+  final String? helper;
+
+  /// Negara awal.
+  final String country;
+
+  /// Batasi pilihannya, misalnya `['ID', 'MY', 'SG']`.
+  final List<String>? countries;
+
+  /// Nomor lengkap seperti +6281234567890, dan apakah angkanya cukup.
+  final void Function(String number, bool valid)? onChanged;
+
+  @override
+  State<FmsPhoneField> createState() => _FmsPhoneFieldState();
+}
+
+class _FmsPhoneFieldState extends State<FmsPhoneField> {
+  final TextEditingController _text = TextEditingController();
+  final TextEditingController _find = TextEditingController();
+  final FocusNode _focus = FocusNode();
+  late FmsDial _country = _all.firstWhere(
+    (FmsDial c) => c.code == widget.country,
+    orElse: () => _all.first,
+  );
+  bool _open = false;
+  bool _left = false;
+
+  List<FmsDial> get _all => [
+    for (final FmsDial c in FmsDial.all)
+      if (widget.countries?.contains(c.code) ?? true) c,
+  ];
+  String get _digits => _text.text.replaceAll(RegExp(r'\D'), '');
+  bool get _full => _digits.length >= _country.min;
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(() => setState(() => _left = !_focus.hasFocus));
+  }
+
+  @override
+  void dispose() {
+    _text.dispose();
+    _find.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  void _tell() =>
+      widget.onChanged?.call(_full ? '+${_country.dial}$_digits' : '', _full);
+
+  TextEditingValue _read(TextEditingValue old, TextEditingValue now) {
+    String only(String text) => text.replaceAll(RegExp(r'\D'), '');
+    String number = only(now.text);
+    int cut = 0;
+    // A pasted +62 or 0062 also chooses the country.
+    final Match? sign = RegExp(r'^\s*(\+|00)').firstMatch(now.text);
+    if (sign != null) {
+      final String abroad = sign[1] == '00' ? number.substring(2) : number;
+      final List<FmsDial> found =
+          _all.where((FmsDial c) => abroad.startsWith(c.dial)).toList()..sort(
+            (FmsDial a, FmsDial b) => b.dial.length.compareTo(a.dial.length),
+          );
+      if (found.isEmpty) return now;
+      cut = number.length - abroad.length + found.first.dial.length;
+      _country = found.first;
+    }
+    // The 0 in front belongs to calls inside the country.
+    if (number.length > cut && number[cut] == '0') cut++;
+    number = number.substring(cut);
+    if (number.length > _country.max) {
+      number = number.substring(0, _country.max);
+    }
+    final String text = _country.format(number);
+    final int caret = now.selection.end.clamp(0, now.text.length);
+    final int before = (only(now.text.substring(0, caret)).length - cut).clamp(
+      0,
+      number.length,
+    );
+    int at = 0;
+    for (int seen = 0; seen < before; at++) {
+      if (text[at] != ' ') seen++;
+    }
+    return TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: at),
+    );
+  }
+
+  void _pick(FmsDial country) {
+    setState(() {
+      _country = country;
+      _open = false;
+      final String digits = _digits;
+      _text.text = country.format(
+        digits.length > country.max ? digits.substring(0, country.max) : digits,
+      );
+    });
+    _focus.requestFocus();
+    _tell();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final int missing = _country.min - _digits.length;
+    final bool short = _left && _digits.isNotEmpty && missing > 0;
+
+    Widget badge(String code) => Container(
+      width: fms.by(32, 28),
+      height: fms.by(22, 19),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: fms.by(c.onSurface, c.surfaceContainerHighest),
+        borderRadius: BorderRadius.circular(fms.by(5, 3)),
+      ),
+      child: Text(
+        code,
+        style: TextStyle(
+          color: fms.by(c.surface, c.onSurface),
+          fontSize: fms.by(12, 11),
+          fontWeight: fms.bold,
+        ),
+      ),
+    );
+
+    Widget panel(BuildContext context) => StatefulBuilder(
+      builder: (BuildContext context, StateSetter refresh) {
+        final String q = _find.text.trim().toLowerCase().replaceFirst('+', '');
+        final List<FmsDial> hits = [
+          for (final FmsDial d in _all)
+            if (q.isEmpty ||
+                fms.say(d.id, d.en).toLowerCase().contains(q) ||
+                d.dial.startsWith(q) ||
+                d.code.toLowerCase() == q)
+              d,
+        ];
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            FmsFindField(
+              controller: _find,
+              hint: fms.say('Cari negara atau kode', 'Find a country or code'),
+              autofocus: true,
+              onChanged: (_) => refresh(() {}),
+              onSubmitted: hits.isEmpty ? null : () => _pick(hits.first),
+            ),
+            const SizedBox(height: 6),
+            if (hits.isEmpty)
+              Padding(
+                padding: const EdgeInsets.all(12),
+                child: Text(fms.say('Tidak ada', 'Not found')),
+              )
+            else
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 220),
+                child: ListView(
+                  shrinkWrap: true,
+                  padding: EdgeInsets.zero,
+                  children: [
+                    for (final FmsDial d in hits)
+                      FmsRow(
+                        selected: d == _country,
+                        onTap: () => _pick(d),
+                        leading: badge(d.code),
+                        trailing: Text('+${d.dial}'),
+                        child: Text(
+                          fms.say(d.id, d.en),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+          ],
+        );
+      },
+    );
+
+    return FmsFieldBox(
+      label: widget.label,
+      helper: widget.helper,
+      error: short
+          ? fms.say('Kurang $missing angka lagi', '$missing more digits needed')
+          : null,
+      active: _focus.hasFocus || _open,
+      onTap: _focus.requestFocus,
+      padding: const EdgeInsets.only(left: 4),
+      wrap: (Widget box) => FmsPopover(
+        open: _open,
+        onClose: () => setState(() => _open = false),
+        panel: panel,
+        child: box,
+      ),
+      child: Row(
+        children: [
+          Semantics(
+            button: true,
+            expanded: _open,
+            label:
+                '${fms.say('Kode negara', 'Country code')}: '
+                '${fms.say(_country.id, _country.en)} +${_country.dial}',
+            excludeSemantics: true,
+            child: InkWell(
+              onTap: () => setState(() {
+                _find.clear();
+                _open = !_open;
+              }),
+              borderRadius: BorderRadius.circular(fms.fieldRadius),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 9),
+                child: Row(
+                  spacing: 7,
+                  children: [
+                    // The badge turns over when a pasted number changes it.
+                    AnimatedSwitcher(
+                      duration: fms.time(420),
+                      switchInCurve: fms.spring,
+                      transitionBuilder: (Widget child, Animation<double> a) =>
+                          ScaleTransition(scale: a, child: child),
+                      child: KeyedSubtree(
+                        key: ValueKey<String>(_country.code),
+                        child: badge(_country.code),
+                      ),
+                    ),
+                    Text(
+                      '+${_country.dial}',
+                      style: TextStyle(
+                        color: c.onSurface,
+                        fontSize: fms.text,
+                        fontWeight: fms.by(fms.semi, FontWeight.w400),
+                      ),
+                    ),
+                    Icon(
+                      _open
+                          ? Icons.expand_less_rounded
+                          : Icons.expand_more_rounded,
+                      size: 20,
+                      color: c.onSurface,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            child: FmsPlainInput(
+              controller: _text,
+              focusNode: _focus,
+              label: widget.label,
+              hint: _country.format(
+                '81234567890'.substring(0, _country.max.clamp(0, 11)),
+              ),
+              keyboardType: TextInputType.phone,
+              formatters: [TextInputFormatter.withFunction(_read)],
+              onChanged: (_) {
+                setState(() {});
+                _tell();
+              },
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: AnimatedScale(
+              duration: fms.time(320),
+              curve: fms.spring,
+              scale: _full ? 1 : 0,
+              child: Icon(
+                Icons.check_rounded,
+                size: fms.by(24, 20),
+                color: FmsTone.ok.of(c),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Tombol angka besar untuk kunci kasir atau dompet.
+class FmsPinPad extends StatefulWidget {
+  const FmsPinPad({
+    super.key,
+    required this.title,
+    required this.onDone,
+    this.length = 6,
+  });
+
+  final String title;
+
+  /// Menerima PIN yang lengkap. Kembalikan true kalau benar.
+  final Future<bool> Function(String pin) onDone;
+  final int length;
+
+  @override
+  State<FmsPinPad> createState() => _FmsPinPadState();
+}
+
+enum _PinState { typing, busy, wrong, right }
+
+class _FmsPinPadState extends State<FmsPinPad>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _move = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 520),
+  );
+  final FocusNode _focus = FocusNode();
+  String _value = '';
+  _PinState _state = _PinState.typing;
+  bool _again = false;
+
+  @override
+  void dispose() {
+    _move.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  Future<void> _press(String digit) async {
+    if (_state != _PinState.typing || _value.length >= widget.length) return;
+    setState(() {
+      _value += digit;
+      _again = false;
+    });
+    if (_value.length < widget.length) return;
+    setState(() => _state = _PinState.busy);
+    final bool right = await widget.onDone(_value);
+    if (!mounted) return;
+    setState(() => _state = right ? _PinState.right : _PinState.wrong);
+    await _move.forward(from: 0);
+    if (!mounted || right) return;
+    setState(() {
+      _value = '';
+      _state = _PinState.typing;
+      _again = true;
+    });
+  }
+
+  void _back() {
+    if (_state != _PinState.typing || _value.isEmpty) return;
+    setState(() => _value = _value.substring(0, _value.length - 1));
+  }
+
+  KeyEventResult _key(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent) return KeyEventResult.ignored;
+    if (event.logicalKey == LogicalKeyboardKey.backspace) {
+      _back();
+      return KeyEventResult.handled;
+    }
+    final String? sign = event.character;
+    if (sign == null || !RegExp(r'^\d$').hasMatch(sign)) {
+      return KeyEventResult.ignored;
+    }
+    _press(sign);
+    return KeyEventResult.handled;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final double key = fms.by(74, 66);
+    final double dot = fms.by(18, 13);
+    final Color fill = switch (_state) {
+      _PinState.wrong => c.error,
+      _PinState.right => FmsTone.ok.of(c),
+      _ => c.onPrimaryContainer,
+    };
+    final String status = switch (_state) {
+      _PinState.busy => fms.say('Memeriksa', 'Checking'),
+      _PinState.right => fms.say('Benar', 'Correct'),
+      _PinState.wrong => fms.say(
+        'PIN salah. Coba lagi.',
+        'Wrong PIN. Try again.',
+      ),
+      _PinState.typing =>
+        _again
+            ? fms.say('PIN salah. Coba lagi.', 'Wrong PIN. Try again.')
+            : _value.isEmpty
+            ? ''
+            : fms.say(
+                '${_value.length} dari ${widget.length} angka',
+                '${_value.length} of ${widget.length} digits',
+              ),
+    };
+
+    Widget button({
+      required Widget child,
+      required String label,
+      required VoidCallback onTap,
+      bool plain = false,
+    }) => Semantics(
+      button: true,
+      label: label,
+      child: Material(
+        color: plain
+            ? Colors.transparent
+            : fms.by(c.surfaceContainerHighest, c.surface),
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(fms.buttonRadius),
+          side: plain || !fms.corporate
+              ? BorderSide.none
+              : BorderSide(color: c.outlineVariant),
+        ),
+        child: InkWell(
+          canRequestFocus: false,
+          highlightColor: fms.by(c.primary, c.primaryContainer),
+          splashColor: fms.by(c.primary, c.primaryContainer),
+          onTap: () {
+            HapticFeedback.selectionClick();
+            _focus.requestFocus();
+            onTap();
+          },
+          child: SizedBox(
+            height: key - 14,
+            child: Center(child: ExcludeSemantics(child: child)),
+          ),
+        ),
+      ),
+    );
+
+    Widget digit(String n) => button(
+      label: n,
+      onTap: () => _press(n),
+      child: Text(
+        n,
+        style: TextStyle(
+          color: c.onSurface,
+          fontSize: fms.by(26, 21),
+          fontWeight: fms.by(fms.bold, FontWeight.w400),
+        ),
+      ),
+    );
+
+    return Focus(
+      focusNode: _focus,
+      onKeyEvent: _key,
+      child: SizedBox(
+        width: key * 3 + 32,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              widget.title,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: c.onSurface,
+                fontSize: fms.text + fms.by(3, 1),
+                fontWeight: fms.by(fms.heavy, fms.semi),
+              ),
+            ),
+            const SizedBox(height: 18),
+            ExcludeSemantics(
+              child: AnimatedBuilder(
+                animation: _move,
+                builder: (BuildContext context, Widget? _) {
+                  final double t = _move.value;
+                  final bool wrong = _state == _PinState.wrong;
+                  return Transform.translate(
+                    // Three quick swings that die out.
+                    offset: Offset(
+                      wrong ? math.sin(t * math.pi * 6) * 10 * (1 - t) : 0,
+                      0,
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      spacing: fms.by(14, 12),
+                      children: [
+                        for (int i = 0; i < widget.length; i++)
+                          Transform.translate(
+                            offset: Offset(
+                              0,
+                              _state == _PinState.right && fms.lively
+                                  ? -9 *
+                                        math.sin(
+                                          (t * 2 - i * 0.16).clamp(0, 1) *
+                                              math.pi,
+                                        )
+                                  : 0,
+                            ),
+                            child: AnimatedScale(
+                              duration: fms.time(380),
+                              curve: fms.spring,
+                              scale: i < _value.length ? 1 : 0.86,
+                              child: AnimatedContainer(
+                                duration: fms.time(150),
+                                width: dot,
+                                height: dot,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: i < _value.length
+                                      ? fill.withValues(
+                                          alpha: _state == _PinState.busy
+                                              ? 0.5
+                                              : 1,
+                                        )
+                                      : Colors.transparent,
+                                  border: Border.all(
+                                    color: i < _value.length
+                                        ? fill
+                                        : fms.edge(c),
+                                    width: fms.by(2, 1.5),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 10),
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                status,
+                style: TextStyle(
+                  color: _state == _PinState.wrong || _again
+                      ? c.error
+                      : c.onSurfaceVariant,
+                  fontSize: fms.text - 2,
+                  height: 1.5,
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            for (final List<String> row in const [
+              ['1', '2', '3'],
+              ['4', '5', '6'],
+              ['7', '8', '9'],
+              ['', '0', '<'],
+            ])
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Row(
+                  spacing: 8,
+                  children: [
+                    for (final String n in row)
+                      Expanded(
+                        child: n.isEmpty
+                            ? const SizedBox()
+                            : n == '<'
+                            ? button(
+                                plain: true,
+                                label: fms.say('Hapus', 'Delete'),
+                                onTap: _back,
+                                child: Icon(
+                                  Icons.backspace_outlined,
+                                  color: c.onSurface,
+                                  size: fms.by(26, 21),
+                                ),
+                              )
+                            : digit(n),
+                      ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Satu pertanyaan dengan jawaban 0 sampai 10.
+class FmsNps extends StatefulWidget {
+  const FmsNps({
+    super.key,
+    required this.question,
+    required this.onSubmit,
+    this.low,
+    this.high,
+  });
+
+  final String question;
+
+  /// Teks di kedua ujung.
+  final String? low;
+  final String? high;
+  final void Function(int value, String note) onSubmit;
+
+  @override
+  State<FmsNps> createState() => _FmsNpsState();
+}
+
+class _FmsNpsState extends State<FmsNps> {
+  final TextEditingController _note = TextEditingController();
+  int? _value;
+  int? _hover;
+  bool _sent = false;
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final int mood = _hover ?? _value ?? 5;
+    final int value = _value ?? 5;
+    final TextStyle soft = TextStyle(
+      color: c.onSurfaceVariant,
+      fontSize: fms.text - 2,
+    );
+
+    Widget number(int n) {
+      final bool on = n == _value;
+      return Expanded(
+        child: Semantics(
+          inMutuallyExclusiveGroup: true,
+          checked: on,
+          label: '$n',
+          excludeSemantics: true,
+          child: Padding(
+            padding: EdgeInsets.only(left: n == 0 ? 0 : fms.by(0, 4)),
+            child: Material(
+              color: on ? fms.by(c.onSurface, c.primary) : Colors.transparent,
+              clipBehavior: Clip.antiAlias,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(fms.buttonRadius),
+                side: fms.corporate && !on
+                    ? BorderSide(color: c.outlineVariant)
+                    : BorderSide.none,
+              ),
+              child: InkWell(
+                onHover: (bool over) =>
+                    setState(() => _hover = over ? n : null),
+                onTap: _sent
+                    ? null
+                    : () => setState(() {
+                        _value = n;
+                        _hover = null;
+                      }),
+                child: SizedBox(
+                  height: fms.by(48, 38),
+                  child: Center(
+                    child: Text(
+                      '$n',
+                      style: TextStyle(
+                        color: on
+                            ? fms.by(c.surface, c.onPrimary)
+                            : c.onSurface,
+                        fontSize: fms.by(fms.text, fms.text - 1),
+                        fontWeight: fms.by(
+                          fms.bold,
+                          on ? fms.semi : FontWeight.w400,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 440),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            widget.question,
+            style: TextStyle(
+              color: c.onSurface,
+              fontSize: fms.text + fms.by(3, 0),
+              height: 1.35,
+              fontWeight: fms.by(fms.heavy, fms.semi),
+            ),
+          ),
+          SizedBox(height: fms.by(14, 12)),
+          // The face slides to the number and feels what it says.
+          if (!fms.corporate)
+            ExcludeSemantics(
+              child: AnimatedAlign(
+                duration: fms.time(480),
+                curve: fms.spring,
+                alignment: Alignment(mood / 5 - 1, 0),
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween<double>(end: mood.toDouble()),
+                  duration: fms.time(360),
+                  builder: (BuildContext context, double t, Widget? _) =>
+                      Transform.rotate(
+                        angle: (t - 5) * 0.035,
+                        child: CustomPaint(
+                          size: const Size.square(56),
+                          painter: _MoodPainter(t / 10, c.primary, c.onPrimary),
+                        ),
+                      ),
+                ),
+              ),
+            ),
+          SizedBox(height: fms.by(10, 0)),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: fms.by(c.surfaceContainerHighest, Colors.transparent),
+              borderRadius: BorderRadius.circular(fms.buttonRadius),
+            ),
+            child: Row(children: [for (int n = 0; n <= 10; n++) number(n)]),
+          ),
+          const SizedBox(height: 7),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(widget.low ?? '', style: soft),
+              Text(widget.high ?? '', style: soft),
+            ],
+          ),
+          AnimatedSize(
+            duration: fms.time(300),
+            alignment: Alignment.topCenter,
+            child: _value == null
+                ? const SizedBox(width: double.infinity)
+                : Padding(
+                    padding: const EdgeInsets.only(top: 14),
+                    child: _sent
+                        ? Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(15),
+                            decoration: BoxDecoration(
+                              color: c.surfaceContainerHighest,
+                              borderRadius: BorderRadius.circular(
+                                fms.buttonRadius,
+                              ),
+                            ),
+                            child: Text(
+                              fms.say(
+                                'Terima kasih. Jawabanmu sudah masuk.',
+                                'Thank you. Your answer is in.',
+                              ),
+                              style: TextStyle(
+                                color: c.onSurface,
+                                fontSize: fms.text,
+                                fontWeight: fms.bold,
+                              ),
+                            ),
+                          )
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            spacing: 14,
+                            children: [
+                              FmsFieldBox(
+                                label: value < 7
+                                    ? fms.say(
+                                        'Apa yang paling mengganggu?',
+                                        'What bothered you most?',
+                                      )
+                                    : value < 9
+                                    ? fms.say(
+                                        'Apa yang perlu diperbaiki?',
+                                        'What could be better?',
+                                      )
+                                    : fms.say(
+                                        'Apa yang paling kamu suka?',
+                                        'What did you like most?',
+                                      ),
+                                child: FmsPlainInput(
+                                  controller: _note,
+                                  lines: 2,
+                                ),
+                              ),
+                              FilledButton(
+                                onPressed: () {
+                                  setState(() => _sent = true);
+                                  widget.onSubmit(value, _note.text.trim());
+                                },
+                                child: Text(fms.say('Kirim', 'Send')),
+                              ),
+                            ],
+                          ),
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Wajah yang berubah dari cemberut ke tersenyum mengikuti [mood] 0 sampai 1.
+class _MoodPainter extends CustomPainter {
+  const _MoodPainter(this.mood, this.face, this.ink);
+
+  final double mood;
+  final Color face;
+  final Color ink;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.scale(size.width / 60);
+    canvas.drawCircle(const Offset(30, 30), 28, Paint()..color = face);
+    final Paint dot = Paint()..color = ink;
+    canvas
+      ..drawCircle(const Offset(21, 25), 3.6, dot)
+      ..drawCircle(const Offset(39, 25), 3.6, dot);
+    final double end = 44 - mood * 7;
+    canvas.drawPath(
+      Path()
+        ..moveTo(20 - mood * 3, end)
+        ..quadraticBezierTo(30, 32 + mood * 23, 40 + mood * 3, end),
+      Paint()
+        ..color = ink
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 5
+        ..strokeCap = StrokeCap.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_MoodPainter old) => old.mood != mood || old.face != face;
 }
 
 class FmsTab {
@@ -13333,6 +15760,2271 @@ class _BoxPainter extends CustomPainter {
   bool shouldRepaint(_BoxPainter old) => old.scheme != scheme;
 }
 
+/// Jendela isian di atas halaman. Selesai dengan true hanya kalau disimpan.
+Future<bool> showFmsModal(
+  BuildContext context, {
+  required String title,
+  required Widget child,
+  String? saveLabel,
+  String? cancelLabel,
+  bool Function()? changed,
+  bool Function()? onSave,
+  double width = 480,
+}) async {
+  final FmsTokens fms = FmsTokens.of(context);
+  final bool? saved = await showGeneralDialog<bool>(
+    context: context,
+    barrierDismissible: true,
+    barrierLabel: fms.say('Tutup', 'Close'),
+    barrierColor: Colors.black.withValues(alpha: fms.by(0.5, 0.4)),
+    transitionDuration: fms.time(420),
+    transitionBuilder:
+        (
+          BuildContext context,
+          Animation<double> a,
+          Animation<double> _,
+          Widget child,
+        ) {
+          final double t = a.status == AnimationStatus.reverse
+              ? a.value
+              : fms.spring.transform(a.value);
+          return Opacity(
+            opacity: (a.value * 3).clamp(0.0, 1.0),
+            child: Transform.translate(
+              offset: Offset(0, (1 - t) * (fms.lively ? 44 : 10)),
+              child: child,
+            ),
+          );
+        },
+    pageBuilder:
+        (
+          BuildContext context,
+          Animation<double> enter,
+          Animation<double> exit,
+        ) => _FmsModalCard(
+          title: title,
+          saveLabel: saveLabel,
+          cancelLabel: cancelLabel,
+          changed: changed,
+          onSave: onSave,
+          width: width,
+          child: child,
+        ),
+  );
+  return saved ?? false;
+}
+
+class _FmsModalCard extends StatefulWidget {
+  const _FmsModalCard({
+    required this.title,
+    required this.child,
+    required this.saveLabel,
+    required this.cancelLabel,
+    required this.changed,
+    required this.onSave,
+    required this.width,
+  });
+
+  final String title;
+  final Widget child;
+  final String? saveLabel;
+  final String? cancelLabel;
+  final bool Function()? changed;
+  final bool Function()? onSave;
+  final double width;
+
+  @override
+  State<_FmsModalCard> createState() => _FmsModalCardState();
+}
+
+class _FmsModalCardState extends State<_FmsModalCard>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _shake = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 400),
+  );
+  bool _asking = false;
+  bool _above = false;
+  bool _below = false;
+
+  @override
+  void dispose() {
+    _shake.dispose();
+    super.dispose();
+  }
+
+  /// Lines show where content is hidden above or below.
+  bool _edges(ScrollMetrics at) {
+    final bool above = at.extentBefore > 1;
+    final bool below = at.extentAfter > 1;
+    if (above != _above || below != _below) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          setState(() {
+            _above = above;
+            _below = below;
+          });
+        }
+      });
+    }
+    return false;
+  }
+
+  void _leave() {
+    if (_asking) return;
+    if (!(widget.changed?.call() ?? false)) {
+      return Navigator.of(context).pop(false);
+    }
+    setState(() => _asking = true);
+    if (FmsTokens.of(context).lively) _shake.forward(from: 0);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final MediaQueryData view = MediaQuery.of(context);
+    final bool phone = view.size.width < 520;
+    final double side = fms.boxPad + 4;
+    final BorderSide line = BorderSide(color: c.outlineVariant);
+    final BorderRadius corner = phone
+        ? BorderRadius.vertical(top: Radius.circular(fms.boxRadius))
+        : BorderRadius.circular(fms.boxRadius);
+
+    Widget button(
+      String label,
+      VoidCallback onPressed, {
+      Color? fill,
+      Color? ink,
+    }) => FilledButton(
+      onPressed: onPressed,
+      style: FilledButton.styleFrom(
+        minimumSize: Size(64, fms.buttonHeight),
+        padding: EdgeInsets.symmetric(horizontal: fms.buttonPad - 2),
+        backgroundColor: fill ?? Colors.transparent,
+        foregroundColor: ink ?? c.onSurface,
+        textStyle: TextStyle(fontSize: fms.text, fontWeight: fms.bold),
+        side: fill == null
+            ? BorderSide(color: c.outlineVariant, width: fms.line)
+            : null,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(fms.buttonRadius),
+        ),
+      ),
+      child: Text(label),
+    );
+
+    final Widget actions = _asking
+        ? Row(
+            key: const ValueKey<bool>(true),
+            spacing: fms.gap,
+            children: [
+              Expanded(
+                child: Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    fms.say('Buang perubahan?', 'Discard your changes?'),
+                    style: TextStyle(
+                      color: c.onSurface,
+                      fontSize: fms.text,
+                      fontWeight: fms.bold,
+                    ),
+                  ),
+                ),
+              ),
+              button(
+                fms.say('Lanjut', 'Keep editing'),
+                () => setState(() => _asking = false),
+              ),
+              button(
+                fms.say('Buang', 'Discard'),
+                () => Navigator.of(context).pop(false),
+                fill: c.error,
+                ink: c.onError,
+              ),
+            ],
+          )
+        : Row(
+            key: const ValueKey<bool>(false),
+            mainAxisAlignment: MainAxisAlignment.end,
+            spacing: fms.gap,
+            children: [
+              button(widget.cancelLabel ?? fms.say('Batal', 'Cancel'), _leave),
+              button(
+                widget.saveLabel ?? fms.say('Simpan', 'Save'),
+                () {
+                  if (widget.onSave?.call() ?? true) {
+                    Navigator.of(context).pop(true);
+                  }
+                },
+                fill: c.primary,
+                ink: c.onPrimary,
+              ),
+            ],
+          );
+
+    return PopScope<bool>(
+      canPop: false,
+      onPopInvokedWithResult: (bool done, bool? _) {
+        if (!done) _leave();
+      },
+      child: SafeArea(
+        bottom: !phone,
+        child: Padding(
+          padding: EdgeInsets.only(bottom: view.viewInsets.bottom),
+          child: Align(
+            alignment: phone ? Alignment.bottomCenter : Alignment.center,
+            child: AnimatedBuilder(
+              animation: _shake,
+              builder: (BuildContext context, Widget? card) =>
+                  Transform.translate(
+                    offset: Offset(
+                      math.sin(_shake.value * math.pi * 4) *
+                          7 *
+                          (1 - _shake.value),
+                      0,
+                    ),
+                    child: card,
+                  ),
+              child: Container(
+                width: phone ? double.infinity : widget.width,
+                margin: phone ? EdgeInsets.zero : const EdgeInsets.all(16),
+                constraints: const BoxConstraints(maxHeight: 720),
+                decoration: BoxDecoration(
+                  borderRadius: corner,
+                  boxShadow: fms.lift(),
+                ),
+                child: Material(
+                  color: c.surface,
+                  borderRadius: corner,
+                  clipBehavior: Clip.antiAlias,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        padding: EdgeInsets.fromLTRB(side, 10, 10, 10),
+                        decoration: BoxDecoration(
+                          border: Border(
+                            bottom: _above || fms.corporate
+                                ? line
+                                : BorderSide.none,
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Semantics(
+                                header: true,
+                                child: Text(
+                                  widget.title,
+                                  style: TextStyle(
+                                    color: c.onSurface,
+                                    fontSize: fms.font(22),
+                                    height: 1.25,
+                                    fontWeight: fms.by(fms.heavy, fms.semi),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            FmsIconTap(
+                              Icons.close_rounded,
+                              label: fms.say('Tutup', 'Close'),
+                              onTap: _leave,
+                              color: c.onSurfaceVariant,
+                            ),
+                          ],
+                        ),
+                      ),
+                      Flexible(
+                        child: NotificationListener<ScrollMetricsNotification>(
+                          onNotification: (ScrollMetricsNotification n) =>
+                              _edges(n.metrics),
+                          child: NotificationListener<ScrollNotification>(
+                            onNotification: (ScrollNotification n) =>
+                                _edges(n.metrics),
+                            child: SingleChildScrollView(
+                              padding: EdgeInsets.fromLTRB(side, 10, side, 18),
+                              child: SizedBox(
+                                width: double.infinity,
+                                child: widget.child,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      AnimatedContainer(
+                        duration: fms.time(260),
+                        width: double.infinity,
+                        padding: EdgeInsets.fromLTRB(
+                          side,
+                          12,
+                          side,
+                          12 + (phone ? view.padding.bottom : 0),
+                        ),
+                        decoration: BoxDecoration(
+                          color: _asking
+                              ? FmsTone.bad.fill(c)
+                              : fms.by(c.surface, c.surfaceContainerHighest),
+                          border: Border(
+                            top: _below || fms.corporate
+                                ? line
+                                : BorderSide.none,
+                          ),
+                        ),
+                        child: AnimatedSwitcher(
+                          duration: fms.time(260),
+                          transitionBuilder:
+                              (Widget child, Animation<double> a) =>
+                                  FadeTransition(
+                                    opacity: a,
+                                    child: SlideTransition(
+                                      position: Tween<Offset>(
+                                        begin: const Offset(0, 0.4),
+                                        end: Offset.zero,
+                                      ).animate(a),
+                                      child: child,
+                                    ),
+                                  ),
+                          child: actions,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Panel setinggi layar dari samping. Geser ke arah datangnya untuk menutup.
+/// Selesai dengan true hanya kalau tombol utamanya ditekan.
+Future<bool> showFmsDrawer(
+  BuildContext context, {
+  required String title,
+  required Widget child,
+  String? applyLabel,
+  String? resetLabel,
+  VoidCallback? onReset,
+  bool left = false,
+  double width = 380,
+}) async {
+  final FmsTokens fms = FmsTokens.of(context);
+  final double from = left ? -1 : 1;
+  final bool? applied = await showGeneralDialog<bool>(
+    context: context,
+    barrierDismissible: true,
+    barrierLabel: fms.say('Tutup', 'Close'),
+    barrierColor: Colors.black.withValues(alpha: fms.by(0.5, 0.4)),
+    transitionDuration: fms.time(420),
+    transitionBuilder:
+        (
+          BuildContext context,
+          Animation<double> a,
+          Animation<double> _,
+          Widget child,
+        ) {
+          final bool leaving = a.status == AnimationStatus.reverse;
+          final double t = leaving
+              ? a.value
+              : (fms.lively ? fms.spring : Curves.easeOutCubic).transform(
+                  a.value,
+                );
+          return FractionalTranslation(
+            translation: Offset(from * (1 - t), 0),
+            child: child,
+          );
+        },
+    pageBuilder:
+        (
+          BuildContext context,
+          Animation<double> enter,
+          Animation<double> exit,
+        ) => Align(
+          alignment: left ? Alignment.centerLeft : Alignment.centerRight,
+          child: _FmsDrawerPanel(
+            title: title,
+            applyLabel: applyLabel,
+            resetLabel: resetLabel,
+            onReset: onReset,
+            left: left,
+            width: width,
+            child: child,
+          ),
+        ),
+  );
+  return applied ?? false;
+}
+
+class _FmsDrawerPanel extends StatefulWidget {
+  const _FmsDrawerPanel({
+    required this.title,
+    required this.child,
+    required this.applyLabel,
+    required this.resetLabel,
+    required this.onReset,
+    required this.left,
+    required this.width,
+  });
+
+  final String title;
+  final Widget child;
+  final String? applyLabel;
+  final String? resetLabel;
+  final VoidCallback? onReset;
+  final bool left;
+  final double width;
+
+  @override
+  State<_FmsDrawerPanel> createState() => _FmsDrawerPanelState();
+}
+
+class _FmsDrawerPanelState extends State<_FmsDrawerPanel> {
+  double _drag = 0;
+  bool _held = false;
+
+  double get _out => widget.left ? -1 : 1;
+
+  void _end(DragEndDetails details) {
+    final double wide = context.size?.width ?? widget.width;
+    final double speed = details.velocity.pixelsPerSecond.dx * _out;
+    if (_drag * _out > wide * 0.4 || (speed > 500 && _drag * _out > 20)) {
+      Navigator.of(context).pop(false);
+    } else {
+      setState(() {
+        _drag = 0;
+        _held = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final double screen = MediaQuery.sizeOf(context).width;
+    final double width = widget.width.clamp(0, screen - 44).toDouble();
+    final double side = fms.boxPad + 4;
+    final RoundedRectangleBorder shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(fms.buttonRadius),
+    );
+    final Size tall = Size(0, fms.buttonHeight);
+    final TextStyle words = TextStyle(fontSize: fms.text, fontWeight: fms.bold);
+
+    return GestureDetector(
+      onHorizontalDragStart: (_) => setState(() => _held = true),
+      onHorizontalDragUpdate: (DragUpdateDetails d) => setState(() {
+        final double next = _drag + d.delta.dx;
+        // It resists being pulled further onto the screen.
+        _drag = next * _out > 0 ? next : _drag + d.delta.dx * 0.12;
+      }),
+      onHorizontalDragEnd: _end,
+      child: AnimatedContainer(
+        duration: _held ? Duration.zero : fms.time(320),
+        curve: fms.lively ? fms.spring : Curves.easeOut,
+        width: width,
+        height: double.infinity,
+        transform: Matrix4.translationValues(_drag, 0, 0),
+        decoration: BoxDecoration(
+          color: c.surface,
+          boxShadow: [
+            ...fms.lift(),
+            // Covers the gap when the spring overshoots the edge.
+            BoxShadow(color: c.surface, offset: Offset(_out * 40, 0)),
+          ],
+        ),
+        child: Material(
+          color: c.surface,
+          child: SafeArea(
+            left: widget.left,
+            right: !widget.left,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Container(
+                  padding: EdgeInsets.fromLTRB(side, 10, 10, 10),
+                  decoration: BoxDecoration(
+                    border: fms.corporate
+                        ? Border(bottom: BorderSide(color: c.outlineVariant))
+                        : null,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Semantics(
+                          header: true,
+                          child: Text(
+                            widget.title,
+                            style: TextStyle(
+                              color: c.onSurface,
+                              fontSize: fms.font(22),
+                              height: 1.25,
+                              fontWeight: fms.by(fms.heavy, fms.semi),
+                            ),
+                          ),
+                        ),
+                      ),
+                      FmsIconTap(
+                        Icons.close_rounded,
+                        label: fms.say('Tutup', 'Close'),
+                        onTap: () => Navigator.of(context).pop(false),
+                        color: c.onSurfaceVariant,
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: EdgeInsets.fromLTRB(side, 8, side, 18),
+                    child: widget.child,
+                  ),
+                ),
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: side, vertical: 12),
+                  decoration: BoxDecoration(
+                    color: fms.by(null, c.surfaceContainerHighest),
+                    border: Border(top: BorderSide(color: c.outlineVariant)),
+                  ),
+                  child: Row(
+                    spacing: fms.gap,
+                    children: [
+                      if (widget.onReset != null)
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: widget.onReset,
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: tall,
+                              backgroundColor: c.surface,
+                              foregroundColor: c.onSurface,
+                              textStyle: words,
+                              side: BorderSide(
+                                color: c.outlineVariant,
+                                width: fms.line,
+                              ),
+                              shape: shape,
+                            ),
+                            child: Text(
+                              widget.resetLabel ??
+                                  fms.say('Hapus pilihan', 'Clear'),
+                            ),
+                          ),
+                        ),
+                      Expanded(
+                        child: FilledButton(
+                          onPressed: () => Navigator.of(context).pop(true),
+                          style: FilledButton.styleFrom(
+                            minimumSize: tall,
+                            backgroundColor: c.primary,
+                            foregroundColor: c.onPrimary,
+                            textStyle: words,
+                            shape: shape,
+                          ),
+                          child: Text(
+                            widget.applyLabel ?? fms.say('Terapkan', 'Apply'),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Teks atau widget yang membuka kartu kecil berpanah.
+class FmsPopoverCard extends StatefulWidget {
+  const FmsPopoverCard({
+    super.key,
+    required this.child,
+    required this.content,
+    this.width = 290,
+  });
+
+  final Widget child;
+  final WidgetBuilder content;
+  final double width;
+
+  @override
+  State<FmsPopoverCard> createState() => _FmsPopoverCardState();
+}
+
+class _FmsPopoverCardState extends State<FmsPopoverCard> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    return FmsPopover(
+      open: _open,
+      onClose: () => setState(() => _open = false),
+      arrow: true,
+      width: widget.width.clamp(0, MediaQuery.sizeOf(context).width - 20),
+      padding: EdgeInsets.all(fms.boxPad - fms.by(0, 2)),
+      panel: (BuildContext context) => DefaultTextStyle.merge(
+        style: TextStyle(color: c.onSurface, fontSize: fms.text),
+        child: widget.content(context),
+      ),
+      child: Semantics(
+        button: true,
+        expanded: _open,
+        child: InkWell(
+          onTap: () => setState(() => _open = !_open),
+          borderRadius: BorderRadius.circular(fms.smallRadius),
+          child: AnimatedContainer(
+            duration: fms.time(160),
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5),
+            decoration: BoxDecoration(
+              color: _open
+                  ? c.primaryContainer
+                  : c.primaryContainer.withValues(alpha: 0),
+              borderRadius: BorderRadius.circular(fms.smallRadius),
+            ),
+            child: DefaultTextStyle.merge(
+              style: TextStyle(
+                color: c.onPrimaryContainer,
+                fontSize: fms.text,
+                fontWeight: fms.by(fms.bold, fms.semi),
+                decoration: _open
+                    ? TextDecoration.none
+                    : TextDecoration.underline,
+                decorationColor: c.onPrimaryContainer,
+                decorationThickness: fms.by(2, 1),
+              ),
+              child: widget.child,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Tombol ikon yang bertanya dulu, tepat di tempatnya, sebelum menjalankan
+/// [onConfirm].
+class FmsConfirmButton extends StatefulWidget {
+  const FmsConfirmButton({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.ask,
+    this.yes,
+    this.no,
+    required this.onConfirm,
+  });
+
+  final IconData icon;
+
+  /// Nama tombol untuk pembaca layar.
+  final String label;
+  final String ask;
+  final String? yes;
+  final String? no;
+  final VoidCallback onConfirm;
+
+  @override
+  State<FmsConfirmButton> createState() => _FmsConfirmButtonState();
+}
+
+class _FmsConfirmButtonState extends State<FmsConfirmButton> {
+  bool _open = false;
+
+  void _set(bool open) => setState(() => _open = open);
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+
+    Widget choice(String text, VoidCallback onTap, {bool main = false}) =>
+        FilledButton(
+          onPressed: onTap,
+          autofocus: !main,
+          style: FilledButton.styleFrom(
+            minimumSize: Size(0, fms.buttonHeight - fms.by(10, 8)),
+            padding: EdgeInsets.symmetric(horizontal: fms.by(15, 12)),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            backgroundColor: main ? c.error : Colors.transparent,
+            foregroundColor: main ? c.onError : c.onSurface,
+            textStyle: TextStyle(
+              fontSize: fms.by(fms.text, fms.text - 1),
+              fontWeight: fms.bold,
+            ),
+            side: main
+                ? null
+                : BorderSide(color: c.outlineVariant, width: fms.line),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(fms.buttonRadius),
+            ),
+          ),
+          child: Text(text),
+        );
+
+    return FmsPopover(
+      open: _open,
+      onClose: () => _set(false),
+      arrow: true,
+      padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+      panel: (BuildContext context) => Semantics(
+        namesRoute: true,
+        scopesRoute: true,
+        explicitChildNodes: true,
+        label: widget.ask,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: fms.gap - 2,
+          children: [
+            Text(
+              widget.ask,
+              style: TextStyle(
+                color: c.onSurface,
+                fontSize: fms.by(fms.text, fms.text - 1),
+                fontWeight: fms.by(fms.semi, FontWeight.w400),
+              ),
+            ),
+            const SizedBox(width: 2),
+            choice(widget.no ?? fms.say('Batal', 'Cancel'), () => _set(false)),
+            choice(widget.yes ?? fms.say('Ya', 'Yes'), () {
+              _set(false);
+              widget.onConfirm();
+            }, main: true),
+          ],
+        ),
+      ),
+      child: FmsIconTap(
+        widget.icon,
+        label: widget.label,
+        onTap: () => _set(!_open),
+        color: _open ? c.error : c.onSurfaceVariant,
+      ),
+    );
+  }
+}
+
+/// Garis kemajuan dengan angka yang ikut menghitung.
+class FmsProgressBar extends StatefulWidget {
+  const FmsProgressBar({
+    super.key,
+    required this.value,
+    required this.label,
+    this.caption,
+    this.doneLabel,
+    this.failed = false,
+    this.width = 360,
+  });
+
+  /// 0 sampai 1. null berarti lamanya tidak diketahui.
+  final double? value;
+  final String label;
+  final String? caption;
+  final String? doneLabel;
+  final bool failed;
+  final double width;
+
+  @override
+  State<FmsProgressBar> createState() => _FmsProgressBarState();
+}
+
+class _FmsProgressBarState extends State<FmsProgressBar>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _run = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1100),
+  );
+
+  bool get _done => (widget.value ?? 0) >= 1 && !widget.failed;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(FmsProgressBar old) {
+    super.didUpdateWidget(old);
+    _sync();
+  }
+
+  /// Stripes only run while something is really going on.
+  void _sync() {
+    final bool busy =
+        !_done &&
+        !widget.failed &&
+        !MediaQuery.disableAnimationsOf(context) &&
+        (FmsTokens.of(context).lively || widget.value == null);
+    if (busy && !_run.isAnimating) _run.repeat();
+    if (!busy) _run.stop();
+  }
+
+  @override
+  void dispose() {
+    _run.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final Color hue = widget.failed
+        ? c.error
+        : _done
+        ? FmsTone.ok.of(c)
+        : c.primary;
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: widget.width),
+      child: TweenAnimationBuilder<double>(
+        tween: Tween<double>(end: widget.value?.clamp(0, 1) ?? 0),
+        duration: fms.time(460),
+        curve: Curves.easeOutCubic,
+        builder: (BuildContext context, double at, Widget? _) => Semantics(
+          label: widget.label,
+          value: widget.value == null
+              ? null
+              : '${(widget.value! * 100).round()}%',
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: fms.by(8, 6),
+            children: [
+              ExcludeSemantics(
+                child: Row(
+                  children: [
+                    if (_done)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 6),
+                        child: Icon(Icons.check_rounded, size: 20, color: hue),
+                      ),
+                    Expanded(
+                      child: Text(
+                        _done ? widget.doneLabel ?? widget.label : widget.label,
+                        style: TextStyle(
+                          color: c.onSurface,
+                          fontSize: fms.text,
+                          fontWeight: fms.by(fms.bold, fms.semi),
+                        ),
+                      ),
+                    ),
+                    if (widget.value != null)
+                      Text(
+                        '${(at * 100).round()}%',
+                        style: TextStyle(
+                          color: fms.by(c.onSurface, c.onSurfaceVariant),
+                          fontSize: fms.by(fms.text, fms.text - 1),
+                          fontWeight: fms.by(fms.heavy, fms.semi),
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              AnimatedBuilder(
+                animation: _run,
+                builder: (BuildContext context, Widget? _) => CustomPaint(
+                  size: Size(double.infinity, fms.by(14, 8)),
+                  painter: _LinearPainter(
+                    at: widget.value == null ? null : at,
+                    run: _run.value,
+                    hue: hue,
+                    back: fms.by(
+                      Color.alphaBlend(hue.withValues(alpha: 0.24), c.surface),
+                      c.surfaceContainerHighest,
+                    ),
+                    radius: fms.by(fms.radius, 99),
+                    stripes: fms.lively && _run.isAnimating,
+                  ),
+                ),
+              ),
+              if (widget.caption != null)
+                Text(
+                  widget.caption!,
+                  style: TextStyle(
+                    color: widget.failed ? c.error : c.onSurfaceVariant,
+                    fontSize: fms.by(fms.text - 1, fms.text - 2),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LinearPainter extends CustomPainter {
+  const _LinearPainter({
+    required this.at,
+    required this.run,
+    required this.hue,
+    required this.back,
+    required this.radius,
+    required this.stripes,
+  });
+
+  final double? at;
+  final double run;
+  final Color hue;
+  final Color back;
+  final double radius;
+  final bool stripes;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Radius corner = Radius.circular(math.min(radius, size.height / 2));
+    final RRect track = RRect.fromRectAndRadius(Offset.zero & size, corner);
+    canvas.drawRRect(track, Paint()..color = back);
+    canvas.clipRRect(track);
+    final Rect filled = at == null
+        ? Rect.fromLTWH(
+            size.width * 0.62 * (0.5 - 0.5 * math.cos(run * math.pi * 2)),
+            0,
+            size.width * 0.38,
+            size.height,
+          )
+        : Rect.fromLTWH(0, 0, size.width * at!, size.height);
+    final RRect bar = RRect.fromRectAndRadius(filled, corner);
+    canvas.drawRRect(bar, Paint()..color = hue);
+    if (!stripes || at == null) return;
+    canvas.clipRRect(bar);
+    final Paint line = Paint()
+      ..color = const Color(0x55FFFFFF)
+      ..strokeWidth = 8;
+    for (double x = -40 + run * 20; x < filled.width + 20; x += 20) {
+      canvas.drawLine(
+        Offset(x, size.height + 6),
+        Offset(x + size.height * 0.5 + 6, -6),
+        line,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_LinearPainter old) =>
+      old.at != at || old.run != run || old.hue != hue || old.back != back;
+}
+
+enum FmsResultKind { notFound, error, offline, success }
+
+/// Halaman galat atau hasil: gambar, judul, penjelasan, dan langkah berikutnya.
+class FmsResult extends StatefulWidget {
+  const FmsResult({
+    super.key,
+    required this.kind,
+    required this.title,
+    required this.message,
+    this.actions = const [],
+  });
+
+  final FmsResultKind kind;
+  final String title;
+  final String message;
+  final List<Widget> actions;
+
+  @override
+  State<FmsResult> createState() => _FmsResultState();
+}
+
+class _FmsResultState extends State<FmsResult>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _run = AnimationController(
+    vsync: this,
+    duration: Duration(seconds: widget.kind == FmsResultKind.error ? 9 : 1),
+  );
+  Offset _look = Offset.zero;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _run.value = 1;
+    } else if (widget.kind == FmsResultKind.error) {
+      if (FmsTokens.of(context).lively) _run.repeat();
+    } else if (_run.value == 0) {
+      _run.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _run.dispose();
+    super.dispose();
+  }
+
+  void _lookAt(Offset at, Size size) {
+    if (!FmsTokens.of(context).lively) return;
+    final Offset from = at - Offset(size.width / 2, 60);
+    final double far = math.min(1, from.distance / 160);
+    setState(() => _look = Offset.fromDirection(from.direction, far));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 440),
+      child: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints box) {
+          final Size size = Size(box.maxWidth, 300);
+          return Listener(
+            onPointerHover: (PointerHoverEvent e) =>
+                _lookAt(e.localPosition, size),
+            onPointerMove: (PointerMoveEvent e) =>
+                _lookAt(e.localPosition, size),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ExcludeSemantics(
+                    child: AnimatedBuilder(
+                      animation: _run,
+                      builder: (BuildContext context, Widget? _) => CustomPaint(
+                        size: Size(fms.by(300, 210), fms.by(120, 84)),
+                        painter: _ResultPainter(
+                          kind: widget.kind,
+                          at: _run.value,
+                          look: _look,
+                          ink: fms.by(c.onSurface, c.onSurfaceVariant),
+                          fill: fms.by(c.primary, c.primaryContainer),
+                          ground: c.surface,
+                          thick: fms.by(13, 9),
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: fms.by(18, 12)),
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      widget.title,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: c.onSurface,
+                        fontSize: fms.by(fms.text + 9, fms.text + 5),
+                        height: 1.25,
+                        fontWeight: fms.by(fms.heavy, fms.semi),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    widget.message,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: c.onSurfaceVariant,
+                      fontSize: fms.by(fms.text, fms.text - 1),
+                      height: 1.5,
+                    ),
+                  ),
+                  if (widget.actions.isNotEmpty)
+                    Padding(
+                      padding: EdgeInsets.only(top: fms.by(20, 16)),
+                      child: Wrap(
+                        alignment: WrapAlignment.center,
+                        spacing: fms.gap,
+                        runSpacing: fms.gap,
+                        children: widget.actions,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Digambar di kanvas 300 x 120, lalu disesuaikan dengan ukurannya.
+class _ResultPainter extends CustomPainter {
+  const _ResultPainter({
+    required this.kind,
+    required this.at,
+    required this.look,
+    required this.ink,
+    required this.fill,
+    required this.ground,
+    required this.thick,
+  });
+
+  final FmsResultKind kind;
+  final double at;
+  final Offset look;
+  final Color ink;
+  final Color fill;
+  final Color ground;
+  final double thick;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.scale(size.width / 300, size.height / 120);
+    final Paint pen = Paint()
+      ..color = ink
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = thick
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    final Paint solid = Paint()..color = fill;
+    const Offset middle = Offset(150, 60);
+    void line(List<Offset> points) =>
+        canvas.drawPath(Path()..addPolygon(points, false), pen);
+
+    switch (kind) {
+      case FmsResultKind.notFound:
+        for (final double x in const [22, 216]) {
+          line([Offset(x + 40, 14), Offset(x, 78), Offset(x + 62, 78)]);
+          line([Offset(x + 44, 52), Offset(x + 44, 106)]);
+        }
+        final Rect eye = Rect.fromCenter(center: middle, width: 76, height: 92);
+        canvas.drawOval(eye, Paint()..color = ground);
+        canvas.drawOval(eye, pen);
+        final Offset pupil = middle + Offset(look.dx * 13, look.dy * 19);
+        canvas.drawCircle(pupil, 21, solid);
+        canvas.drawCircle(pupil, 9.5, Paint()..color = ink);
+      case FmsResultKind.error:
+        canvas.drawPath(
+          Path()
+            ..moveTo(84, 14)
+            ..lineTo(36, 14)
+            ..lineTo(32, 56)
+            ..cubicTo(40, 49, 50, 48, 58, 48)
+            ..cubicTo(74, 48, 86, 60, 86, 76)
+            ..cubicTo(86, 92, 73, 106, 56, 106)
+            ..cubicTo(44, 106, 34, 101, 28, 92),
+          pen,
+        );
+        for (final (Offset center, double turn) in <(Offset, double)>[
+          (middle, at),
+          (const Offset(244, 60), -at),
+        ]) {
+          final Paint tooth = Paint()
+            ..color = ink
+            ..strokeWidth = thick * 0.54
+            ..strokeCap = StrokeCap.round;
+          for (int i = 0; i < 8; i++) {
+            final Offset way = Offset.fromDirection(
+              (i / 8 + turn) * math.pi * 2,
+            );
+            canvas.drawLine(center + way * 35, center + way * 44, tooth);
+          }
+          canvas.drawCircle(center, 35, pen);
+          canvas.drawCircle(center, 18, solid);
+        }
+      case FmsResultKind.offline:
+        line(const [Offset(8, 60), Offset(52, 60)]);
+        line(const [Offset(248, 60), Offset(292, 60)]);
+        line(const [Offset(110, 46), Offset(126, 46)]);
+        line(const [Offset(110, 74), Offset(126, 74)]);
+        const Radius round = Radius.circular(28);
+        for (final RRect half in <RRect>[
+          RRect.fromLTRBAndCorners(
+            52,
+            32,
+            110,
+            88,
+            topRight: round,
+            bottomRight: round,
+          ),
+          RRect.fromLTRBAndCorners(
+            184,
+            32,
+            248,
+            88,
+            topLeft: round,
+            bottomLeft: round,
+          ),
+        ]) {
+          canvas.drawRRect(half, solid);
+          canvas.drawRRect(half, pen);
+        }
+      case FmsResultKind.success:
+        final double ring = (at / 0.6).clamp(0, 1);
+        canvas.drawCircle(middle, 52, solid);
+        canvas.drawArc(
+          Rect.fromCircle(center: middle, radius: 52),
+          -math.pi / 2,
+          math.pi * 2 * Curves.easeInOut.transform(ring),
+          false,
+          pen,
+        );
+        final double tick = ((at - 0.6) / 0.4).clamp(0, 1);
+        if (tick == 0) return;
+        final PathMetric way =
+            (Path()
+                  ..moveTo(127, 62)
+                  ..lineTo(143, 78)
+                  ..lineTo(174, 45))
+                .computeMetrics()
+                .first;
+        canvas.drawPath(way.extractPath(0, way.length * tick), pen);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_ResultPainter old) =>
+      old.at != at || old.look != look || old.ink != ink || old.fill != fill;
+}
+
+/// Satu perhentian di tur panduan.
+@immutable
+class FmsTourStep {
+  const FmsTourStep({
+    required this.target,
+    required this.title,
+    required this.text,
+  });
+
+  /// Kunci widget yang disorot. Pasang juga di `key:` widget itu.
+  final GlobalKey target;
+  final String title;
+  final String text;
+}
+
+/// Menyorot beberapa widget satu per satu. Selesai dengan true kalau sampai
+/// langkah terakhir.
+Future<bool> startFmsTour(BuildContext context, List<FmsTourStep> steps) async {
+  final bool? finished = await Navigator.of(context, rootNavigator: true).push(
+    PageRouteBuilder<bool>(
+      opaque: false,
+      transitionDuration: const Duration(milliseconds: 240),
+      reverseTransitionDuration: const Duration(milliseconds: 160),
+      pageBuilder:
+          (
+            BuildContext context,
+            Animation<double> enter,
+            Animation<double> exit,
+          ) => FadeTransition(
+            opacity: enter,
+            child: _FmsTourView(steps: steps),
+          ),
+    ),
+  );
+  return finished ?? false;
+}
+
+class _FmsTourView extends StatefulWidget {
+  const _FmsTourView({required this.steps});
+
+  final List<FmsTourStep> steps;
+
+  @override
+  State<_FmsTourView> createState() => _FmsTourViewState();
+}
+
+class _FmsTourViewState extends State<_FmsTourView> {
+  int _at = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _reveal();
+  }
+
+  /// Scrolls the target into view, then measures it again.
+  Future<void> _reveal() async {
+    final BuildContext? target = widget.steps[_at].target.currentContext;
+    if (target == null) return;
+    await Scrollable.ensureVisible(
+      target,
+      alignment: 0.4,
+      duration: const Duration(milliseconds: 200),
+    );
+    if (mounted) setState(() {});
+  }
+
+  void _go(int to) {
+    if (to < 0 || to >= widget.steps.length) {
+      return Navigator.of(context).pop(to >= widget.steps.length);
+    }
+    setState(() => _at = to);
+    _reveal();
+  }
+
+  Rect _rect() {
+    final RenderObject? box = widget.steps[_at].target.currentContext
+        ?.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) return Rect.zero;
+    return (box.localToGlobal(Offset.zero) & box.size).inflate(6);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final FmsTourStep step = widget.steps[_at];
+    final bool last = _at == widget.steps.length - 1;
+    final Size screen = MediaQuery.sizeOf(context);
+    final Duration time = fms.time(480);
+    final Curve curve = fms.lively ? fms.spring : Curves.easeOutCubic;
+    final Rect rect = _rect();
+    final bool above = rect.bottom + 230 > screen.height && rect.top > 230;
+
+    return CallbackShortcuts(
+      bindings: <ShortcutActivator, VoidCallback>{
+        const SingleActivator(LogicalKeyboardKey.arrowRight): () =>
+            _go(_at + 1),
+        const SingleActivator(LogicalKeyboardKey.arrowLeft): () {
+          if (_at > 0) _go(_at - 1);
+        },
+        const SingleActivator(LogicalKeyboardKey.escape): () => _go(-1),
+      },
+      child: Focus(
+        autofocus: true,
+        child: Material(
+          type: MaterialType.transparency,
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: TweenAnimationBuilder<Rect?>(
+                  tween: RectTween(end: rect),
+                  duration: time,
+                  curve: curve,
+                  builder: (BuildContext context, Rect? at, Widget? _) =>
+                      CustomPaint(
+                        painter: _TourLight(
+                          at: at ?? rect,
+                          radius: fms.by(fms.radius + 4, fms.radius),
+                          shade: fms.by(0.62, 0.5),
+                          edge: c.primary,
+                        ),
+                      ),
+                ),
+              ),
+              AnimatedPositioned(
+                duration: time,
+                curve: curve,
+                left: 0,
+                right: 0,
+                top: above ? null : rect.bottom + 14,
+                bottom: above ? screen.height - rect.top + 14 : null,
+                child: Align(
+                  alignment: Alignment(
+                    screen.width <= 324
+                        ? 0
+                        : ((rect.center.dx - 162) / (screen.width - 324) * 2 -
+                                  1)
+                              .clamp(-1.0, 1.0),
+                    0,
+                  ),
+                  child: _card(context, fms, c, step, last),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _card(
+    BuildContext context,
+    FmsTokens fms,
+    ColorScheme c,
+    FmsTourStep step,
+    bool last,
+  ) => Container(
+    width: 300,
+    margin: const EdgeInsets.symmetric(horizontal: 12),
+    padding: EdgeInsets.all(fms.boxPad),
+    decoration: BoxDecoration(
+      color: c.surface,
+      borderRadius: BorderRadius.circular(fms.boxRadius),
+      boxShadow: fms.lift(),
+    ),
+    child: Semantics(
+      container: true,
+      liveRegion: true,
+      label: fms.say(
+        'Langkah ${_at + 1} dari ${widget.steps.length}',
+        'Step ${_at + 1} of ${widget.steps.length}',
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            step.title,
+            style: TextStyle(
+              color: c.onSurface,
+              fontSize: fms.by(fms.text + 2, fms.text),
+              height: 1.3,
+              fontWeight: fms.by(fms.heavy, fms.semi),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            step.text,
+            style: TextStyle(
+              color: c.onSurfaceVariant,
+              fontSize: fms.by(fms.text, fms.text - 1),
+              height: 1.5,
+            ),
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              for (int i = 0; i < widget.steps.length; i++)
+                AnimatedContainer(
+                  duration: fms.time(300),
+                  width: i == _at ? fms.by(22, 16) : fms.by(8, 6),
+                  height: fms.by(8, 6),
+                  margin: const EdgeInsets.only(right: 6),
+                  decoration: BoxDecoration(
+                    color: i == _at ? c.primary : c.outlineVariant,
+                    borderRadius: BorderRadius.circular(9),
+                  ),
+                ),
+              const Spacer(),
+              FmsTextTap(
+                _at == 0
+                    ? fms.say('Lewati', 'Skip')
+                    : fms.say('Kembali', 'Back'),
+                onTap: () => _go(_at - 1),
+              ),
+              const SizedBox(width: 6),
+              FilledButton(
+                onPressed: () => _go(_at + 1),
+                style: FilledButton.styleFrom(
+                  minimumSize: Size(0, fms.buttonHeight - 8),
+                  padding: EdgeInsets.symmetric(horizontal: fms.buttonPad - 6),
+                  backgroundColor: c.primary,
+                  foregroundColor: c.onPrimary,
+                  textStyle: TextStyle(
+                    fontSize: fms.by(fms.text, fms.text - 1),
+                    fontWeight: fms.bold,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(fms.buttonRadius),
+                  ),
+                ),
+                child: Text(
+                  last ? fms.say('Selesai', 'Done') : fms.say('Lanjut', 'Next'),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// Layar gelap dengan satu lubang terang.
+class _TourLight extends CustomPainter {
+  const _TourLight({
+    required this.at,
+    required this.radius,
+    required this.shade,
+    required this.edge,
+  });
+
+  final Rect at;
+  final double radius;
+  final double shade;
+  final Color edge;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final RRect hole = RRect.fromRectAndRadius(at, Radius.circular(radius));
+    canvas.drawDRRect(
+      RRect.fromRectAndRadius((Offset.zero & size).inflate(9), Radius.zero),
+      hole,
+      Paint()..color = Colors.black.withValues(alpha: shade),
+    );
+    canvas.drawRRect(
+      hole,
+      Paint()
+        ..color = edge
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_TourLight old) => old.at != at;
+}
+
+/// Satu foto di [FmsPhotoGrid].
+@immutable
+class FmsPhoto {
+  const FmsPhoto({required this.image, required this.caption, this.full});
+
+  final ImageProvider image;
+
+  /// Keterangan di bawah foto, juga dibacakan pembaca layar.
+  final String caption;
+
+  /// Versi besarnya. Kosong berarti memakai [image].
+  final ImageProvider? full;
+}
+
+/// Foto kecil yang membesar memenuhi layar saat ditekan.
+class FmsPhotoGrid extends StatelessWidget {
+  const FmsPhotoGrid({
+    super.key,
+    required this.photos,
+    this.columns = 2,
+    this.ratio = 4 / 3,
+    this.width = 330,
+  });
+
+  final List<FmsPhoto> photos;
+  final int columns;
+  final double ratio;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final BorderRadius corner = BorderRadius.circular(fms.radius);
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: width),
+      child: GridView.count(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        padding: EdgeInsets.zero,
+        crossAxisCount: columns,
+        childAspectRatio: ratio,
+        mainAxisSpacing: fms.by(8, 6),
+        crossAxisSpacing: fms.by(8, 6),
+        children: [
+          for (int i = 0; i < photos.length; i++)
+            Semantics(
+              button: true,
+              image: true,
+              label: photos[i].caption,
+              child: Hero(
+                tag: photos[i],
+                child: Material(
+                  color: c.surfaceContainerHighest,
+                  borderRadius: corner,
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: () => _open(context, i),
+                    child: Ink.image(image: photos[i].image, fit: BoxFit.cover),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  void _open(BuildContext context, int at) {
+    Navigator.of(context, rootNavigator: true).push(
+      PageRouteBuilder<void>(
+        opaque: false,
+        barrierDismissible: true,
+        transitionDuration: FmsTokens.of(context).time(380),
+        pageBuilder:
+            (
+              BuildContext context,
+              Animation<double> enter,
+              Animation<double> exit,
+            ) => FadeTransition(
+              opacity: enter,
+              child: _FmsPhotoView(photos: photos, at: at),
+            ),
+      ),
+    );
+  }
+}
+
+class _FmsPhotoView extends StatefulWidget {
+  const _FmsPhotoView({required this.photos, required this.at});
+
+  final List<FmsPhoto> photos;
+  final int at;
+
+  @override
+  State<_FmsPhotoView> createState() => _FmsPhotoViewState();
+}
+
+class _FmsPhotoViewState extends State<_FmsPhotoView>
+    with SingleTickerProviderStateMixin {
+  late final PageController _pages = PageController(initialPage: widget.at);
+  late final AnimationController _glide = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 240),
+  );
+  final TransformationController _zoom = TransformationController();
+  Animation<Matrix4>? _to;
+  late int _at = widget.at;
+  double _pull = 0;
+  Offset _tap = Offset.zero;
+
+  bool get _zoomed => _zoom.value.getMaxScaleOnAxis() > 1.01;
+
+  @override
+  void initState() {
+    super.initState();
+    _glide.addListener(() => _zoom.value = _to!.value);
+    _zoom.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _pages.dispose();
+    _glide.dispose();
+    _zoom.dispose();
+    super.dispose();
+  }
+
+  /// Two taps zoom in on that spot, two more go back.
+  void _toggle() {
+    final Matrix4 next = _zoomed
+        ? Matrix4.identity()
+        : (Matrix4.translationValues(-_tap.dx * 1.5, -_tap.dy * 1.5, 0)
+            ..multiply(Matrix4.diagonal3Values(2.5, 2.5, 1)));
+    _to = Matrix4Tween(
+      begin: _zoom.value,
+      end: next,
+    ).animate(CurvedAnimation(parent: _glide, curve: Curves.easeOut));
+    _glide.forward(from: 0);
+  }
+
+  void _step(int by) => _pages.animateToPage(
+    (_at + by).clamp(0, widget.photos.length - 1),
+    duration: const Duration(milliseconds: 280),
+    curve: Curves.easeOutCubic,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final double shade = (1 - _pull.abs() / 420).clamp(0.2, 1);
+    final EdgeInsets safe = MediaQuery.paddingOf(context);
+    return CallbackShortcuts(
+      bindings: <ShortcutActivator, VoidCallback>{
+        const SingleActivator(LogicalKeyboardKey.arrowRight): () => _step(1),
+        const SingleActivator(LogicalKeyboardKey.arrowLeft): () => _step(-1),
+        const SingleActivator(LogicalKeyboardKey.escape): () =>
+            Navigator.of(context).pop(),
+      },
+      child: Focus(
+        autofocus: true,
+        child: Material(
+          color: const Color(0xFF0E0E10).withValues(alpha: 0.94 * shade),
+          child: Stack(
+            children: [
+              GestureDetector(
+                onVerticalDragUpdate: _zoomed
+                    ? null
+                    : (DragUpdateDetails d) =>
+                          setState(() => _pull += d.delta.dy),
+                onVerticalDragEnd: _zoomed
+                    ? null
+                    : (_) => _pull.abs() > 110
+                          ? Navigator.of(context).pop()
+                          : setState(() => _pull = 0),
+                onDoubleTapDown: (TapDownDetails d) => _tap = d.localPosition,
+                onDoubleTap: _toggle,
+                child: AnimatedContainer(
+                  duration: _pull == 0 ? fms.time(260) : Duration.zero,
+                  transform: Matrix4.translationValues(0, _pull, 0),
+                  child: PageView.builder(
+                    controller: _pages,
+                    physics: _zoomed
+                        ? const NeverScrollableScrollPhysics()
+                        : null,
+                    itemCount: widget.photos.length,
+                    onPageChanged: (int i) => setState(() => _at = i),
+                    itemBuilder: (BuildContext context, int i) {
+                      final Widget photo = Image(
+                        image: widget.photos[i].full ?? widget.photos[i].image,
+                        fit: BoxFit.contain,
+                        semanticLabel: widget.photos[i].caption,
+                      );
+                      return InteractiveViewer(
+                        transformationController: i == _at ? _zoom : null,
+                        maxScale: 5,
+                        child: Center(
+                          child: Hero(tag: widget.photos[i], child: photo),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+              Positioned(
+                left: 18,
+                top: safe.top + 20,
+                child: AnimatedOpacity(
+                  duration: fms.time(200),
+                  opacity: _zoomed || _pull != 0 ? 0 : 1,
+                  child: Text(
+                    '${_at + 1} / ${widget.photos.length}',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: fms.text,
+                      fontWeight: fms.by(fms.bold, FontWeight.w400),
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                right: 10,
+                top: safe.top + 8,
+                // The disc keeps the cross readable on top of a bright photo.
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: const Color(0x66000000),
+                    borderRadius: BorderRadius.circular(fms.radius),
+                  ),
+                  child: FmsIconTap(
+                    Icons.close_rounded,
+                    label: fms.say('Tutup', 'Close'),
+                    onTap: () => Navigator.of(context).pop(),
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+              Positioned(
+                left: 20,
+                right: 20,
+                bottom: safe.bottom + 24,
+                child: IgnorePointer(
+                  child: AnimatedOpacity(
+                    duration: fms.time(200),
+                    opacity: _zoomed || _pull != 0 ? 0 : 1,
+                    child: Text(
+                      widget.photos[_at].caption,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: fms.text,
+                        height: 1.5,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Satu pesan di [FmsBanner].
+@immutable
+class FmsBannerMessage {
+  const FmsBannerMessage(this.text, {this.action, this.onTap});
+
+  final String text;
+
+  /// Teks tautan di belakang pesan.
+  final String? action;
+  final VoidCallback? onTap;
+}
+
+/// Bilah tipis di atas halaman untuk satu atau beberapa pengumuman.
+class FmsBanner extends StatefulWidget {
+  const FmsBanner({
+    super.key,
+    required this.messages,
+    this.tone = FmsTone.brand,
+    this.onClose,
+  });
+
+  final List<FmsBannerMessage> messages;
+  final FmsTone tone;
+
+  /// Dipanggil saat ditutup. Kosong berarti tidak bisa ditutup.
+  final VoidCallback? onClose;
+
+  @override
+  State<FmsBanner> createState() => _FmsBannerState();
+}
+
+class _FmsBannerState extends State<FmsBanner> {
+  int _at = 0;
+  int _way = 1;
+  bool _gone = false;
+
+  void _go(int by) => setState(() {
+    _way = by;
+    _at = (_at + by) % widget.messages.length;
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final bool brand = widget.tone == FmsTone.brand;
+    final Color back = fms.by(
+      brand ? c.primary : widget.tone.of(c),
+      brand ? c.primaryContainer : widget.tone.fill(c),
+    );
+    final Color front = fms.by(brand ? c.onPrimary : c.surface, c.onSurface);
+    final FmsBannerMessage now = widget.messages[_at];
+    final bool many = widget.messages.length > 1;
+
+    Widget arrow(IconData icon, String label, VoidCallback onTap) =>
+        FmsIconTap(icon, label: label, onTap: onTap, size: 36, color: front);
+
+    return AnimatedSize(
+      duration: fms.time(280),
+      alignment: Alignment.topCenter,
+      child: _gone
+          ? const SizedBox(width: double.infinity)
+          : Container(
+              width: double.infinity,
+              constraints: BoxConstraints(minHeight: fms.buttonHeight - 2),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: back,
+                border: fms.corporate
+                    ? Border(bottom: BorderSide(color: c.outlineVariant))
+                    : null,
+              ),
+              child: Row(
+                children: [
+                  if (many)
+                    arrow(
+                      Icons.chevron_left_rounded,
+                      fms.say('Pengumuman sebelumnya', 'Previous'),
+                      () => _go(-1),
+                    ),
+                  if (many)
+                    arrow(
+                      Icons.chevron_right_rounded,
+                      fms.say('Pengumuman berikutnya', 'Next'),
+                      () => _go(1),
+                    ),
+                  Expanded(
+                    child: AnimatedSwitcher(
+                      duration: fms.time(420),
+                      switchInCurve: fms.spring,
+                      transitionBuilder: (Widget child, Animation<double> a) {
+                        final bool coming = child.key == ValueKey<int>(_at);
+                        return AnimatedBuilder(
+                          animation: a,
+                          builder: (BuildContext context, Widget? child) =>
+                              Opacity(
+                                opacity: a.value.clamp(0.0, 1.0),
+                                // Rolls like the drum of a counter.
+                                child: Transform(
+                                  alignment: Alignment.center,
+                                  transform: Matrix4.identity()
+                                    ..setEntry(3, 2, 0.002)
+                                    ..rotateX(
+                                      fms.lively
+                                          ? (1 - a.value) *
+                                                1.4 *
+                                                _way *
+                                                (coming ? -1 : 1)
+                                          : 0,
+                                    ),
+                                  child: child,
+                                ),
+                              ),
+                          child: child,
+                        );
+                      },
+                      child: Semantics(
+                        key: ValueKey<int>(_at),
+                        liveRegion: true,
+                        child: Text.rich(
+                          TextSpan(
+                            text: now.text,
+                            children: [
+                              if (now.action != null)
+                                WidgetSpan(
+                                  alignment: PlaceholderAlignment.middle,
+                                  child: InkWell(
+                                    onTap: now.onTap ?? () {},
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 6,
+                                        vertical: 4,
+                                      ),
+                                      child: Text(
+                                        now.action!,
+                                        style: TextStyle(
+                                          color: front,
+                                          fontSize: fms.text - 1,
+                                          fontWeight: fms.by(
+                                            fms.bold,
+                                            fms.semi,
+                                          ),
+                                          decoration: TextDecoration.underline,
+                                          decorationColor: front,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: front,
+                            fontSize: fms.text - 1,
+                            fontWeight: fms.by(fms.semi, FontWeight.w400),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (widget.onClose != null)
+                    arrow(
+                      Icons.close_rounded,
+                      fms.say('Tutup pengumuman', 'Close'),
+                      () {
+                        setState(() => _gone = true);
+                        widget.onClose!();
+                      },
+                    ),
+                ],
+              ),
+            ),
+    );
+  }
+}
+
+/// Satu jenis data yang bisa diizinkan atau ditolak.
+@immutable
+class FmsConsentOption {
+  const FmsConsentOption(
+    this.id,
+    this.label,
+    this.note, {
+    this.required = false,
+  });
+
+  final String id;
+  final String label;
+  final String note;
+
+  /// Selalu aktif dan tidak bisa dimatikan.
+  final bool required;
+}
+
+/// Izin untuk data yang tidak wajib. Menolak sama mudahnya dengan mengizinkan.
+class FmsConsent extends StatefulWidget {
+  const FmsConsent({
+    super.key,
+    required this.title,
+    required this.message,
+    required this.options,
+    required this.onDone,
+  });
+
+  final String title;
+  final String message;
+  final List<FmsConsentOption> options;
+
+  /// Jawaban per [FmsConsentOption.id]. Simpan supaya tidak ditanya lagi.
+  final ValueChanged<Map<String, bool>> onDone;
+
+  @override
+  State<FmsConsent> createState() => _FmsConsentState();
+}
+
+class _FmsConsentState extends State<FmsConsent> {
+  late final Map<String, bool> _answer = {
+    for (final FmsConsentOption o in widget.options) o.id: o.required,
+  };
+  bool _choosing = false;
+
+  void _all(bool value) => widget.onDone({
+    for (final FmsConsentOption o in widget.options) o.id: o.required || value,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+
+    Widget button(
+      String label,
+      VoidCallback onPressed, {
+      bool main = false,
+      bool plain = false,
+    }) => FilledButton(
+      onPressed: onPressed,
+      style: FilledButton.styleFrom(
+        minimumSize: Size(0, fms.buttonHeight - (plain ? 8 : 0)),
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        backgroundColor: plain
+            ? Colors.transparent
+            : main
+            ? c.primary
+            : fms.by(c.onSurface, c.surface),
+        foregroundColor: plain
+            ? c.onPrimaryContainer
+            : main
+            ? c.onPrimary
+            : fms.by(c.surface, c.onSurface),
+        side: !plain && !main && fms.corporate
+            ? BorderSide(color: fms.edge(c))
+            : null,
+        textStyle: TextStyle(
+          fontSize: fms.by(fms.text, fms.text - 1),
+          fontWeight: fms.bold,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(fms.buttonRadius),
+        ),
+      ),
+      child: Text(label),
+    );
+
+    final List<FmsConsentOption> free = [
+      for (final FmsConsentOption o in widget.options)
+        if (!o.required) o,
+    ];
+    return Container(
+      constraints: const BoxConstraints(maxWidth: 400),
+      padding: EdgeInsets.all(fms.boxPad + fms.by(2, 0)),
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(fms.boxRadius),
+        border: Border.all(color: c.outlineVariant, width: fms.line),
+        boxShadow: fms.lift(),
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 14,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 6,
+                    children: [
+                      Semantics(
+                        header: true,
+                        child: Text(
+                          widget.title,
+                          style: TextStyle(
+                            color: c.onSurface,
+                            fontSize: fms.by(fms.text + 4, fms.text + 1),
+                            height: 1.3,
+                            fontWeight: fms.by(fms.heavy, fms.semi),
+                          ),
+                        ),
+                      ),
+                      Text(
+                        widget.message,
+                        style: TextStyle(
+                          color: c.onSurfaceVariant,
+                          fontSize: fms.text - 1,
+                          height: 1.5,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (!fms.corporate)
+                  ExcludeSemantics(
+                    child: TweenAnimationBuilder<double>(
+                      tween: Tween<double>(
+                        end: _choosing
+                            ? free
+                                  .where(
+                                    (FmsConsentOption o) => !_answer[o.id]!,
+                                  )
+                                  .length
+                                  .toDouble()
+                            : 0,
+                      ),
+                      duration: fms.time(320),
+                      builder:
+                          (BuildContext context, double bites, Widget? _) =>
+                              CustomPaint(
+                                size: const Size.square(72),
+                                painter: _CookiePainter(
+                                  bites: bites,
+                                  fill: c.primary,
+                                  chips: c.onPrimary,
+                                ),
+                              ),
+                    ),
+                  ),
+              ],
+            ),
+            AnimatedSize(
+              duration: fms.time(280),
+              alignment: Alignment.topCenter,
+              child: !_choosing
+                  ? const SizedBox(width: double.infinity)
+                  : Padding(
+                      padding: const EdgeInsets.only(top: 14),
+                      child: Column(
+                        children: [
+                          for (final FmsConsentOption o in widget.options)
+                            MergeSemantics(
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 8,
+                                ),
+                                decoration: BoxDecoration(
+                                  border: Border(
+                                    top: BorderSide(color: c.outlineVariant),
+                                  ),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            o.label,
+                                            style: TextStyle(
+                                              color: c.onSurface,
+                                              fontSize: fms.by(
+                                                fms.text,
+                                                fms.text - 1,
+                                              ),
+                                              fontWeight: fms.by(
+                                                fms.bold,
+                                                fms.semi,
+                                              ),
+                                            ),
+                                          ),
+                                          Text(
+                                            o.note,
+                                            style: TextStyle(
+                                              color: c.onSurfaceVariant,
+                                              fontSize: fms.by(
+                                                fms.text - 1,
+                                                fms.text - 2,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    Switch(
+                                      value: _answer[o.id]!,
+                                      onChanged: o.required
+                                          ? null
+                                          : (bool on) => setState(
+                                              () => _answer[o.id] = on,
+                                            ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              spacing: fms.gap,
+              children: [
+                Expanded(
+                  child: button(
+                    fms.say('Izinkan semua', 'Allow all'),
+                    () => _all(true),
+                  ),
+                ),
+                Expanded(
+                  child: button(
+                    fms.say('Tolak semua', 'Reject all'),
+                    () => _all(false),
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(height: fms.gap),
+            if (_choosing)
+              button(
+                fms.say('Simpan pilihan', 'Save my choice'),
+                () => widget.onDone(Map<String, bool>.of(_answer)),
+                main: true,
+              )
+            else
+              button(
+                fms.say('Atur sendiri', 'Choose'),
+                () => setState(() => _choosing = true),
+                plain: true,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Kue dengan satu gigitan untuk setiap jenis yang dimatikan.
+class _CookiePainter extends CustomPainter {
+  const _CookiePainter({
+    required this.bites,
+    required this.fill,
+    required this.chips,
+  });
+
+  final double bites;
+  final Color fill;
+  final Color chips;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final double s = size.width / 80;
+    canvas.scale(s);
+    Path cookie = Path()
+      ..addOval(Rect.fromCircle(center: const Offset(40, 40), radius: 36));
+    const List<List<(Offset, double)>> marks = [
+      [(Offset(73, 22), 15), (Offset(60, 8), 10)],
+      [(Offset(76, 54), 14), (Offset(64, 69), 11)],
+      [(Offset(5, 30), 13), (Offset(8, 50), 9)],
+    ];
+    for (int i = 0; i < marks.length; i++) {
+      final double t = (bites - i).clamp(0, 1);
+      if (t == 0) continue;
+      for (final (Offset at, double radius) in marks[i]) {
+        cookie = Path.combine(
+          PathOperation.difference,
+          cookie,
+          Path()..addOval(Rect.fromCircle(center: at, radius: radius * t)),
+        );
+      }
+    }
+    canvas.drawPath(cookie, Paint()..color = fill);
+    canvas.clipPath(cookie);
+    final Paint chip = Paint()..color = chips;
+    for (final Offset at in const [
+      Offset(30, 28),
+      Offset(46, 42),
+      Offset(28, 50),
+      Offset(50, 24),
+      Offset(44, 60),
+    ]) {
+      canvas.drawCircle(at, 3.6, chip);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_CookiePainter old) =>
+      old.bites != bites || old.fill != fill;
+}
+
 /// Product card that tilts toward the pointer and counts what was added.
 class FmsProductCard extends StatefulWidget {
   const FmsProductCard({
@@ -15911,6 +20603,5884 @@ class _FlipPanelState extends State<_FlipPanel>
   }
 }
 
+/// Label kecil untuk status. Setiap status punya bentuk sendiri, bukan hanya warna.
+class FmsBadge extends StatefulWidget {
+  const FmsBadge(
+    this.text, {
+    super.key,
+    this.tone = FmsTone.brand,
+    this.dot = false,
+    this.live = false,
+  });
+
+  final String text;
+  final FmsTone tone;
+
+  /// Titik di depan teks: penuh saat [live], kosong saat tidak.
+  final bool dot;
+
+  /// Titik yang berdenyut, untuk sesuatu yang sedang aktif.
+  final bool live;
+
+  @override
+  State<FmsBadge> createState() => _FmsBadgeState();
+}
+
+class _FmsBadgeState extends State<FmsBadge>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _beat = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1800),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _run();
+  }
+
+  @override
+  void didUpdateWidget(FmsBadge old) {
+    super.didUpdateWidget(old);
+    _run();
+  }
+
+  void _run() {
+    final bool still = MediaQuery.disableAnimationsOf(context);
+    if (widget.live && !still) {
+      if (!_beat.isAnimating) _beat.repeat();
+    } else {
+      _beat.stop();
+    }
+  }
+
+  @override
+  void dispose() {
+    _beat.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final Color ink = widget.tone.of(c);
+    final IconData? shape = switch (widget.tone) {
+      FmsTone.ok => Icons.check_rounded,
+      FmsTone.warn => Icons.contrast_rounded,
+      FmsTone.bad => Icons.priority_high_rounded,
+      _ => null,
+    };
+    final double dot = fms.by(9, 7);
+    final Widget? mark = widget.dot || widget.live
+        ? AnimatedBuilder(
+            animation: _beat,
+            builder: (BuildContext context, Widget? child) => Container(
+              width: dot,
+              height: dot,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: widget.live ? ink : null,
+                border: Border.all(color: ink, width: 2),
+                boxShadow: !widget.live
+                    ? null
+                    : [
+                        BoxShadow(
+                          color: ink.withValues(
+                            alpha: 0.5 * (1 - _beat.value).clamp(0, 1),
+                          ),
+                          spreadRadius:
+                              fms.by(8, 5) * (_beat.value / 0.7).clamp(0, 1),
+                        ),
+                      ],
+              ),
+            ),
+          )
+        : shape == null
+        ? null
+        : Icon(shape, size: fms.by(14, 12), color: ink);
+    return Container(
+      constraints: BoxConstraints(minHeight: fms.by(28, 23)),
+      padding: EdgeInsets.symmetric(horizontal: fms.by(11, 8)),
+      decoration: BoxDecoration(
+        color: widget.tone.fill(c),
+        borderRadius: BorderRadius.circular(fms.smallRadius.clamp(3, 14)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 6,
+        children: [
+          if (mark != null) mark,
+          Text(
+            widget.text,
+            style: TextStyle(
+              color: ink,
+              fontSize: fms.by(fms.text - 2, fms.text - 3),
+              fontWeight: fms.by(fms.bold, fms.semi),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Angka hitungan yang membesar sebentar saat bertambah.
+class FmsCount extends StatelessWidget {
+  const FmsCount(this.value, {super.key, this.max = 99});
+
+  final int value;
+
+  /// Di atas angka ini ditulis dengan tanda tambah.
+  final int max;
+
+  @override
+  Widget build(BuildContext context) {
+    if (value <= 0) return const SizedBox.shrink();
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final double height = fms.by(22, 19);
+    return TweenAnimationBuilder<double>(
+      key: ValueKey<int>(value),
+      tween: Tween<double>(begin: fms.by(1.6, 1), end: 1),
+      duration: fms.time(500),
+      curve: fms.spring,
+      builder: (BuildContext context, double t, Widget? child) =>
+          Transform.scale(scale: t, child: child),
+      child: Container(
+        height: height,
+        constraints: BoxConstraints(minWidth: height),
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        decoration: BoxDecoration(
+          color: c.error,
+          borderRadius: BorderRadius.circular(height),
+        ),
+        child: Center(
+          widthFactor: 1,
+          child: Text(
+            value > max ? '$max+' : '$value',
+            style: TextStyle(
+              color: c.onError,
+              fontSize: fms.text - 3,
+              height: 1.1,
+              fontWeight: fms.bold,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+enum FmsPresence { on, away, off }
+
+/// Foto orang, dengan inisial kalau fotonya tidak ada atau gagal dimuat.
+class FmsAvatar extends StatelessWidget {
+  const FmsAvatar({
+    super.key,
+    required this.name,
+    this.image,
+    this.size,
+    this.status,
+  });
+
+  final String name;
+  final ImageProvider? image;
+  final double? size;
+  final FmsPresence? status;
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final double side = size ?? fms.by(48, 38);
+    final BorderRadius corner = BorderRadius.circular(
+      fms.by(fms.radius * 1.3, side).clamp(8, side / 2),
+    );
+    // The same name always gets the same colour.
+    final int at =
+        name.runes.fold<int>(7, (int sum, int r) => (sum * 31 + r) % 997) % 4;
+    final (Color fill, Color ink) = [
+      (c.primaryContainer, c.onPrimaryContainer),
+      (c.onSurface, c.surface),
+      (c.primary, c.onPrimary),
+      (c.outlineVariant, c.onSurface),
+    ][at];
+    final String letters = name
+        .split(RegExp(r'\s+'))
+        .where((String word) => word.isNotEmpty)
+        .take(2)
+        .map((String word) => word.characters.first)
+        .join()
+        .toUpperCase();
+    final String? state = switch (status) {
+      FmsPresence.on => fms.say('aktif', 'online'),
+      FmsPresence.away => fms.say('sedang pergi', 'away'),
+      FmsPresence.off => fms.say('tidak aktif', 'offline'),
+      null => null,
+    };
+    final double dot = (side * 0.24).clamp(10, 18);
+    return Semantics(
+      image: true,
+      label: [name, if (state != null) state].join(', '),
+      excludeSemantics: true,
+      child: SizedBox.square(
+        dimension: side,
+        child: Stack(
+          clipBehavior: Clip.none,
+          fit: StackFit.expand,
+          children: [
+            DecoratedBox(
+              decoration: BoxDecoration(color: fill, borderRadius: corner),
+              child: Center(
+                child: Text(
+                  letters,
+                  textScaler: TextScaler.noScaling,
+                  style: TextStyle(
+                    color: ink,
+                    fontSize: side * 0.36,
+                    height: 1,
+                    fontWeight: fms.by(fms.heavy, fms.semi),
+                  ),
+                ),
+              ),
+            ),
+            if (image != null)
+              ClipRRect(
+                borderRadius: corner,
+                child: Image(
+                  image: image!,
+                  fit: BoxFit.cover,
+                  errorBuilder: (
+                    BuildContext context,
+                    Object error,
+                    StackTrace? stack,
+                  ) => const SizedBox.shrink(),
+                ),
+              ),
+            if (status != null)
+              Positioned(
+                right: fms.by(-3, -1),
+                bottom: fms.by(-3, -1),
+                child: Container(
+                  width: dot + 5,
+                  height: dot + 5,
+                  padding: const EdgeInsets.all(2.5),
+                  decoration: BoxDecoration(
+                    color: c.surface,
+                    shape: BoxShape.circle,
+                  ),
+                  // Full, half or empty, so it reads without colour too.
+                  child: CustomPaint(
+                    painter: _PresencePainter(status!, switch (status!) {
+                      FmsPresence.on => FmsTone.ok.of(c),
+                      FmsPresence.away => FmsTone.warn.of(c),
+                      FmsPresence.off => c.onSurfaceVariant,
+                    }),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PresencePainter extends CustomPainter {
+  const _PresencePainter(this.status, this.color);
+
+  final FmsPresence status;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Rect all = Offset.zero & size;
+    final Paint fill = Paint()..color = color;
+    if (status == FmsPresence.on) return canvas.drawOval(all, fill);
+    if (status == FmsPresence.away) {
+      canvas.drawArc(all, 1.5708, 3.1416, true, fill);
+    }
+    canvas.drawOval(
+      all.deflate(1.25),
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.5,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_PresencePainter old) =>
+      old.status != status || old.color != color;
+}
+
+/// Kotak serbaguna dengan judul, isi bebas, dan baris aksi.
+class FmsPanel extends StatelessWidget {
+  const FmsPanel({
+    super.key,
+    this.title,
+    this.caption,
+    this.action,
+    required this.child,
+    this.actions = const [],
+    this.onTap,
+    this.radius,
+  });
+
+  final String? title;
+  final String? caption;
+
+  /// Widget kecil di pojok kanan atas.
+  final Widget? action;
+  final Widget child;
+
+  /// Tombol di baris bawah.
+  final List<Widget> actions;
+
+  /// Membuat seluruh kartu bisa ditekan.
+  final VoidCallback? onTap;
+  final double? radius;
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    return Semantics(
+      container: true,
+      button: onTap != null ? true : null,
+      child: Material(
+        color: c.surface,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(
+            radius ?? fms.by(fms.boxRadius, fms.radius + 2),
+          ),
+          side: BorderSide(color: c.outlineVariant, width: fms.line),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          canRequestFocus: onTap != null,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (title != null)
+                Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    fms.boxPad,
+                    fms.boxPad,
+                    fms.boxPad,
+                    0,
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Semantics(
+                              header: true,
+                              child: Text(
+                                title!,
+                                style: TextStyle(
+                                  color: c.onSurface,
+                                  fontSize: fms.by(fms.text + 2, fms.text),
+                                  height: 1.3,
+                                  fontWeight: fms.by(fms.heavy, fms.semi),
+                                ),
+                              ),
+                            ),
+                            if (caption != null)
+                              Text(
+                                caption!,
+                                style: TextStyle(
+                                  color: c.onSurfaceVariant,
+                                  fontSize: fms.by(fms.text - 1, fms.text - 2),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                      if (action != null) action!,
+                    ],
+                  ),
+                ),
+              Padding(
+                padding: EdgeInsets.all(fms.boxPad),
+                child: DefaultTextStyle.merge(
+                  style: TextStyle(color: c.onSurface, fontSize: fms.text),
+                  child: child,
+                ),
+              ),
+              if (actions.isNotEmpty)
+                Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: fms.boxPad,
+                    vertical: fms.boxPad - 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: fms.by(null, c.surfaceContainerHighest),
+                    border: Border(
+                      top: BorderSide(color: c.outlineVariant, width: fms.line),
+                    ),
+                  ),
+                  child: Wrap(
+                    alignment: WrapAlignment.end,
+                    spacing: fms.gap,
+                    runSpacing: fms.gap,
+                    children: actions,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Kotak berisi beberapa [FmsListTile] dengan garis di antaranya.
+class FmsList extends StatelessWidget {
+  const FmsList({super.key, required this.children, this.radius});
+
+  final List<Widget> children;
+  final double? radius;
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    return Material(
+      color: c.surface,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(
+          radius ?? fms.by(fms.boxRadius, fms.radius + 2),
+        ),
+        side: BorderSide(color: c.outlineVariant, width: fms.line),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final (int i, Widget child) in children.indexed) ...[
+            if (i > 0)
+              Divider(
+                height: fms.line,
+                thickness: fms.line,
+                color: c.outlineVariant,
+              ),
+            child,
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Satu baris: ikon, judul, keterangan, dan sesuatu di kanan.
+class FmsListTile extends StatelessWidget {
+  const FmsListTile({
+    super.key,
+    required this.title,
+    this.caption,
+    this.icon,
+    this.leading,
+    this.trailing,
+    this.onTap,
+  });
+
+  final String title;
+  final String? caption;
+  final IconData? icon;
+
+  /// Mengganti [icon], misalnya dengan avatar.
+  final Widget? leading;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final double side = fms.by(42, 32);
+    return MergeSemantics(
+      child: Semantics(
+        button: onTap != null ? true : null,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: fms.cellHeight + 8),
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: fms.cellPad,
+                vertical: fms.by(10, 8),
+              ),
+              child: Row(
+                spacing: fms.by(14, 11),
+                children: [
+                  if (leading != null)
+                    leading!
+                  else if (icon != null)
+                    Container(
+                      width: side,
+                      height: side,
+                      decoration: BoxDecoration(
+                        color: c.primaryContainer,
+                        borderRadius: BorderRadius.circular(fms.buttonRadius),
+                      ),
+                      child: Icon(
+                        icon,
+                        size: fms.by(22, 18),
+                        color: c.onPrimaryContainer,
+                      ),
+                    ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: c.onSurface,
+                            fontSize: fms.text,
+                            height: 1.35,
+                            fontWeight: fms.by(fms.bold, fms.semi),
+                          ),
+                        ),
+                        if (caption != null)
+                          Text(
+                            caption!,
+                            style: TextStyle(
+                              color: c.onSurfaceVariant,
+                              fontSize: fms.text - 2,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  if (trailing != null)
+                    DefaultTextStyle.merge(
+                      style: TextStyle(
+                        color: c.onSurface,
+                        fontSize: fms.text,
+                        fontWeight: fms.by(fms.bold, FontWeight.w400),
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                      child: trailing!,
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Satu pasangan nama dan nilai di [FmsDescription].
+@immutable
+class FmsDetail {
+  const FmsDetail(
+    this.label,
+    this.value, {
+    this.copy = false,
+    this.wide = false,
+  });
+
+  final String label;
+  final String value;
+
+  /// Menambah tombol salin.
+  final bool copy;
+
+  /// Selebar daftarnya, untuk nilai yang panjang.
+  final bool wide;
+}
+
+/// Pasangan nama dan nilai untuk halaman rincian.
+class FmsDescription extends StatelessWidget {
+  const FmsDescription({
+    super.key,
+    required this.items,
+    this.minColumnWidth = 180,
+  });
+
+  final List<FmsDetail> items;
+  final double minColumnWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    const double gap = 26;
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints box) {
+        final int columns = ((box.maxWidth + gap) / (minColumnWidth + gap))
+            .floor()
+            .clamp(1, 4);
+        final double width = (box.maxWidth - gap * (columns - 1)) / columns;
+        return Wrap(
+          spacing: gap,
+          children: [
+            for (final FmsDetail item in items)
+              Container(
+                width: item.wide ? box.maxWidth : width - 0.01,
+                padding: EdgeInsets.symmetric(vertical: fms.by(12, 9)),
+                decoration: BoxDecoration(
+                  border: Border(
+                    top: BorderSide(color: c.outlineVariant, width: fms.line),
+                  ),
+                ),
+                child: MergeSemantics(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        item.label,
+                        style: TextStyle(
+                          color: c.onSurfaceVariant,
+                          fontSize: fms.text - 2,
+                        ),
+                      ),
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              item.value,
+                              style: TextStyle(
+                                color: c.onSurface,
+                                fontSize: fms.text,
+                                height: 1.4,
+                                fontWeight: fms.by(fms.bold, FontWeight.w400),
+                              ),
+                            ),
+                          ),
+                          if (item.copy) _CopyButton(item),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _CopyButton extends StatefulWidget {
+  const _CopyButton(this.item);
+
+  final FmsDetail item;
+
+  @override
+  State<_CopyButton> createState() => _CopyButtonState();
+}
+
+class _CopyButtonState extends State<_CopyButton> {
+  bool _done = false;
+
+  Future<void> _copy() async {
+    await Clipboard.setData(ClipboardData(text: widget.item.value));
+    if (!mounted) return;
+    setState(() => _done = true);
+    await Future<void>.delayed(const Duration(milliseconds: 1600));
+    if (mounted) setState(() => _done = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    return AnimatedSwitcher(
+      duration: fms.time(260),
+      transitionBuilder: (Widget child, Animation<double> a) =>
+          ScaleTransition(scale: a, child: child),
+      child: FmsIconTap(
+        _done ? Icons.check_rounded : Icons.copy_rounded,
+        key: ValueKey<bool>(_done),
+        size: 30,
+        iconSize: fms.by(18, 16),
+        color: _done ? FmsTone.ok.of(c) : null,
+        label: _done
+            ? fms.say('Tersalin', 'Copied')
+            : '${fms.say('Salin', 'Copy')} ${widget.item.label}',
+        onTap: _copy,
+      ),
+    );
+  }
+}
+
+/// Gambar satu tombol papan ketik. Ikut turun saat tombol aslinya ditekan.
+class FmsKey extends StatefulWidget {
+  const FmsKey(this.label, {super.key, this.trigger});
+
+  final String label;
+
+  /// Tombol asli yang membuatnya ikut turun.
+  final LogicalKeyboardKey? trigger;
+
+  @override
+  State<FmsKey> createState() => _FmsKeyState();
+}
+
+class _FmsKeyState extends State<FmsKey> {
+  bool _down = false;
+
+  @override
+  void initState() {
+    super.initState();
+    HardwareKeyboard.instance.addHandler(_key);
+  }
+
+  @override
+  void dispose() {
+    HardwareKeyboard.instance.removeHandler(_key);
+    super.dispose();
+  }
+
+  bool _key(KeyEvent event) {
+    if (event.logicalKey == widget.trigger && event is! KeyRepeatEvent) {
+      setState(() => _down = event is KeyDownEvent);
+    }
+    return false; // the key keeps doing its normal work
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final double height = fms.by(36, 25);
+    final double depth = fms.by(5, 1);
+    return AnimatedContainer(
+      duration: _down ? const Duration(milliseconds: 50) : fms.time(180),
+      height: height,
+      constraints: BoxConstraints(minWidth: height),
+      margin: EdgeInsets.only(bottom: depth),
+      transform: Matrix4.translationValues(0, _down ? depth - 1 : 0, 0),
+      padding: EdgeInsets.symmetric(horizontal: fms.by(10, 7)),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: _down ? c.primary : fms.by(c.surface, c.surfaceContainerHighest),
+        borderRadius: BorderRadius.circular(fms.smallRadius.clamp(3, 12)),
+        border: Border.all(
+          color: _down ? c.primary : c.outlineVariant,
+          width: fms.line,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: c.outlineVariant,
+            offset: Offset(0, _down ? 0 : depth),
+          ),
+        ],
+      ),
+      child: Text(
+        widget.label,
+        style: TextStyle(
+          color: _down ? c.onPrimary : c.onSurface,
+          fontSize: fms.by(fms.text - 2, fms.text - 3),
+          height: 1.1,
+          fontWeight: fms.by(fms.bold, fms.semi),
+        ),
+      ),
+    );
+  }
+}
+
+/// Kode dengan nomor baris, pewarnaan ringan, dan baris yang ditambah atau dihapus.
+class FmsCodeBlock extends StatefulWidget {
+  const FmsCodeBlock({
+    super.key,
+    required this.code,
+    required this.title,
+    this.radius,
+  });
+
+  /// Baris yang diawali "+ " atau "- " ditampilkan sebagai perubahan.
+  final String code;
+  final String title;
+  final double? radius;
+
+  @override
+  State<FmsCodeBlock> createState() => _FmsCodeBlockState();
+}
+
+class _FmsCodeBlockState extends State<FmsCodeBlock> {
+  static final RegExp _rules = RegExp(
+    r"(//.*|/\*.*?\*/)|('(?:[^'\\]|\\.)*'|"
+    '"(?:[^"\\\\]|\\\\.)*")'
+    r'|\b(import|export|class|extends|with|final|const|var|late|return|if|else|'
+    r'for|while|in|new|throw|async|await|void|int|double|bool|true|false|null|'
+    r'required|this|static|override|switch|function|let|from)\b',
+  );
+  bool _done = false;
+
+  List<String> get _lines => widget.code.trimRight().split('\n');
+  bool get _diff =>
+      _lines.any((String l) => l.startsWith('+ ') || l.startsWith('- '));
+
+  Future<void> _copy() async {
+    // A diff copies as the finished code: without removed lines and signs.
+    final String text = _diff
+        ? [
+            for (final String l in _lines)
+              if (!l.startsWith('- '))
+                l.startsWith('+ ') ? '  ${l.substring(2)}' : l,
+          ].join('\n')
+        : widget.code;
+    await Clipboard.setData(ClipboardData(text: text));
+    if (!mounted) return;
+    setState(() => _done = true);
+    await Future<void>.delayed(const Duration(milliseconds: 1600));
+    if (mounted) setState(() => _done = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final Color ground = fms.by(c.onSurface, c.surfaceContainerHighest);
+    final Color ink = fms.by(c.surface, c.onSurface);
+    final Color quiet = Color.lerp(ink, ground, 0.35)!;
+    final Color word = fms.by(c.primary, c.onPrimaryContainer);
+    final bool darkGround =
+        ThemeData.estimateBrightnessForColor(ground) == Brightness.dark;
+    final Color green = darkGround
+        ? const Color(0xFF7FE0A6)
+        : const Color(0xFF16794A);
+    final Color red = darkGround
+        ? const Color(0xFFFF5A52)
+        : const Color(0xFFC8232C);
+    final TextStyle mono = TextStyle(
+      color: ink,
+      fontFamily: 'monospace',
+      fontFamilyFallback: const ['Menlo', 'Consolas', 'Courier'],
+      fontSize: fms.text - 3,
+      height: 1.75,
+    );
+
+    TextSpan paint(String line) {
+      final List<TextSpan> parts = [];
+      int at = 0;
+      for (final Match hit in _rules.allMatches(line)) {
+        parts
+          ..add(TextSpan(text: line.substring(at, hit.start)))
+          ..add(
+            TextSpan(
+              text: hit[0],
+              style: TextStyle(
+                color: hit[1] != null
+                    ? quiet
+                    : hit[2] != null
+                    ? green
+                    : word,
+                fontWeight: hit[3] != null ? fms.bold : null,
+              ),
+            ),
+          );
+        at = hit.end;
+      }
+      return TextSpan(
+        children: [
+          ...parts,
+          TextSpan(text: line.substring(at)),
+        ],
+      );
+    }
+
+    final BorderSide line = BorderSide(
+      color: fms.by(Color.lerp(ink, ground, 0.86)!, c.outlineVariant),
+      width: fms.line,
+    );
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: ground,
+        borderRadius: BorderRadius.circular(
+          widget.radius ?? fms.by(fms.boxRadius, fms.radius + 2),
+        ),
+        border: fms.corporate ? Border.fromBorderSide(line) : null,
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              padding: const EdgeInsetsDirectional.only(start: 16, end: 6),
+              height: fms.by(48, 40),
+              decoration: BoxDecoration(border: Border(bottom: line)),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      widget.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: ink,
+                        fontSize: fms.text - 2,
+                        fontWeight: fms.by(fms.semi, FontWeight.w400),
+                      ),
+                    ),
+                  ),
+                  TextButton.icon(
+                    onPressed: _copy,
+                    style: TextButton.styleFrom(
+                      foregroundColor: _done ? green : ink,
+                      textStyle: TextStyle(
+                        fontSize: fms.text - 2,
+                        fontWeight: fms.by(fms.bold, fms.semi),
+                      ),
+                    ),
+                    icon: Icon(
+                      _done ? Icons.check_rounded : Icons.copy_rounded,
+                      size: 17,
+                    ),
+                    label: Text(
+                      _done
+                          ? fms.say('Tersalin', 'Copied')
+                          : fms.say('Salin', 'Copy'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            LayoutBuilder(
+              builder: (BuildContext context, BoxConstraints box) =>
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minWidth: box.maxWidth),
+                      child: IntrinsicWidth(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (final (int i, String text) in _lines.indexed)
+                              Container(
+                                color: !_diff
+                                    ? null
+                                    : text.startsWith('+ ')
+                                    ? green.withValues(alpha: 0.18)
+                                    : text.startsWith('- ')
+                                    ? red.withValues(alpha: 0.2)
+                                    : null,
+                                padding: const EdgeInsets.only(right: 20),
+                                child: Row(
+                                  children: [
+                                    ExcludeSemantics(
+                                      child: SizedBox(
+                                        width: 44,
+                                        child: Padding(
+                                          padding: const EdgeInsets.only(
+                                            right: 16,
+                                          ),
+                                          child: Text(
+                                            '${i + 1}',
+                                            textAlign: TextAlign.right,
+                                            style: mono.copyWith(color: quiet),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    Text.rich(paint(text), style: mono),
+                                  ],
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+enum FmsActivityKind { note, ok, file }
+
+/// Satu kejadian di [FmsFeed].
+@immutable
+class FmsActivity {
+  const FmsActivity({
+    required this.who,
+    required this.text,
+    required this.time,
+    this.quote,
+    this.kind = FmsActivityKind.note,
+  });
+
+  final String who;
+  final String text;
+  final String time;
+
+  /// Isi komentar, kalau ada.
+  final String? quote;
+  final FmsActivityKind kind;
+}
+
+/// Riwayat kejadian. Yang baru ditaruh di depan dan mendorong yang lama ke bawah.
+class FmsFeed extends StatelessWidget {
+  const FmsFeed({super.key, required this.items, this.title});
+
+  final List<FmsActivity> items;
+  final String? title;
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final double text = fms.by(fms.text, fms.text - 1);
+    final double side = fms.by(34, 26);
+
+    Widget row(FmsActivity item, bool last) {
+      final (IconData icon, FmsTone tone) = switch (item.kind) {
+        FmsActivityKind.ok => (Icons.check_rounded, FmsTone.ok),
+        FmsActivityKind.file => (Icons.arrow_upward_rounded, FmsTone.brand),
+        FmsActivityKind.note => (
+          Icons.chat_bubble_outline_rounded,
+          FmsTone.brand,
+        ),
+      };
+      return IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Column(
+              children: [
+                Container(
+                  width: side,
+                  height: side,
+                  decoration: BoxDecoration(
+                    color: tone.fill(c),
+                    borderRadius: BorderRadius.circular(
+                      fms.by(fms.buttonRadius.clamp(0, 17), side),
+                    ),
+                  ),
+                  child: Icon(icon, size: fms.by(18, 14), color: tone.of(c)),
+                ),
+                if (!last)
+                  Expanded(
+                    child: Container(
+                      width: fms.line,
+                      margin: const EdgeInsets.symmetric(vertical: 4),
+                      color: c.outlineVariant,
+                    ),
+                  ),
+              ],
+            ),
+            SizedBox(width: fms.by(12, 10)),
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.only(
+                  top: fms.by(5, 2),
+                  bottom: last ? 0 : fms.by(18, 14),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Text.rich(
+                            TextSpan(
+                              children: [
+                                TextSpan(
+                                  text: item.who,
+                                  style: TextStyle(
+                                    fontWeight: fms.by(fms.bold, fms.semi),
+                                  ),
+                                ),
+                                TextSpan(text: ' ${item.text}'),
+                              ],
+                            ),
+                            style: TextStyle(
+                              color: c.onSurface,
+                              fontSize: text,
+                              height: 1.4,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Text(
+                          item.time,
+                          style: TextStyle(
+                            color: c.onSurfaceVariant,
+                            fontSize: fms.text - 3,
+                            height: 1.7,
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (item.quote != null)
+                      Container(
+                        width: double.infinity,
+                        margin: const EdgeInsets.only(top: 8),
+                        padding: const EdgeInsets.fromLTRB(13, 9, 13, 9),
+                        decoration: BoxDecoration(
+                          color: c.surfaceContainerHighest,
+                          borderRadius: BorderRadius.circular(fms.buttonRadius),
+                        ),
+                        child: Text(
+                          item.quote!,
+                          style: TextStyle(
+                            color: c.onSurfaceVariant,
+                            fontSize: fms.text - 1,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (title != null)
+          Padding(
+            padding: EdgeInsets.only(bottom: fms.by(14, 10)),
+            child: Text(
+              title!,
+              style: TextStyle(
+                color: c.onSurface,
+                fontSize: fms.by(fms.text + 2, fms.text),
+                fontWeight: fms.by(fms.heavy, fms.semi),
+              ),
+            ),
+          ),
+        for (final (int i, FmsActivity item) in items.indexed)
+          TweenAnimationBuilder<double>(
+            key: ObjectKey(item),
+            tween: Tween<double>(begin: 0, end: 1),
+            duration: fms.time(500),
+            curve: Curves.easeOutCubic,
+            builder: (BuildContext context, double t, Widget? child) =>
+                ClipRect(
+                  child: Align(
+                    alignment: Alignment.topCenter,
+                    heightFactor: t,
+                    child: Opacity(opacity: t, child: child),
+                  ),
+                ),
+            child: row(item, i == items.length - 1),
+          ),
+      ],
+    );
+  }
+}
+
+/// Satu pesan di [FmsChat].
+@immutable
+class FmsMessage {
+  const FmsMessage(
+    this.text, {
+    this.name = '',
+    this.time = '',
+    this.mine = false,
+  });
+
+  final String text;
+  final String name;
+  final String time;
+
+  /// Dikirim oleh pengguna sendiri.
+  final bool mine;
+}
+
+/// Percakapan dengan gelembung yang menyatu per orang.
+class FmsChat extends StatefulWidget {
+  const FmsChat({
+    super.key,
+    required this.messages,
+    required this.onSend,
+    this.title,
+    this.typing,
+    this.height = 380,
+    this.radius,
+  });
+
+  /// Yang paling lama di depan.
+  final List<FmsMessage> messages;
+  final ValueChanged<String> onSend;
+  final String? title;
+
+  /// Nama yang sedang mengetik, atau null.
+  final String? typing;
+  final double height;
+  final double? radius;
+
+  @override
+  State<FmsChat> createState() => _FmsChatState();
+}
+
+class _FmsChatState extends State<FmsChat> with SingleTickerProviderStateMixin {
+  FmsTokens get _fms => FmsTokens.of(context);
+
+  final TextEditingController _text = TextEditingController();
+  final FocusNode _focus = FocusNode();
+  final ScrollController _scroll = ScrollController();
+  late final AnimationController _dots = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1000),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(() => setState(() {}));
+    if (widget.typing != null) _dots.repeat();
+  }
+
+  @override
+  void didUpdateWidget(FmsChat old) {
+    super.didUpdateWidget(old);
+    if (widget.typing == null) {
+      _dots.stop();
+    } else if (!_dots.isAnimating) {
+      _dots.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _text.dispose();
+    _focus.dispose();
+    _scroll.dispose();
+    _dots.dispose();
+    super.dispose();
+  }
+
+  void _send() {
+    final String text = _text.text.trim();
+    _focus.requestFocus();
+    if (text.isEmpty) return;
+    _text.clear();
+    widget.onSend(text);
+    if (_scroll.hasClients) {
+      _scroll.animateTo(0, duration: _fms.time(300), curve: Curves.easeOut);
+    }
+  }
+
+  Widget _bubble(Widget child, {required bool mine, required bool last}) {
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final Radius round = Radius.circular(
+      _fms.by(_fms.boxRadius.clamp(0, 18), 8),
+    );
+    final Radius corner = Radius.circular(_fms.by(5, 3));
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: _fms.lively ? 0.5 : 0.98, end: 1),
+      duration: _fms.duration,
+      curve: _fms.spring,
+      builder: (BuildContext context, double t, Widget? child) =>
+          Transform.scale(
+            scale: t,
+            alignment: mine ? Alignment.bottomRight : Alignment.bottomLeft,
+            child: child,
+          ),
+      child: Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: _fms.by(14, 11),
+          vertical: _fms.by(9, 7),
+        ),
+        decoration: BoxDecoration(
+          color: mine ? c.primary : c.surfaceContainerHighest,
+          borderRadius: BorderRadius.only(
+            topLeft: round,
+            topRight: round,
+            bottomLeft: mine ? round : corner,
+            bottomRight: mine ? corner : round,
+          ),
+        ),
+        child: child,
+      ),
+    );
+  }
+
+  Widget _message(int i) {
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final List<FmsMessage> all = widget.messages;
+    final FmsMessage m = all[i];
+    String who(FmsMessage m) => m.mine ? '' : m.name;
+    final bool first = i == 0 || who(all[i - 1]) != who(m);
+    final bool last = i == all.length - 1 || who(all[i + 1]) != who(m);
+    final TextStyle small = TextStyle(
+      color: c.onSurfaceVariant,
+      fontSize: _fms.text - 4,
+    );
+    return Align(
+      key: ObjectKey(m),
+      alignment: m.mine ? Alignment.centerRight : Alignment.centerLeft,
+      child: FractionallySizedBox(
+        widthFactor: 0.84,
+        alignment: m.mine ? Alignment.centerRight : Alignment.centerLeft,
+        child: Padding(
+          padding: EdgeInsets.only(top: first ? 9 : 3),
+          child: Column(
+            crossAxisAlignment: m.mine
+                ? CrossAxisAlignment.end
+                : CrossAxisAlignment.start,
+            children: [
+              if (first && !m.mine && m.name.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 0, 4, 3),
+                  child: Text(
+                    m.name,
+                    style: small.copyWith(
+                      fontSize: _fms.text - 3,
+                      fontWeight: _fms.semi,
+                    ),
+                  ),
+                ),
+              _bubble(
+                Text(
+                  m.text,
+                  style: TextStyle(
+                    color: m.mine ? c.onPrimary : c.onSurface,
+                    fontSize: _fms.by(_fms.text, _fms.text - 1),
+                    height: 1.4,
+                  ),
+                ),
+                mine: m.mine,
+                last: last,
+              ),
+              if (last && m.time.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 3, 4, 0),
+                  child: Text(m.time, style: small),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _typing() {
+    final ColorScheme c = Theme.of(context).colorScheme;
+    return Semantics(
+      liveRegion: true,
+      label: '${widget.typing} ${_fms.say('sedang mengetik', 'is typing')}',
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: Padding(
+          padding: const EdgeInsets.only(top: 9),
+          child: _bubble(
+            AnimatedBuilder(
+              animation: _dots,
+              builder: (BuildContext context, Widget? child) => Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 5,
+                children: [
+                  for (int i = 0; i < 3; i++)
+                    Builder(
+                      builder: (BuildContext context) {
+                        final double t = (_dots.value - i * 0.14) % 1;
+                        final double up = t < 0.6 ? 1 - (t / 0.3 - 1).abs() : 0;
+                        return Transform.translate(
+                          offset: Offset(0, _fms.by(-5, 0) * up),
+                          child: Container(
+                            width: 7,
+                            height: 7,
+                            margin: const EdgeInsets.symmetric(vertical: 7),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: c.onSurfaceVariant.withValues(
+                                alpha: 0.5 + 0.5 * up,
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                ],
+              ),
+            ),
+            mine: false,
+            last: true,
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final BorderSide line = BorderSide(
+      color: c.outlineVariant,
+      width: _fms.line,
+    );
+    final int extra = widget.typing == null ? 0 : 1;
+    return Material(
+      color: c.surface,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(
+          widget.radius ?? _fms.by(_fms.boxRadius, _fms.radius + 2),
+        ),
+        side: line,
+      ),
+      child: SizedBox(
+        height: widget.height,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (widget.title != null)
+              Container(
+                padding: EdgeInsets.symmetric(
+                  horizontal: _fms.by(18, 14),
+                  vertical: _fms.by(12, 10),
+                ),
+                decoration: BoxDecoration(border: Border(bottom: line)),
+                child: Text(
+                  widget.title!,
+                  style: TextStyle(
+                    color: c.onSurface,
+                    fontSize: _fms.text,
+                    fontWeight: _fms.by(_fms.heavy, _fms.semi),
+                  ),
+                ),
+              ),
+            Expanded(
+              // Reversed, so new messages appear at the bottom without a jump.
+              child: ListView.builder(
+                controller: _scroll,
+                reverse: true,
+                padding: const EdgeInsets.fromLTRB(14, 4, 14, 14),
+                itemCount: widget.messages.length + extra,
+                itemBuilder: (BuildContext context, int i) => i < extra
+                    ? _typing()
+                    : _message(widget.messages.length - 1 - (i - extra)),
+              ),
+            ),
+            Container(
+              padding: EdgeInsets.all(_fms.by(10, 8)),
+              decoration: BoxDecoration(border: Border(top: line)),
+              child: Row(
+                spacing: 8,
+                children: [
+                  Expanded(
+                    child: FmsFieldBox(
+                      minHeight: _fms.buttonHeight - 2,
+                      active: _focus.hasFocus,
+                      child: FmsPlainInput(
+                        controller: _text,
+                        focusNode: _focus,
+                        label: _fms.say('Tulis pesan', 'Write a message'),
+                        hint: _fms.say('Tulis pesan', 'Write a message'),
+                        onSubmitted: _send,
+                      ),
+                    ),
+                  ),
+                  FmsIconTap(
+                    Icons.arrow_upward_rounded,
+                    filled: true,
+                    size: _fms.buttonHeight - 2,
+                    label: _fms.say('Kirim', 'Send'),
+                    onTap: _send,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Map kalau punya [children], selain itu berkas.
+@immutable
+class FmsBranch {
+  const FmsBranch(this.label, {this.children, this.open = false});
+
+  final String label;
+  final List<FmsBranch>? children;
+
+  /// Terbuka sejak awal.
+  final bool open;
+}
+
+/// Map dan berkas bertingkat.
+class FmsTreeView extends StatefulWidget {
+  const FmsTreeView({
+    super.key,
+    required this.nodes,
+    this.selected,
+    required this.onSelected,
+  });
+
+  final List<FmsBranch> nodes;
+
+  /// Nama berkas yang sedang dibuka.
+  final String? selected;
+  final ValueChanged<String> onSelected;
+
+  @override
+  State<FmsTreeView> createState() => _FmsTreeViewState();
+}
+
+class _FmsTreeViewState extends State<FmsTreeView> {
+  FmsTokens get _fms => FmsTokens.of(context);
+
+  final Set<FmsBranch> _open = {};
+  late String? _selected = widget.selected;
+
+  @override
+  void initState() {
+    super.initState();
+    void visit(FmsBranch node) {
+      if (node.open) _open.add(node);
+      node.children?.forEach(visit);
+    }
+
+    widget.nodes.forEach(visit);
+  }
+
+  @override
+  void didUpdateWidget(FmsTreeView old) {
+    super.didUpdateWidget(old);
+    if (widget.selected != old.selected) _selected = widget.selected;
+  }
+
+  void _tap(FmsBranch node) {
+    setState(() {
+      if (node.children == null) {
+        _selected = node.label;
+      } else if (!_open.remove(node)) {
+        _open.add(node);
+      }
+    });
+    if (node.children == null) widget.onSelected(node.label);
+  }
+
+  KeyEventResult _key(FmsBranch node, KeyEvent event) {
+    if (event is KeyUpEvent) return KeyEventResult.ignored;
+    final LogicalKeyboardKey key = event.logicalKey;
+    final FocusNode focus = FocusManager.instance.primaryFocus!;
+    if (key == LogicalKeyboardKey.arrowDown) {
+      focus.nextFocus();
+    } else if (key == LogicalKeyboardKey.arrowUp) {
+      focus.previousFocus();
+    } else if (key == LogicalKeyboardKey.arrowRight &&
+        node.children != null &&
+        !_open.contains(node)) {
+      _tap(node);
+    } else if (key == LogicalKeyboardKey.arrowLeft && _open.contains(node)) {
+      _tap(node);
+    } else {
+      return KeyEventResult.ignored;
+    }
+    return KeyEventResult.handled;
+  }
+
+  Widget _row(FmsBranch node, int deep) {
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final bool folder = node.children != null;
+    final bool open = _open.contains(node);
+    final bool on = !folder && node.label == _selected;
+    final Color ink = on ? c.onPrimaryContainer : c.onSurface;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          expanded: folder ? open : null,
+          selected: on,
+          child: Focus(
+            canRequestFocus: false,
+            onKeyEvent: (FocusNode _, KeyEvent event) => _key(node, event),
+            child: Material(
+              color: on ? c.primaryContainer : Colors.transparent,
+              borderRadius: BorderRadius.circular(_fms.buttonRadius),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () => _tap(node),
+                child: SizedBox(
+                  height: _fms.buttonHeight - _fms.by(12, 10),
+                  child: Row(
+                    children: [
+                      for (int i = 0; i < deep; i++)
+                        Container(
+                          width: _fms.line,
+                          margin: EdgeInsets.only(
+                            left: 18,
+                            right: 4 - _fms.line,
+                          ),
+                          color: c.outlineVariant,
+                        ),
+                      const SizedBox(width: 8),
+                      AnimatedSwitcher(
+                        duration: _fms.duration,
+                        switchInCurve: _fms.spring,
+                        switchOutCurve: const Threshold(0.99),
+                        transitionBuilder:
+                            (Widget child, Animation<double> a) =>
+                                ScaleTransition(
+                                  scale: Tween<double>(
+                                    begin: _fms.by(0.6, 0.95),
+                                    end: 1,
+                                  ).animate(a),
+                                  child: child,
+                                ),
+                        child: Icon(
+                          !folder
+                              ? Icons.insert_drive_file_outlined
+                              : open
+                              ? Icons.folder_open_outlined
+                              : Icons.folder_outlined,
+                          key: ValueKey<bool>(open),
+                          size: _fms.by(20, 17),
+                          color: ink,
+                        ),
+                      ),
+                      const SizedBox(width: 9),
+                      Expanded(
+                        child: Text(
+                          node.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: ink,
+                            fontSize: _fms.by(_fms.text, _fms.text - 1),
+                            fontWeight: on
+                                ? _fms.by(_fms.bold, _fms.semi)
+                                : _fms.by(_fms.semi, FontWeight.w400),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        AnimatedSize(
+          duration: _fms.time(300),
+          curve: Curves.easeOutCubic,
+          alignment: Alignment.topCenter,
+          child: open
+              ? Column(
+                  children: [
+                    for (final FmsBranch child in node.children!)
+                      _row(child, deep + 1),
+                  ],
+                )
+              : const SizedBox(width: double.infinity),
+        ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [for (final FmsBranch node in widget.nodes) _row(node, 0)],
+  );
+}
+
+/// Satu kolom di [FmsDataTable].
+@immutable
+class FmsColumn {
+  const FmsColumn(
+    this.key,
+    this.label, {
+    this.numeric = false,
+    this.filter = false,
+    this.format,
+  });
+
+  /// Kunci nilainya di setiap baris.
+  final String key;
+  final String label;
+  final bool numeric;
+
+  /// Menambah pilihan filter dan menampilkan nilainya sebagai status.
+  final bool filter;
+  final String Function(Object? value)? format;
+}
+
+/// Permintaan ke server: halaman, urutan, pencarian, dan filter yang berlaku.
+@immutable
+class FmsTableQuery {
+  const FmsTableQuery({
+    required this.page,
+    required this.size,
+    required this.search,
+    required this.filters,
+    this.sort,
+    this.ascending = true,
+  });
+
+  final int page;
+  final int size;
+  final String search;
+  final Map<String, Object> filters;
+  final String? sort;
+  final bool ascending;
+}
+
+/// Jawaban server: baris untuk satu halaman, dan jumlah seluruhnya.
+@immutable
+class FmsTablePage {
+  const FmsTablePage(this.rows, this.total);
+
+  final List<Map<String, Object?>> rows;
+  final int total;
+}
+
+/// Tabel dengan pencarian, filter, urutan, halaman, dan pilih banyak.
+///
+/// Kolom pertama menjadi penanda baris, dan tetap terlihat saat tabel digeser.
+class FmsDataTable extends StatefulWidget {
+  const FmsDataTable({
+    super.key,
+    required this.title,
+    required this.columns,
+    this.rows = const [],
+    this.pageSize = 10,
+    this.tones = const {},
+    this.bulkActions = const {},
+    this.onQuery,
+    this.radius,
+  });
+
+  final String title;
+  final List<FmsColumn> columns;
+  final List<Map<String, Object?>> rows;
+  final int pageSize;
+
+  /// Warna untuk nilai di kolom filter, misalnya `{'Lunas': FmsTone.ok}`.
+  final Map<Object, FmsTone> tones;
+
+  /// Aksi untuk baris terpilih. Kosong berarti baris tidak bisa dipilih.
+  final Map<String, void Function(Set<Object?> ids)> bulkActions;
+
+  /// Mengambil data dari server. Kalau diisi, [rows] hanya dipakai untuk isi filter.
+  final Future<FmsTablePage> Function(FmsTableQuery query)? onQuery;
+  final double? radius;
+
+  @override
+  State<FmsDataTable> createState() => _FmsDataTableState();
+}
+
+class _FmsDataTableState extends State<FmsDataTable> {
+  FmsTokens get _fms => FmsTokens.of(context);
+
+  final TextEditingController _find = TextEditingController();
+  final Map<String, Object> _filters = {};
+  final Set<Object?> _picked = {};
+  String? _sort;
+  bool _up = true;
+  int _page = 0;
+  String? _menu; // the filter that is open
+  FmsTablePage? _answer;
+  bool _busy = false;
+  bool _failed = false;
+  int _ask = 0;
+
+  bool get _pickable => widget.bulkActions.isNotEmpty;
+  Object? _id(Map<String, Object?> row) => row[widget.columns.first.key];
+
+  @override
+  void initState() {
+    super.initState();
+    _load(wait: Duration.zero);
+  }
+
+  @override
+  void dispose() {
+    _find.dispose();
+    super.dispose();
+  }
+
+  String _show(FmsColumn column, Object? value) =>
+      column.format?.call(value) ??
+      (value is num
+          ? _fms.number(value, decimals: value is int ? 0 : 2)
+          : '${value ?? ''}');
+
+  Future<void> _load({
+    Duration wait = const Duration(milliseconds: 250),
+    bool first = true,
+  }) async {
+    if (first) _page = 0;
+    if (widget.onQuery == null) return;
+    final int mine = ++_ask;
+    await Future<void>.delayed(wait);
+    if (!mounted || mine != _ask) return; // a newer question took over
+    setState(() {
+      _busy = true;
+      _failed = false;
+    });
+    FmsTablePage? answer;
+    try {
+      answer = await widget.onQuery!(
+        FmsTableQuery(
+          page: _page,
+          size: widget.pageSize,
+          search: _find.text.trim(),
+          filters: {..._filters},
+          sort: _sort,
+          ascending: _up,
+        ),
+      );
+    } on Object {
+      answer = null;
+    }
+    if (!mounted || mine != _ask) return;
+    setState(() {
+      _busy = false;
+      _failed = answer == null;
+      _answer = answer ?? const FmsTablePage([], 0);
+    });
+  }
+
+  FmsTablePage _shown() {
+    if (widget.onQuery != null) return _answer ?? const FmsTablePage([], 0);
+    final String query = _find.text.trim().toLowerCase();
+    final List<Map<String, Object?>> rows = [
+      for (final Map<String, Object?> row in widget.rows)
+        if (_filters.entries.every(
+              (MapEntry<String, Object> f) => row[f.key] == f.value,
+            ) &&
+            widget.columns.any(
+              (FmsColumn c) =>
+                  _show(c, row[c.key]).toLowerCase().contains(query),
+            ))
+          row,
+    ];
+    final String? sort = _sort;
+    if (sort != null) {
+      rows.sort((Map<String, Object?> a, Map<String, Object?> b) {
+        final Object? x = a[sort];
+        final Object? y = b[sort];
+        final int order = x is num && y is num
+            ? x.compareTo(y)
+            : x is DateTime && y is DateTime
+            ? x.compareTo(y)
+            : '$x'.toLowerCase().compareTo('$y'.toLowerCase());
+        return _up ? order : -order;
+      });
+    }
+    final int from = _page * widget.pageSize;
+    return FmsTablePage(
+      rows.skip(from).take(widget.pageSize).toList(),
+      rows.length,
+    );
+  }
+
+  void _order(String key) {
+    setState(() {
+      // Up, down, then back to the original order.
+      if (_sort != key) {
+        _sort = key;
+        _up = true;
+      } else if (_up) {
+        _up = false;
+      } else {
+        _sort = null;
+      }
+    });
+    _load(wait: Duration.zero);
+  }
+
+  Widget _filter(FmsColumn column) {
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final Object? now = _filters[column.key];
+    final String all =
+        '${_fms.say('Semua', 'All')} ${column.label.toLowerCase()}';
+    void pick(Object? value) {
+      setState(() {
+        value == null
+            ? _filters.remove(column.key)
+            : _filters[column.key] = value;
+        _menu = null;
+      });
+      _load(wait: Duration.zero);
+    }
+
+    return FmsPopover(
+      open: _menu == column.key,
+      width: 180,
+      onClose: () => setState(() => _menu = null),
+      panel: (BuildContext context) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          FmsRow(
+            selected: now == null,
+            onTap: () => pick(null),
+            child: Text(all),
+          ),
+          for (final Object value in {
+            for (final Map<String, Object?> row in widget.rows)
+              if (row[column.key] != null) row[column.key]!,
+          })
+            FmsRow(
+              selected: now == value,
+              onTap: () => pick(value),
+              child: Text(_show(column, value)),
+            ),
+        ],
+      ),
+      child: Semantics(
+        button: true,
+        label: column.label,
+        child: Material(
+          color: _fms.field(c),
+          clipBehavior: Clip.antiAlias,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(_fms.fieldRadius),
+            side: _fms.fieldSide(c),
+          ),
+          child: InkWell(
+            onTap: () => setState(() => _menu = column.key),
+            child: Container(
+              height: _fms.buttonHeight - 6,
+              padding: const EdgeInsets.only(left: 12, right: 6),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    now == null ? all : _show(column, now),
+                    style: TextStyle(
+                      color: c.onSurface,
+                      fontSize: _fms.by(_fms.text, _fms.text - 1),
+                    ),
+                  ),
+                  Icon(
+                    Icons.arrow_drop_down_rounded,
+                    size: 22,
+                    color: c.onSurfaceVariant,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _head(FmsColumn column) {
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final bool on = _sort == column.key;
+    final List<Widget> parts = [
+      Text(
+        column.label,
+        style: TextStyle(
+          color: on ? c.onSurface : c.onSurfaceVariant,
+          fontSize: _fms.text - 2,
+          fontWeight: _fms.by(_fms.bold, _fms.semi),
+        ),
+      ),
+      const SizedBox(width: 4),
+      AnimatedOpacity(
+        opacity: on ? 1 : 0,
+        duration: _fms.time(150),
+        child: AnimatedRotation(
+          turns: _up ? 0 : 0.5,
+          duration: _fms.time(300),
+          child: Icon(Icons.arrow_upward_rounded, size: 15, color: c.onSurface),
+        ),
+      ),
+    ];
+    return Semantics(
+      button: true,
+      label: on
+          ? (_up
+                ? _fms.say('urut naik', 'sorted ascending')
+                : _fms.say('urut turun', 'sorted descending'))
+          : null,
+      child: InkWell(
+        onTap: () => _order(column.key),
+        child: Container(
+          height: _fms.cellHeight - 6,
+          padding: EdgeInsets.symmetric(horizontal: _fms.cellPad),
+          child: Row(
+            mainAxisAlignment: column.numeric
+                ? MainAxisAlignment.end
+                : MainAxisAlignment.start,
+            children: column.numeric ? parts.reversed.toList() : parts,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _cell(
+    FmsColumn column,
+    Map<String, Object?> row, {
+    bool first = false,
+  }) {
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final Object? value = row[column.key];
+    final String text = _show(column, value);
+    final FmsTone tone = widget.tones[value] ?? FmsTone.muted;
+    return Container(
+      height: _fms.cellHeight,
+      padding: EdgeInsets.symmetric(horizontal: _fms.cellPad),
+      alignment: column.numeric ? Alignment.centerRight : Alignment.centerLeft,
+      child: column.filter
+          ? Container(
+              padding: EdgeInsets.symmetric(
+                horizontal: _fms.by(9, 7),
+                vertical: _fms.by(3, 2),
+              ),
+              decoration: BoxDecoration(
+                color: tone.fill(c),
+                borderRadius: BorderRadius.circular(
+                  _fms.smallRadius.clamp(3, 12),
+                ),
+              ),
+              child: Text(
+                text,
+                style: TextStyle(
+                  color: tone.of(c),
+                  fontSize: _fms.by(_fms.text - 2, _fms.text - 3),
+                  fontWeight: _fms.by(_fms.bold, _fms.semi),
+                ),
+              ),
+            )
+          : Text(
+              text,
+              maxLines: 1,
+              style: TextStyle(
+                color: c.onSurface,
+                fontSize: _fms.by(_fms.text, _fms.text - 1),
+                fontWeight: first ? _fms.by(_fms.bold, _fms.semi) : null,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final FmsTablePage page = _shown();
+    final int pages = (page.total / widget.pageSize).ceil().clamp(1, 1 << 30);
+    final int from = _page * widget.pageSize;
+    final BorderSide line = BorderSide(
+      color: c.outlineVariant,
+      width: _fms.line,
+    );
+    final int on = page.rows
+        .where((Map<String, Object?> row) => _picked.contains(_id(row)))
+        .length;
+
+    BoxDecoration ground(Map<String, Object?> row) => BoxDecoration(
+      color: _picked.contains(_id(row))
+          ? Color.alphaBlend(c.primary.withValues(alpha: 0.11), c.surface)
+          : null,
+      border: Border(top: line),
+    );
+    final BoxDecoration headGround = BoxDecoration(
+      color: c.surfaceContainerHighest,
+    );
+    Widget tick(bool? value, String label, VoidCallback onTap) => Semantics(
+      checked: value ?? false,
+      mixed: value == null ? true : null,
+      label: label,
+      child: InkWell(
+        onTap: onTap,
+        child: SizedBox(
+          height: _fms.cellHeight - 6,
+          width: _fms.control + _fms.cellPad * 2,
+          child: Center(child: FmsTick(value: value)),
+        ),
+      ),
+    );
+
+    final Widget table = LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints box) => Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // The first column stays while the rest scrolls sideways.
+          Container(
+            decoration: BoxDecoration(border: Border(right: line)),
+            child: Table(
+              defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+              columnWidths: {
+                if (_pickable)
+                  0: FixedColumnWidth(_fms.control + _fms.cellPad * 2),
+              },
+              defaultColumnWidth: const IntrinsicColumnWidth(),
+              children: [
+                TableRow(
+                  decoration: headGround,
+                  children: [
+                    if (_pickable)
+                      tick(
+                        on == 0
+                            ? false
+                            : on == page.rows.length
+                            ? true
+                            : null,
+                        _fms.say('Pilih semua', 'Select all'),
+                        () => setState(() {
+                          final Iterable<Object?> ids = page.rows.map(_id);
+                          on == page.rows.length
+                              ? _picked.removeAll(ids)
+                              : _picked.addAll(ids);
+                        }),
+                      ),
+                    _head(widget.columns.first),
+                  ],
+                ),
+                for (final Map<String, Object?> row in page.rows)
+                  TableRow(
+                    decoration: ground(row),
+                    children: [
+                      if (_pickable)
+                        tick(
+                          _picked.contains(_id(row)),
+                          '${_fms.say('Pilih', 'Select')} ${_id(row)}',
+                          () => setState(
+                            () => _picked.contains(_id(row))
+                                ? _picked.remove(_id(row))
+                                : _picked.add(_id(row)),
+                          ),
+                        ),
+                      _cell(widget.columns.first, row, first: true),
+                    ],
+                  ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: LayoutBuilder(
+              builder: (BuildContext context, BoxConstraints rest) =>
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minWidth: rest.maxWidth),
+                      child: Table(
+                        defaultVerticalAlignment:
+                            TableCellVerticalAlignment.middle,
+                        defaultColumnWidth: const IntrinsicColumnWidth(flex: 1),
+                        children: [
+                          TableRow(
+                            decoration: headGround,
+                            children: [
+                              for (final FmsColumn column
+                                  in widget.columns.skip(1))
+                                _head(column),
+                            ],
+                          ),
+                          for (final Map<String, Object?> row in page.rows)
+                            TableRow(
+                              decoration: ground(row),
+                              children: [
+                                for (final FmsColumn column
+                                    in widget.columns.skip(1))
+                                  _cell(column, row),
+                              ],
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    return Material(
+      color: c.surface,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(
+          widget.radius ?? _fms.by(_fms.boxRadius, _fms.radius + 2),
+        ),
+        side: line,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: _fms.cellPad,
+              vertical: 12,
+            ),
+            child: Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text(
+                    widget.title,
+                    style: TextStyle(
+                      color: c.onSurface,
+                      fontSize: _fms.by(_fms.text + 2, _fms.text),
+                      fontWeight: _fms.by(_fms.heavy, _fms.semi),
+                    ),
+                  ),
+                ),
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: [
+                    SizedBox(
+                      width: 180,
+                      child: FmsFindField(
+                        controller: _find,
+                        hint: _fms.say('Cari', 'Search'),
+                        onChanged: (_) {
+                          setState(() => _page = 0);
+                          _load();
+                        },
+                      ),
+                    ),
+                    for (final FmsColumn column in widget.columns)
+                      if (column.filter) _filter(column),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          SizedBox(
+            height: _fms.by(3, 2),
+            child: _busy
+                ? LinearProgressIndicator(
+                    color: c.onPrimaryContainer,
+                    backgroundColor: c.outlineVariant,
+                  )
+                : Center(
+                    child: Container(
+                      height: _fms.line,
+                      color: c.outlineVariant,
+                    ),
+                  ),
+          ),
+          Opacity(opacity: _busy ? 0.45 : 1, child: table),
+          if (page.rows.isEmpty && !_busy)
+            Padding(
+              padding: const EdgeInsets.all(34),
+              child: Text(
+                _failed
+                    ? _fms.say('Data gagal dimuat.', 'Could not load the data.')
+                    : _fms.say(
+                        'Tidak ada baris yang cocok. Ubah pencarian atau filternya.',
+                        'No rows match. Change the search or the filter.',
+                      ),
+                textAlign: TextAlign.center,
+                style: TextStyle(color: c.onSurfaceVariant),
+              ),
+            ),
+          Container(
+            decoration: BoxDecoration(border: Border(top: line)),
+            child: Stack(
+              children: [
+                Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: _fms.cellPad,
+                    vertical: _fms.by(12, 10),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Semantics(
+                          liveRegion: true,
+                          child: Text(
+                            page.total == 0
+                                ? ''
+                                : '${from + 1}\u2013${from + page.rows.length} ${_fms.say('dari', 'of')} ${page.total}',
+                            style: TextStyle(
+                              color: c.onSurfaceVariant,
+                              fontSize: _fms.by(_fms.text - 1, _fms.text - 2),
+                            ),
+                          ),
+                        ),
+                      ),
+                      for (final int step in const [-1, 1])
+                        FmsIconTap(
+                          step < 0
+                              ? Icons.chevron_left_rounded
+                              : Icons.chevron_right_rounded,
+                          label: step < 0
+                              ? _fms.say('Halaman sebelumnya', 'Previous page')
+                              : _fms.say('Halaman berikutnya', 'Next page'),
+                          onTap: _page + step < 0 || _page + step >= pages
+                              ? null
+                              : () {
+                                  setState(() => _page += step);
+                                  _load(wait: Duration.zero, first: false);
+                                },
+                        ),
+                    ],
+                  ),
+                ),
+                // Ticking rows slides the actions over the page buttons.
+                if (_pickable)
+                  Positioned.fill(
+                    child: ClipRect(
+                      child: IgnorePointer(
+                        ignoring: _picked.isEmpty,
+                        child: ExcludeSemantics(
+                          excluding: _picked.isEmpty,
+                          child: AnimatedSlide(
+                            offset: Offset(0, _picked.isEmpty ? 1 : 0),
+                            duration: _fms.time(400),
+                            curve: Curves.easeOutCubic,
+                            child: _bulk(c),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _bulk(ColorScheme c) {
+    Widget button(String text, VoidCallback onTap) => TextButton(
+      onPressed: onTap,
+      style: TextButton.styleFrom(
+        foregroundColor: c.surface,
+        backgroundColor: c.surface.withValues(alpha: 0.16),
+        minimumSize: Size(0, _fms.buttonHeight - 8),
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(_fms.buttonRadius),
+        ),
+        textStyle: TextStyle(
+          fontSize: _fms.by(_fms.text, _fms.text - 1),
+          fontWeight: _fms.by(_fms.bold, _fms.semi),
+        ),
+      ),
+      child: Text(text),
+    );
+    return ColoredBox(
+      color: c.onSurface,
+      child: Padding(
+        padding: EdgeInsets.only(left: _fms.cellPad, right: 10),
+        child: Row(
+          spacing: 8,
+          children: [
+            Expanded(
+              child: Text(
+                '${_picked.length} ${_fms.say('dipilih', 'selected')}',
+                style: TextStyle(
+                  color: c.surface,
+                  fontSize: _fms.text,
+                  fontWeight: _fms.by(_fms.bold, _fms.semi),
+                ),
+              ),
+            ),
+            for (final MapEntry<String, void Function(Set<Object?>)> action
+                in widget.bulkActions.entries)
+              button(action.key, () {
+                action.value({..._picked});
+                setState(_picked.clear);
+              }),
+            FmsIconTap(
+              Icons.close_rounded,
+              label: _fms.say('Batal pilih', 'Clear selection'),
+              color: c.surface,
+              onTap: () => setState(_picked.clear),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Satu kolom di [FmsKanban].
+@immutable
+class FmsKanbanColumn<T> {
+  const FmsKanbanColumn({
+    required this.id,
+    required this.title,
+    required this.cards,
+    this.max,
+  });
+
+  final String id;
+  final String title;
+  final List<T> cards;
+
+  /// Jumlah kartu paling banyak.
+  final int? max;
+}
+
+/// Papan kolom dengan kartu yang bisa diseret, atau dipindah dengan papan ketik.
+class FmsKanban<T extends Object> extends StatefulWidget {
+  const FmsKanban({
+    super.key,
+    required this.columns,
+    required this.cardBuilder,
+    required this.onMoved,
+    this.columnWidth = 200,
+    this.height = 260,
+  });
+
+  final List<FmsKanbanColumn<T>> columns;
+  final Widget Function(BuildContext context, T card) cardBuilder;
+
+  /// Dipanggil dengan kartu, id kolom tujuan, dan urutannya.
+  final void Function(T card, String column, int index) onMoved;
+
+  /// Lebar kolom paling kecil. Kalau muat, kolomnya melebar rata.
+  final double columnWidth;
+  final double height;
+
+  @override
+  State<FmsKanban<T>> createState() => _FmsKanbanState<T>();
+}
+
+class _FmsKanbanState<T extends Object> extends State<FmsKanban<T>> {
+  FmsTokens get _fms => FmsTokens.of(context);
+
+  late List<List<T>> _cards = _copy();
+  final Map<T, GlobalKey> _keys = {};
+  T? _dragged;
+  (int, int)? _gap; // column and index where the card would land
+  T? _held; // the card that is moved with the keyboard
+  (int, int)? _from;
+
+  List<List<T>> _copy() => [
+    for (final FmsKanbanColumn<T> column in widget.columns) [...column.cards],
+  ];
+
+  @override
+  void didUpdateWidget(FmsKanban<T> old) {
+    super.didUpdateWidget(old);
+    if (!identical(widget.columns, old.columns)) _cards = _copy();
+  }
+
+  (int, int) _place(T card) {
+    final int column = _cards.indexWhere((List<T> list) => list.contains(card));
+    return (column, _cards[column].indexOf(card));
+  }
+
+  bool _full(int column, T card) {
+    final int? max = widget.columns[column].max;
+    return max != null &&
+        !_cards[column].contains(card) &&
+        _cards[column].length >= max;
+  }
+
+  void _put(T card, int column, int index) {
+    final (int a, int i) = _place(card);
+    setState(() {
+      _cards[a].removeAt(i);
+      _cards[column].insert(index.clamp(0, _cards[column].length), card);
+    });
+  }
+
+  /// The slot under a dragged card: before the first card whose middle is lower.
+  int _slot(int column, double y, T card) {
+    int index = 0;
+    for (final T other in _cards[column]) {
+      if (other == card) continue;
+      final RenderObject? box = _keys[other]?.currentContext
+          ?.findRenderObject();
+      if (box is RenderBox &&
+          y < box.localToGlobal(box.size.center(Offset.zero)).dy) {
+        return index;
+      }
+      index++;
+    }
+    return index;
+  }
+
+  KeyEventResult _key(T card, KeyEvent event) {
+    if (event is! KeyDownEvent) return KeyEventResult.ignored;
+    final LogicalKeyboardKey key = event.logicalKey;
+    if (key == LogicalKeyboardKey.space || key == LogicalKeyboardKey.enter) {
+      if (_held == null) {
+        setState(() {
+          _held = card;
+          _from = _place(card);
+        });
+      } else {
+        final (int column, int index) = _place(card);
+        setState(() => _held = null);
+        if (_from != (column, index)) {
+          widget.onMoved(card, widget.columns[column].id, index);
+        }
+      }
+      return KeyEventResult.handled;
+    }
+    if (_held != card) return KeyEventResult.ignored;
+    final (int column, int index) = _place(card);
+    if (key == LogicalKeyboardKey.escape) {
+      _put(card, _from!.$1, _from!.$2);
+      setState(() => _held = null);
+    } else if (key == LogicalKeyboardKey.arrowUp) {
+      if (index > 0) _put(card, column, index - 1);
+    } else if (key == LogicalKeyboardKey.arrowDown) {
+      _put(card, column, index + 1);
+    } else if (key == LogicalKeyboardKey.arrowLeft ||
+        key == LogicalKeyboardKey.arrowRight) {
+      final int to = column + (key == LogicalKeyboardKey.arrowLeft ? -1 : 1);
+      if (to >= 0 && to < _cards.length && !_full(to, card)) {
+        _put(card, to, index);
+      }
+    } else {
+      return KeyEventResult.ignored;
+    }
+    return KeyEventResult.handled;
+  }
+
+  Widget _face(T card, {bool lifted = false}) {
+    final ColorScheme c = Theme.of(context).colorScheme;
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.symmetric(
+        horizontal: _fms.by(13, 11),
+        vertical: _fms.by(12, 9),
+      ),
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(_fms.radius),
+        border: Border.all(
+          color: lifted ? c.onPrimaryContainer : c.outlineVariant,
+          width: _fms.line,
+        ),
+        boxShadow: lifted ? _fms.lift(0.7) : null,
+      ),
+      child: DefaultTextStyle.merge(
+        style: TextStyle(
+          color: c.onSurface,
+          fontSize: _fms.by(_fms.text, _fms.text - 1),
+          fontWeight: _fms.by(_fms.bold, _fms.semi),
+        ),
+        child: widget.cardBuilder(context, card),
+      ),
+    );
+  }
+
+  Widget _card(T card, double width) {
+    final (int column, int index) = _place(card);
+    final Widget face = _face(card, lifted: _held == card);
+    final Widget feedback = SizedBox(
+      width: width,
+      child: Transform.rotate(
+        angle: _fms.by(0.05, 0),
+        child: Material(
+          type: MaterialType.transparency,
+          child: _face(card, lifted: true),
+        ),
+      ),
+    );
+    void start() => setState(() {
+      _dragged = card;
+      _gap = (column, index);
+    });
+    void end(DraggableDetails _) => setState(() {
+      _dragged = null;
+      _gap = null;
+    });
+    final Widget away = Opacity(opacity: 0.25, child: face);
+    // A finger holds first, so the board can still be scrolled.
+    final bool touch =
+        defaultTargetPlatform == TargetPlatform.android ||
+        defaultTargetPlatform == TargetPlatform.iOS;
+    return Padding(
+      key: _keys.putIfAbsent(card, GlobalKey.new),
+      padding: EdgeInsets.only(bottom: _fms.by(7, 6)),
+      child: Focus(
+        onKeyEvent: (FocusNode _, KeyEvent event) => _key(card, event),
+        child: Builder(
+          builder: (BuildContext context) => Semantics(
+            customSemanticsActions: {
+              for (int i = 0; i < widget.columns.length; i++)
+                if (i != column && !_full(i, card))
+                  CustomSemanticsAction(
+                    label:
+                        '${_fms.say('Pindahkan ke', 'Move to')} ${widget.columns[i].title}',
+                  ): () {
+                    _put(card, i, _cards[i].length);
+                    widget.onMoved(
+                      card,
+                      widget.columns[i].id,
+                      _cards[i].length - 1,
+                    );
+                  },
+            },
+            child: DecoratedBox(
+              position: DecorationPosition.foreground,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(_fms.radius),
+                border: Focus.of(context).hasPrimaryFocus
+                    ? Border.all(
+                        color: Theme.of(context).colorScheme.onPrimaryContainer,
+                        width: 2,
+                      )
+                    : null,
+              ),
+              child: touch
+                  ? LongPressDraggable<T>(
+                      data: card,
+                      delay: const Duration(milliseconds: 260),
+                      feedback: feedback,
+                      childWhenDragging: away,
+                      onDragStarted: start,
+                      onDragEnd: end,
+                      child: face,
+                    )
+                  : Draggable<T>(
+                      data: card,
+                      feedback: feedback,
+                      childWhenDragging: away,
+                      onDragStarted: start,
+                      onDragEnd: end,
+                      child: MouseRegion(
+                        cursor: SystemMouseCursors.grab,
+                        child: face,
+                      ),
+                    ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _column(int at, double width) {
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final FmsKanbanColumn<T> column = widget.columns[at];
+    final bool over = _gap?.$1 == at && _dragged != null;
+    final List<T> cards = _cards[at];
+    int shown = 0; // the dragged card itself does not count
+    return DragTarget<T>(
+      onWillAcceptWithDetails: (DragTargetDetails<T> d) => !_full(at, d.data),
+      onMove: (DragTargetDetails<T> d) {
+        final (int, int) gap = (at, _slot(at, d.offset.dy + 24, d.data));
+        if (gap != _gap && !_full(at, d.data)) setState(() => _gap = gap);
+      },
+      onAcceptWithDetails: (DragTargetDetails<T> d) {
+        final int index = _slot(at, d.offset.dy + 24, d.data);
+        final (int, int) from = _place(d.data);
+        _put(d.data, at, index);
+        if (from != (at, index)) widget.onMoved(d.data, column.id, index);
+      },
+      builder: (BuildContext context, List<T?> candidates, List<Object?> _) =>
+          AnimatedContainer(
+            duration: _fms.time(200),
+            width: width,
+            padding: EdgeInsets.all(_fms.by(6, 5)),
+            decoration: BoxDecoration(
+              color: c.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(
+                _fms.by(_fms.boxRadius, _fms.radius + 2),
+              ),
+              border: Border.all(
+                color: over ? c.onPrimaryContainer : Colors.transparent,
+                width: 2,
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(9, 7, 9, 9),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          column.title,
+                          style: TextStyle(
+                            color: c.onSurface,
+                            fontSize: _fms.by(_fms.text, _fms.text - 1),
+                            fontWeight: _fms.by(_fms.heavy, _fms.semi),
+                          ),
+                        ),
+                      ),
+                      Text(
+                        column.max == null
+                            ? '${cards.length}'
+                            : '${cards.length}/${column.max}',
+                        style: TextStyle(
+                          color: c.onSurfaceVariant,
+                          fontSize: _fms.text - 2,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: ListView(
+                    padding: EdgeInsets.zero,
+                    children: [
+                      for (final T card in cards) ...[
+                        if (card != _dragged && over && _gap!.$2 == shown++)
+                          _slotMark(),
+                        _card(card, width - 16),
+                      ],
+                      if (over && _gap!.$2 >= shown) _slotMark(),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+    );
+  }
+
+  Widget _slotMark() => TweenAnimationBuilder<double>(
+    tween: Tween<double>(begin: 0, end: 1),
+    duration: _fms.time(220),
+    curve: Curves.easeOut,
+    builder: (BuildContext context, double t, Widget? child) => Container(
+      height: 6 * t,
+      margin: EdgeInsets.only(bottom: 6 * t),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.primary,
+        borderRadius: BorderRadius.circular(3),
+      ),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    const double gap = 12;
+    return SizedBox(
+      height: widget.height,
+      child: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints box) {
+          final int n = widget.columns.length;
+          final double even = (box.maxWidth - gap * (n - 1)) / n;
+          final double width = even > widget.columnWidth
+              ? even
+              : widget.columnWidth;
+          return ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: n,
+            separatorBuilder: (BuildContext context, int i) =>
+                const SizedBox(width: gap),
+            itemBuilder: (BuildContext context, int i) => _column(i, width),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Satu acara di [FmsEventCalendar].
+@immutable
+class FmsEvent {
+  const FmsEvent(
+    this.title,
+    this.start, {
+    this.end,
+    this.time,
+    this.tone = FmsTone.brand,
+  });
+
+  final String title;
+  final DateTime start;
+
+  /// Hari terakhir, kalau lebih dari sehari.
+  final DateTime? end;
+  final String? time;
+  final FmsTone tone;
+
+  bool covers(DateTime day) =>
+      !day.isBefore(FmsDates.day(start)) &&
+      !day.isAfter(FmsDates.day(end ?? start));
+}
+
+/// Kalender sebulan berisi acara, dengan daftar untuk hari yang dipilih.
+class FmsEventCalendar extends StatefulWidget {
+  const FmsEventCalendar({
+    super.key,
+    required this.events,
+    this.month,
+    this.onDay,
+    this.radius,
+  });
+
+  final List<FmsEvent> events;
+
+  /// Bulan yang pertama tampil. Kosong berarti bulan ini.
+  final DateTime? month;
+  final ValueChanged<DateTime>? onDay;
+  final double? radius;
+
+  @override
+  State<FmsEventCalendar> createState() => _FmsEventCalendarState();
+}
+
+class _FmsEventCalendarState extends State<FmsEventCalendar> {
+  FmsTokens get _fms => FmsTokens.of(context);
+
+  final DateTime _today = FmsDates.day(DateTime.now());
+  late DateTime _month = DateTime(
+    (widget.month ?? _today).year,
+    (widget.month ?? _today).month,
+  );
+  late DateTime _day =
+      _month.year == _today.year && _month.month == _today.month
+      ? _today
+      : _month;
+  int _dir = 1;
+
+  /// Longer events come first, so they keep the same line in every cell.
+  List<FmsEvent> _on(DateTime day) =>
+      widget.events.where((FmsEvent e) => e.covers(day)).toList()
+        ..sort((FmsEvent a, FmsEvent b) {
+          final int long = (b.end == null ? 0 : 1) - (a.end == null ? 0 : 1);
+          return long != 0 ? long : (a.time ?? '').compareTo(b.time ?? '');
+        });
+
+  void _turn(int step) => setState(() {
+    _dir = step;
+    _month = DateTime(_month.year, _month.month + step);
+  });
+
+  void _pick(DateTime day) {
+    setState(() {
+      if (day.month != _month.month) {
+        _dir = day.isBefore(_month) ? -1 : 1;
+        _month = DateTime(day.year, day.month);
+      }
+      _day = day;
+    });
+    widget.onDay?.call(day);
+  }
+
+  Widget _cell(DateTime day, bool narrow) {
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final List<FmsEvent> events = _on(day);
+    final bool out = day.month != _month.month;
+    final bool today = day == _today;
+    final bool on = day == _day;
+    final int room = events.length > 2 ? 1 : 2;
+    final double chip = _fms.by(20, 18);
+    final Widget number = Container(
+      width: _fms.by(26, 23),
+      height: _fms.by(26, 23),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: today ? c.primary : null,
+        borderRadius: BorderRadius.circular(_fms.buttonRadius.clamp(0, 13)),
+      ),
+      child: Text(
+        '${day.day}',
+        textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3),
+        style: TextStyle(
+          color: today
+              ? c.onPrimary
+              : out
+              ? c.onSurfaceVariant
+              : c.onSurface,
+          fontSize: _fms.text - 2,
+          fontWeight: out
+              ? FontWeight.w400
+              : today
+              ? _fms.by(_fms.bold, _fms.semi)
+              : _fms.by(_fms.bold, FontWeight.w400),
+        ),
+      ),
+    );
+
+    Widget bar(FmsEvent event) {
+      final bool first = FmsDates.same(event.start, day);
+      final bool last = FmsDates.same(event.end ?? event.start, day);
+      final Radius round = Radius.circular(_fms.by(6, 3));
+      return Container(
+        height: chip,
+        margin: EdgeInsets.fromLTRB(first ? 4 : 0, 0, last ? 4 : 0, 3),
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        alignment: Alignment.centerLeft,
+        decoration: BoxDecoration(
+          color: event.tone.fill(c),
+          borderRadius: BorderRadius.horizontal(
+            left: first ? round : Radius.zero,
+            right: last ? round : Radius.zero,
+          ),
+        ),
+        child: Text(
+          first || day.weekday == DateTime.monday ? event.title : '',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textScaler: TextScaler.noScaling,
+          style: TextStyle(
+            color: event.tone.of(c),
+            fontSize: _fms.by(_fms.text - 5, _fms.text - 4),
+            height: 1.1,
+            fontWeight: _fms.by(_fms.bold, _fms.semi),
+          ),
+        ),
+      );
+    }
+
+    return Semantics(
+      button: true,
+      selected: on,
+      label: [
+        FmsDates.long(day, _fms),
+        for (final FmsEvent event in events) event.title,
+      ].join(', '),
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: () => _pick(day),
+        child: Container(
+          height: narrow ? 50 : _fms.by(82, 74),
+          padding: const EdgeInsets.only(top: 5),
+          decoration: BoxDecoration(
+            color: on ? c.primaryContainer : null,
+            border: Border(
+              top: BorderSide(color: c.outlineVariant, width: _fms.line),
+            ),
+          ),
+          child: narrow
+              ? Column(
+                  children: [
+                    number,
+                    const SizedBox(height: 4),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      spacing: 2,
+                      children: [
+                        for (final FmsEvent event in events.take(3))
+                          Container(
+                            width: 6,
+                            height: 6,
+                            decoration: BoxDecoration(
+                              color: event.tone.of(c),
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
+                )
+              : ClipRect(
+                  child: OverflowBox(
+                    alignment: Alignment.topLeft,
+                    maxHeight: double.infinity,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Padding(
+                            padding: const EdgeInsets.only(left: 4, bottom: 3),
+                            child: number,
+                          ),
+                        ),
+                        for (final FmsEvent event in events.take(room))
+                          bar(event),
+                        if (events.length > room)
+                          Padding(
+                            padding: const EdgeInsets.only(left: 9),
+                            child: Text(
+                              '+${events.length - room} ${_fms.say('lagi', 'more')}',
+                              textScaler: TextScaler.noScaling,
+                              style: TextStyle(
+                                color: c.onSurfaceVariant,
+                                fontSize: _fms.text - 5,
+                                fontWeight: _fms.semi,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final int blanks = _month.weekday - 1;
+    final int count = DateUtils.getDaysInMonth(_month.year, _month.month);
+    final int weeks = ((blanks + count) / 7).ceil();
+    final List<FmsEvent> chosen = _on(_day);
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints box) {
+        final bool narrow = box.maxWidth < 520;
+        final Widget grid = Column(
+          key: ValueKey<DateTime>(_month),
+          children: [
+            Row(
+              children: [
+                for (final String name in FmsDates.week(_fms))
+                  Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(narrow ? 0 : 9, 7, 0, 6),
+                      child: Text(
+                        name,
+                        textAlign: narrow ? TextAlign.center : TextAlign.start,
+                        style: TextStyle(
+                          color: c.onSurfaceVariant,
+                          fontSize: _fms.text - 3,
+                          fontWeight: _fms.semi,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            for (int week = 0; week < weeks; week++)
+              Row(
+                children: [
+                  for (int d = 0; d < 7; d++)
+                    Expanded(
+                      child: _cell(
+                        DateTime(
+                          _month.year,
+                          _month.month,
+                          week * 7 + d - blanks + 1,
+                        ),
+                        narrow,
+                      ),
+                    ),
+                ],
+              ),
+          ],
+        );
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    liveRegion: true,
+                    child: Text(
+                      '${FmsDates.months(_fms)[_month.month - 1]} ${_month.year}',
+                      style: TextStyle(
+                        color: c.onSurface,
+                        fontSize: _fms.font(21),
+                        fontWeight: _fms.by(_fms.heavy, _fms.semi),
+                      ),
+                    ),
+                  ),
+                ),
+                FmsTextTap(
+                  _fms.say('Hari ini', 'Today'),
+                  color: c.onSurface,
+                  onTap: () => _pick(_today),
+                ),
+                FmsIconTap(
+                  Icons.chevron_left_rounded,
+                  label: _fms.say('Bulan sebelumnya', 'Previous month'),
+                  color: c.onSurface,
+                  onTap: () => _turn(-1),
+                ),
+                FmsIconTap(
+                  Icons.chevron_right_rounded,
+                  label: _fms.say('Bulan berikutnya', 'Next month'),
+                  color: c.onSurface,
+                  onTap: () => _turn(1),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Material(
+              color: c.surface,
+              clipBehavior: Clip.antiAlias,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(
+                  widget.radius ?? _fms.by(_fms.boxRadius, _fms.radius + 2),
+                ),
+                side: BorderSide(color: c.outlineVariant, width: _fms.line),
+              ),
+              child: AnimatedSize(
+                duration: _fms.time(260),
+                alignment: Alignment.topCenter,
+                child: AnimatedSwitcher(
+                  duration: _fms.time(300),
+                  layoutBuilder: (Widget? now, List<Widget> old) =>
+                      now ?? const SizedBox.shrink(),
+                  transitionBuilder: (Widget child, Animation<double> a) =>
+                      FadeTransition(
+                        opacity: a,
+                        child: SlideTransition(
+                          position: Tween<Offset>(
+                            begin: Offset(_fms.by(0.08, 0.02) * _dir, 0),
+                            end: Offset.zero,
+                          ).animate(a),
+                          child: child,
+                        ),
+                      ),
+                  child: grid,
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
+            Text(
+              FmsDates.long(_day, _fms),
+              style: TextStyle(
+                color: c.onSurface,
+                fontSize: _fms.by(_fms.text, _fms.text - 1),
+                fontWeight: _fms.by(_fms.bold, _fms.semi),
+              ),
+            ),
+            const SizedBox(height: 4),
+            if (chosen.isEmpty)
+              Text(
+                _fms.say('Tidak ada acara.', 'Nothing planned.'),
+                style: TextStyle(
+                  color: c.onSurfaceVariant,
+                  fontSize: _fms.text - 2,
+                ),
+              ),
+            for (final FmsEvent event in chosen)
+              SizedBox(
+                height: _fms.by(36, 30),
+                child: Row(
+                  children: [
+                    Container(
+                      width: _fms.by(5, 3),
+                      height: _fms.by(21, 17),
+                      decoration: BoxDecoration(
+                        color: event.tone.of(c),
+                        borderRadius: BorderRadius.circular(3),
+                      ),
+                    ),
+                    const SizedBox(width: 11),
+                    SizedBox(
+                      width: 92,
+                      child: Text(
+                        event.time ?? _fms.say('Seharian', 'All day'),
+                        style: TextStyle(
+                          color: c.onSurfaceVariant,
+                          fontSize: _fms.text - 2,
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: Text(
+                        event.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: c.onSurface,
+                          fontSize: _fms.by(_fms.text, _fms.text - 1),
+                          fontWeight: _fms.by(_fms.semi, FontWeight.w400),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Grafik garis dengan pembanding periode lalu. Geser untuk membaca angkanya.
+class FmsLineChart extends StatefulWidget {
+  const FmsLineChart({
+    super.key,
+    required this.title,
+    required this.labels,
+    required this.values,
+    this.compare,
+    this.names = const ['', ''],
+    this.format,
+    this.height = 210,
+  });
+
+  final String title;
+  final List<String> labels;
+  final List<double> values;
+
+  /// Garis pembanding, sepanjang [values].
+  final List<double>? compare;
+
+  /// Nama garis utama dan pembandingnya.
+  final List<String> names;
+  final String Function(double value)? format;
+  final double height;
+
+  @override
+  State<FmsLineChart> createState() => _FmsLineChartState();
+}
+
+class _FmsLineChartState extends State<FmsLineChart>
+    with TickerProviderStateMixin {
+  FmsTokens get _fms => FmsTokens.of(context);
+
+  late final AnimationController _draw = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1000),
+  );
+  late final AnimationController _move = AnimationController.unbounded(
+    vsync: this,
+    value: widget.values.length - 1,
+  );
+  final FocusNode _focus = FocusNode();
+  late int _at = widget.values.length - 1;
+  bool _reading = false;
+
+  String _text(double v) => widget.format?.call(v) ?? _fms.number(v);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_draw.isAnimating || _draw.isCompleted) return;
+    MediaQuery.disableAnimationsOf(context) ? _draw.value = 1 : _draw.forward();
+  }
+
+  @override
+  void dispose() {
+    _draw.dispose();
+    _move.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  void _read(int i, {bool reading = true}) {
+    final int to = i.clamp(0, widget.values.length - 1);
+    if (to == _at && reading == _reading) return;
+    setState(() {
+      _at = to;
+      _reading = reading;
+    });
+    _move.animateTo(
+      to.toDouble(),
+      duration: _fms.lively ? _fms.time(260) : const Duration(milliseconds: 1),
+      curve: _fms.spring,
+    );
+  }
+
+  void _touch(double x, double width) => _read(
+    ((x - _ChartPainter.left) /
+            (width - _ChartPainter.left - _ChartPainter.right) *
+            (widget.values.length - 1))
+        .round(),
+  );
+
+  KeyEventResult _key(FocusNode node, KeyEvent event) {
+    if (event is KeyUpEvent) return KeyEventResult.ignored;
+    final int step = event.logicalKey == LogicalKeyboardKey.arrowRight
+        ? 1
+        : event.logicalKey == LogicalKeyboardKey.arrowLeft
+        ? -1
+        : 0;
+    if (step == 0) return KeyEventResult.ignored;
+    _read(_at + step);
+    return KeyEventResult.handled;
+  }
+
+  Widget _legend(String name, String value, {required bool main}) {
+    final ColorScheme c = Theme.of(context).colorScheme;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 7,
+      children: [
+        CustomPaint(
+          size: const Size(18, 3),
+          painter: _KeyPainter(
+            main ? _fms.by(c.onSurface, c.primary) : c.onSurfaceVariant,
+            main ? _fms.by(3, 2) : 2,
+            dashed: !main,
+          ),
+        ),
+        Text(name, style: TextStyle(color: c.onSurfaceVariant)),
+        Text(
+          value,
+          style: TextStyle(
+            color: c.onSurface,
+            fontWeight: _fms.by(_fms.bold, _fms.semi),
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final double value = widget.values[_at];
+    final double? past = widget.compare?[_at];
+    final double change = past == null || past == 0
+        ? 0
+        : (value / past - 1) * 100;
+    String said(int i) {
+      final int n = i.clamp(0, widget.values.length - 1);
+      return [
+        widget.labels[n],
+        '${widget.names.first} ${_text(widget.values[n])}',
+        if (widget.compare != null)
+          '${widget.names.last} ${_text(widget.compare![n])}',
+      ].join(', ');
+    }
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          widget.title,
+          style: TextStyle(
+            color: c.onSurface,
+            fontSize: _fms.by(_fms.text + 2, _fms.text),
+            fontWeight: _fms.by(_fms.heavy, _fms.semi),
+          ),
+        ),
+        const SizedBox(height: 4),
+        DefaultTextStyle.merge(
+          style: TextStyle(fontSize: _fms.text - 2),
+          child: Wrap(
+            spacing: 18,
+            children: [
+              _legend(widget.names.first, _text(value), main: true),
+              if (past != null)
+                _legend(widget.names.last, _text(past), main: false),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        Semantics(
+          slider: true,
+          label: widget.title,
+          value: said(_at),
+          increasedValue: said(_at + 1),
+          decreasedValue: said(_at - 1),
+          onIncrease: () => _read(_at + 1),
+          onDecrease: () => _read(_at - 1),
+          child: ExcludeSemantics(
+            child: Focus(
+              focusNode: _focus,
+              onKeyEvent: _key,
+              onFocusChange: (bool on) => setState(() => _reading = on),
+              child: LayoutBuilder(
+                builder: (BuildContext context, BoxConstraints box) {
+                  final double width = box.maxWidth;
+                  return MouseRegion(
+                    onHover: (PointerHoverEvent e) =>
+                        _touch(e.localPosition.dx, width),
+                    onExit: (_) =>
+                        _read(widget.values.length - 1, reading: false),
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTapDown: (TapDownDetails d) =>
+                          _touch(d.localPosition.dx, width),
+                      onHorizontalDragUpdate: (DragUpdateDetails d) =>
+                          _touch(d.localPosition.dx, width),
+                      child: AnimatedBuilder(
+                        animation: Listenable.merge([_draw, _move]),
+                        builder: (BuildContext context, Widget? child) =>
+                            CustomPaint(
+                              size: Size(width, widget.height),
+                              painter: _ChartPainter(
+                                labels: widget.labels,
+                                values: widget.values,
+                                compare: widget.compare,
+                                fms: _fms,
+                                colors: c,
+                                drawn: Curves.easeInOut.transform(_draw.value),
+                                at: _move.value,
+                                note: _reading
+                                    ? [
+                                        '${widget.labels[_at]}, ${_text(value)}',
+                                        if (past != null)
+                                          '${change < 0 ? '\u2212' : '+'}${_fms.number(change.abs(), decimals: 1)}% ${_fms.say('dari', 'from')} ${widget.names.last}',
+                                      ]
+                                    : const [],
+                                font: DefaultTextStyle.of(context)
+                                    .style
+                                    .fontFamily,
+                              ),
+                            ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _KeyPainter extends CustomPainter {
+  const _KeyPainter(this.color, this.width, {required this.dashed});
+
+  final Color color;
+  final double width;
+  final bool dashed;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Paint pen = Paint()
+      ..color = color
+      ..strokeWidth = width;
+    final double y = size.height / 2;
+    if (!dashed) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), pen);
+      return;
+    }
+    for (double x = 0; x < size.width; x += 7) {
+      canvas.drawLine(Offset(x, y), Offset(x + 4, y), pen);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_KeyPainter old) => old.color != color;
+}
+
+class _ChartPainter extends CustomPainter {
+  const _ChartPainter({
+    required this.labels,
+    required this.values,
+    required this.compare,
+    required this.fms,
+    required this.colors,
+    required this.drawn,
+    required this.at,
+    required this.note,
+    required this.font,
+  });
+
+  static const double left = 40;
+  static const double right = 12;
+  static const double top = 10;
+  static const double bottom = 26;
+
+  final List<String> labels;
+  final List<double> values;
+  final List<double>? compare;
+  final FmsTokens fms;
+  final ColorScheme colors;
+
+  /// How much of the main line is on screen, from 0 to 1.
+  final double drawn;
+
+  /// Position of the marker. It rests between two points while it moves.
+  final double at;
+  final List<String> note;
+  final String? font;
+
+  /// Round steps for the axis: 1, 2, 2.5 or 5 times a power of ten.
+  double get _step {
+    final double most = [...values, ...?compare].reduce(math.max);
+    final double rough = math.max(most, 1e-9) / 4;
+    final double power = math
+        .pow(10, (math.log(rough) / math.ln10).floor())
+        .toDouble();
+    return [
+      1,
+      2,
+      2.5,
+      5,
+      10,
+    ].map((num n) => n * power).firstWhere((double n) => n >= rough);
+  }
+
+  /// A curve that never swings past its own points (monotone cubic).
+  Path _curve(List<Offset> p) {
+    final List<double> slope = [
+      for (int i = 1; i < p.length; i++)
+        (p[i].dy - p[i - 1].dy) / (p[i].dx - p[i - 1].dx),
+    ];
+    double lean(int i) {
+      if (i == 0) return slope.first;
+      if (i == p.length - 1) return slope.last;
+      final double a = slope[i - 1];
+      final double b = slope[i];
+      return a * b <= 0 ? 0 : 2 * a * b / (a + b);
+    }
+
+    final Path path = Path()..moveTo(p.first.dx, p.first.dy);
+    for (int i = 1; i < p.length; i++) {
+      final double third = (p[i].dx - p[i - 1].dx) / 3;
+      path.cubicTo(
+        p[i - 1].dx + third,
+        p[i - 1].dy + lean(i - 1) * third,
+        p[i].dx - third,
+        p[i].dy - lean(i) * third,
+        p[i].dx,
+        p[i].dy,
+      );
+    }
+    return path;
+  }
+
+  TextPainter _write(
+    String text,
+    Color color, {
+    double? size,
+    FontWeight? bold,
+  }) => TextPainter(
+    text: TextSpan(
+      text: text,
+      style: TextStyle(
+        color: color,
+        fontFamily: font,
+        fontSize: size ?? fms.text - 4,
+        fontWeight: bold,
+      ),
+    ),
+    textDirection: TextDirection.ltr,
+  )..layout();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final double step = _step;
+    final double most = [...values, ...?compare].reduce(math.max);
+    final double high = (most / step).ceil() * step;
+    final double floor = size.height - bottom;
+    double x(double i) =>
+        left + i / math.max(1, values.length - 1) * (size.width - left - right);
+    double y(double v) => floor - v / high * (floor - top);
+
+    final Paint grid = Paint()
+      ..color = colors.outlineVariant
+      ..strokeWidth = 1;
+    for (double mark = 0; mark <= high + step / 2; mark += step) {
+      canvas.drawLine(
+        Offset(left, y(mark)),
+        Offset(size.width - right, y(mark)),
+        grid,
+      );
+      final TextPainter text = _write(
+        fms.number(mark, decimals: step < 1 ? 1 : 0),
+        colors.onSurfaceVariant,
+      );
+      text.paint(
+        canvas,
+        Offset(left - 9 - text.width, y(mark) - text.height / 2),
+      );
+    }
+    final int every = math.max(
+      1,
+      (labels.length / math.max(1, (size.width - left) ~/ 42)).ceil(),
+    );
+    for (int i = labels.length - 1; i >= 0; i -= every) {
+      final TextPainter text = _write(labels[i], colors.onSurfaceVariant);
+      text.paint(
+        canvas,
+        Offset(x(i.toDouble()) - text.width / 2, size.height - text.height),
+      );
+    }
+
+    List<Offset> points(List<double> list) => [
+      for (int i = 0; i < list.length; i++) Offset(x(i.toDouble()), y(list[i])),
+    ];
+    final Color ink = fms.by(colors.onSurface, colors.primary);
+    final Path line = _curve(points(values));
+    canvas.drawPath(
+      Path.from(line)
+        ..lineTo(size.width - right, floor)
+        ..lineTo(left, floor)
+        ..close(),
+      Paint()
+        ..color = colors.primary.withValues(alpha: fms.by(0.24, 0.1) * drawn),
+    );
+    if (compare != null) {
+      final Paint pen = Paint()
+        ..color = colors.onSurfaceVariant
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = fms.by(2, 1.5)
+        ..strokeCap = fms.by(StrokeCap.round, StrokeCap.butt);
+      for (final metric in _curve(points(compare!)).computeMetrics()) {
+        for (double d = 0; d < metric.length; d += fms.by(6, 8)) {
+          canvas.drawPath(metric.extractPath(d, d + fms.by(1, 4)), pen);
+        }
+      }
+    }
+    for (final metric in line.computeMetrics()) {
+      canvas.drawPath(
+        metric.extractPath(0, metric.length * drawn),
+        Paint()
+          ..color = ink
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = fms.by(3, 2)
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round,
+      );
+    }
+    if (drawn < 1) return;
+
+    // The marker, and while reading also a rule with the numbers.
+    final double spot = at.clamp(0, values.length - 1);
+    double between(List<double> list) {
+      final int a = spot.floor();
+      final int b = math.min(a + 1, list.length - 1);
+      return list[a] + (list[b] - list[a]) * (spot - a);
+    }
+
+    final Offset p = Offset(x(spot), y(between(values)));
+    if (note.isNotEmpty) {
+      canvas.drawLine(
+        Offset(p.dx, top),
+        Offset(p.dx, floor),
+        Paint()..color = colors.onSurface.withValues(alpha: 0.5),
+      );
+      if (compare != null) {
+        final Offset q = Offset(p.dx, y(between(compare!)));
+        canvas
+          ..drawCircle(q, 5, Paint()..color = colors.onSurfaceVariant)
+          ..drawCircle(q, 3, Paint()..color = colors.surface);
+      }
+    }
+    final double r = fms.by(7.5, 5);
+    canvas
+      ..drawCircle(p, r, Paint()..color = ink)
+      ..drawCircle(
+        p,
+        r - fms.by(3, 2),
+        Paint()..color = fms.by(colors.primary, colors.surface),
+      );
+    if (note.isEmpty) return;
+    final List<TextPainter> lines = [
+      for (final (int i, String text) in note.indexed)
+        _write(
+          text,
+          colors.surface.withValues(alpha: i == 0 ? 1 : 0.78),
+          size: fms.text - 2,
+          bold: i == 0 ? fms.bold : null,
+        ),
+    ];
+    final double w =
+        lines.map((TextPainter t) => t.width).reduce(math.max) + 24;
+    final double h = lines.fold<double>(
+      16,
+      (double sum, TextPainter t) => sum + t.height,
+    );
+    // Beside the point, on the side with more room.
+    final Offset box = Offset(
+      p.dx > size.width / 2 ? p.dx - w - 16 : p.dx + 16,
+      math.max(0, p.dy - h - 6),
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        box & Size(w, h),
+        Radius.circular(fms.by(fms.buttonRadius, 4)),
+      ),
+      Paint()..color = colors.onSurface,
+    );
+    double down = box.dy + 8;
+    for (final TextPainter text in lines) {
+      text.paint(canvas, Offset(box.dx + 12, down));
+      down += text.height;
+    }
+  }
+
+  @override
+  bool shouldRepaint(_ChartPainter old) => true;
+}
+
+/// Satu potongan di [FmsDonutChart].
+@immutable
+class FmsSlice {
+  const FmsSlice(this.label, this.value);
+
+  final String label;
+  final double value;
+}
+
+/// Pembagian dari satu total. Potongan yang ditunjuk membesar.
+class FmsDonutChart extends StatefulWidget {
+  const FmsDonutChart({
+    super.key,
+    required this.title,
+    required this.slices,
+    this.unit = '',
+    this.size = 160,
+  });
+
+  final String title;
+
+  /// Paling banyak lima, diurutkan dari yang terbesar.
+  final List<FmsSlice> slices;
+  final String unit;
+  final double size;
+
+  @override
+  State<FmsDonutChart> createState() => _FmsDonutChartState();
+}
+
+class _FmsDonutChartState extends State<FmsDonutChart>
+    with SingleTickerProviderStateMixin {
+  FmsTokens get _fms => FmsTokens.of(context);
+
+  late final AnimationController _draw = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 900),
+  );
+  int? _kept; // stays until it is tapped again
+  int? _over;
+
+  double get _total =>
+      widget.slices.fold(0, (double sum, FmsSlice s) => sum + s.value);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_draw.isAnimating || _draw.isCompleted) return;
+    MediaQuery.disableAnimationsOf(context) ? _draw.value = 1 : _draw.forward();
+  }
+
+  @override
+  void dispose() {
+    _draw.dispose();
+    super.dispose();
+  }
+
+  List<Color> _colors(ColorScheme c) {
+    Color mix(Color a, double t) => Color.lerp(c.surface, a, t)!;
+    final Color rest = mix(c.onSurfaceVariant, 0.55);
+    return _fms.corporate
+        ? [
+            c.primary,
+            mix(c.primary, 0.62),
+            mix(c.primary, 0.32),
+            rest,
+            mix(c.onSurface, 0.75),
+          ]
+        : [
+            c.primary,
+            c.onSurface,
+            c.onPrimaryContainer,
+            rest,
+            mix(c.onPrimaryContainer, 0.45),
+          ];
+  }
+
+  int? _hit(Offset at) {
+    final Offset from = at - Offset(widget.size / 2, widget.size / 2);
+    final double r = from.distance / (widget.size / 2);
+    if (r < 0.6 || r > 1.05) return null;
+    double turn =
+        (from.direction + math.pi / 2) % (2 * math.pi) / (2 * math.pi);
+    for (final (int i, FmsSlice slice) in widget.slices.indexed) {
+      turn -= slice.value / _total;
+      if (turn < 0) return i;
+    }
+    return null;
+  }
+
+  void _keep(int? i) => setState(() => _kept = _kept == i ? null : i);
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final List<Color> colors = _colors(c);
+    final int? on = _over ?? _kept;
+    String percent(FmsSlice s) => '${(s.value / _total * 100).round()}%';
+
+    final Widget ring = MouseRegion(
+      onHover: (event) => setState(() => _over = _hit(event.localPosition)),
+      onExit: (_) => setState(() => _over = null),
+      child: GestureDetector(
+        onTapUp: (TapUpDetails d) => _keep(_hit(d.localPosition)),
+        child: SizedBox.square(
+          dimension: widget.size,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              ExcludeSemantics(
+                child: AnimatedBuilder(
+                  animation: _draw,
+                  builder: (BuildContext context, Widget? child) =>
+                      TweenAnimationBuilder<double>(
+                        key: ValueKey<int?>(on),
+                        tween: Tween<double>(begin: 0, end: 1),
+                        duration: _fms.duration,
+                        curve: _fms.spring,
+                        builder:
+                            (BuildContext context, double t, Widget? child) =>
+                                CustomPaint(
+                                  size: Size.square(widget.size),
+                                  painter: _DonutPainter(
+                                    parts: [
+                                      for (final FmsSlice s in widget.slices)
+                                        s.value / _total,
+                                    ],
+                                    colors: colors,
+                                    drawn: _draw.value,
+                                    on: on,
+                                    swell: _fms.by(0.1 * t, 0),
+                                    width: _fms.by(0.3, 0.22),
+                                  ),
+                                ),
+                      ),
+                ),
+              ),
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    on == null
+                        ? _fms.number(_total)
+                        : percent(widget.slices[on]),
+                    style: TextStyle(
+                      color: c.onSurface,
+                      fontSize: _fms.font(28),
+                      height: 1.1,
+                      fontWeight: _fms.by(_fms.heavy, _fms.semi),
+                    ),
+                  ),
+                  Text(
+                    on == null ? widget.unit : widget.slices[on].label,
+                    style: TextStyle(
+                      color: c.onSurfaceVariant,
+                      fontSize: _fms.text - 3,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    final Widget list = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final (int i, FmsSlice slice) in widget.slices.indexed)
+          MouseRegion(
+            onEnter: (_) => setState(() => _over = i),
+            onExit: (_) => setState(() => _over = null),
+            child: MergeSemantics(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: i == on ? c.surfaceContainerHighest : null,
+                  borderRadius: BorderRadius.circular(_fms.buttonRadius),
+                ),
+                child: FmsRow(
+                  height: _fms.buttonHeight - 10,
+                  onTap: () => _keep(i),
+                  leading: Container(
+                    width: _fms.by(13, 10),
+                    height: _fms.by(13, 10),
+                    decoration: BoxDecoration(
+                      color: colors[i % colors.length],
+                      borderRadius: BorderRadius.circular(_fms.by(4, 2)),
+                    ),
+                  ),
+                  trailing: Text(
+                    percent(slice),
+                    style: TextStyle(fontWeight: _fms.by(_fms.bold, _fms.semi)),
+                  ),
+                  child: Text(
+                    slice.label,
+                    style: const TextStyle(fontWeight: FontWeight.w400),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints box) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            widget.title,
+            style: TextStyle(
+              color: c.onSurface,
+              fontSize: _fms.by(_fms.text + 2, _fms.text),
+              fontWeight: _fms.by(_fms.heavy, _fms.semi),
+            ),
+          ),
+          const SizedBox(height: 10),
+          if (box.maxWidth < widget.size + 180) ...[
+            Center(child: ring),
+            const SizedBox(height: 10),
+            list,
+          ] else
+            Row(
+              spacing: 24,
+              children: [
+                ring,
+                Expanded(child: list),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DonutPainter extends CustomPainter {
+  const _DonutPainter({
+    required this.parts,
+    required this.colors,
+    required this.drawn,
+    required this.on,
+    required this.swell,
+    required this.width,
+  });
+
+  final List<double> parts;
+  final List<Color> colors;
+  final double drawn;
+  final int? on;
+  final double swell;
+  final double width;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final double half = size.width / 2;
+    final double thick = half * width;
+    final double r = half - thick / 2 - half * 0.04;
+    const double gap = 0.035;
+    double from = 0;
+    for (final (int i, double part) in parts.indexed) {
+      final double shown = ((drawn - from) / part).clamp(0, 1) * part;
+      if (shown > 0) {
+        canvas.drawArc(
+          Rect.fromCircle(center: Offset(half, half), radius: r),
+          (from * 2 - 0.5) * math.pi + gap / 2,
+          math.max(0.01, shown * 2 * math.pi - gap),
+          false,
+          Paint()
+            ..color = colors[i % colors.length].withValues(
+              alpha: on == null || on == i ? 1 : 0.38,
+            )
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = thick + (on == i ? half * swell : 0),
+        );
+      }
+      from += part;
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DonutPainter old) =>
+      old.drawn != drawn || old.on != on || old.swell != swell;
+}
+
+/// Satu baris di [FmsSortableList].
+@immutable
+class FmsSortItem {
+  const FmsSortItem(this.id, this.title, {this.note});
+
+  final String id;
+  final String title;
+
+  /// Keterangan di kanan.
+  final String? note;
+}
+
+/// Baris yang bisa dipindah dengan ditarik atau dari keyboard.
+class FmsSortableList extends StatefulWidget {
+  const FmsSortableList({
+    super.key,
+    required this.items,
+    this.onChanged,
+    this.maxWidth = 360,
+  });
+
+  final List<FmsSortItem> items;
+
+  /// Daftar id dengan urutan baru.
+  final ValueChanged<List<String>>? onChanged;
+  final double maxWidth;
+
+  @override
+  State<FmsSortableList> createState() => _FmsSortableListState();
+}
+
+class _FmsSortableListState extends State<FmsSortableList> {
+  late List<FmsSortItem> _items = List<FmsSortItem>.of(widget.items);
+  FmsSortItem? _held;
+  double? _top;
+  int _start = 0;
+  bool _byKey = false;
+
+  @override
+  void didUpdateWidget(FmsSortableList old) {
+    super.didUpdateWidget(old);
+    if (old.items != widget.items) _items = List<FmsSortItem>.of(widget.items);
+  }
+
+  void _move(FmsSortItem item, int to) {
+    final int at = to.clamp(0, _items.length - 1);
+    if (_items.indexOf(item) == at) return;
+    setState(() {
+      _items
+        ..remove(item)
+        ..insert(at, item);
+    });
+  }
+
+  void _lift(FmsSortItem item, {bool byKey = false}) => setState(() {
+    _held = item;
+    _byKey = byKey;
+    _start = _items.indexOf(item);
+  });
+
+  void _drop({bool back = false}) {
+    final FmsSortItem? item = _held;
+    if (item == null) return;
+    if (back) _move(item, _start);
+    setState(() {
+      _held = null;
+      _top = null;
+    });
+    if (_items.indexOf(item) != _start) {
+      widget.onChanged?.call([for (final FmsSortItem i in _items) i.id]);
+    }
+  }
+
+  KeyEventResult _key(FmsSortItem item, KeyEvent event) {
+    if (event is KeyUpEvent) return KeyEventResult.ignored;
+    final LogicalKeyboardKey key = event.logicalKey;
+    final bool held = _held == item;
+    if (key == LogicalKeyboardKey.space || key == LogicalKeyboardKey.enter) {
+      held ? _drop() : _lift(item, byKey: true);
+      return KeyEventResult.handled;
+    }
+    if (!held) return KeyEventResult.ignored;
+    if (key == LogicalKeyboardKey.arrowUp) {
+      _move(item, _items.indexOf(item) - 1);
+    }
+    if (key == LogicalKeyboardKey.arrowDown) {
+      _move(item, _items.indexOf(item) + 1);
+    }
+    if (key == LogicalKeyboardKey.escape) _drop(back: true);
+    return KeyEventResult.handled;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final double height = fms.cellHeight + fms.by(6, 0);
+    final double step = height + fms.by(6, 0);
+
+    String place(int at) => fms.say(
+      'posisi ${at + 1} dari ${_items.length}',
+      'position ${at + 1} of ${_items.length}',
+    );
+
+    Widget row(FmsSortItem item, int at) {
+      final bool held = _held == item;
+      return AnimatedPositioned(
+        key: ValueKey<String>(item.id),
+        duration: held && !_byKey ? Duration.zero : fms.time(380),
+        curve: fms.by(const Cubic(0.34, 1.4, 0.64, 1), Curves.easeOut),
+        left: 0,
+        right: 0,
+        top: held && _top != null ? _top : at * step,
+        height: height,
+        child: AnimatedScale(
+          duration: fms.time(200),
+          scale: held && !_byKey && fms.lively ? 1.03 : 1,
+          child: AnimatedContainer(
+            duration: fms.time(180),
+            padding: EdgeInsets.only(left: fms.by(16, 12), right: 4),
+            decoration: BoxDecoration(
+              color: held
+                  ? c.surface
+                  : fms.by(c.surfaceContainerHighest, c.surface),
+              borderRadius: held || !fms.corporate
+                  ? BorderRadius.circular(fms.radius)
+                  : BorderRadius.vertical(
+                      top: Radius.circular(at == 0 ? fms.boxRadius : 0),
+                      bottom: Radius.circular(
+                        at == _items.length - 1 ? fms.boxRadius : 0,
+                      ),
+                    ),
+              border: held || fms.corporate
+                  ? Border.all(color: c.outlineVariant, width: fms.line)
+                  : null,
+              boxShadow: held ? fms.lift() : null,
+            ),
+            child: Row(
+              spacing: 12,
+              children: [
+                SizedBox(
+                  width: fms.text * 1.4,
+                  child: Text(
+                    '${at + 1}',
+                    style: TextStyle(
+                      color: fms.by(c.onPrimaryContainer, c.onSurfaceVariant),
+                      fontSize: fms.by(fms.text, fms.text - 1),
+                      fontWeight: fms.by(fms.heavy, FontWeight.w400),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Text(
+                    item.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: c.onSurface,
+                      fontSize: fms.by(fms.text, fms.text - 1),
+                      fontWeight: fms.by(fms.semi, FontWeight.w400),
+                    ),
+                  ),
+                ),
+                if (item.note != null)
+                  Text(
+                    item.note!,
+                    style: TextStyle(
+                      color: c.onSurfaceVariant,
+                      fontSize: fms.text - 2,
+                    ),
+                  ),
+                Semantics(
+                  button: true,
+                  label: '${fms.say('Pindahkan', 'Move')} ${item.title}',
+                  value: place(at),
+                  increasedValue: at == _items.length - 1
+                      ? null
+                      : place(at + 1),
+                  decreasedValue: at == 0 ? null : place(at - 1),
+                  onIncrease: at == _items.length - 1
+                      ? null
+                      : () {
+                          _lift(item, byKey: true);
+                          _move(item, at + 1);
+                          _drop();
+                        },
+                  onDecrease: at == 0
+                      ? null
+                      : () {
+                          _lift(item, byKey: true);
+                          _move(item, at - 1);
+                          _drop();
+                        },
+                  child: Focus(
+                    onKeyEvent: (FocusNode _, KeyEvent e) => _key(item, e),
+                    onFocusChange: (bool on) {
+                      if (!on && _held == item && _byKey) _drop();
+                    },
+                    child: Builder(
+                      builder: (BuildContext context) => GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onVerticalDragStart: (_) {
+                          _lift(item);
+                          _top = _items.indexOf(item) * step;
+                        },
+                        onVerticalDragUpdate: (DragUpdateDetails d) {
+                          setState(
+                            () => _top = (_top! + d.delta.dy).clamp(
+                              -14,
+                              step * (_items.length - 1) + 14,
+                            ),
+                          );
+                          // The others step aside when their middle is passed.
+                          _move(item, (_top! / step).round());
+                        },
+                        onVerticalDragEnd: (_) => _drop(),
+                        onVerticalDragCancel: _drop,
+                        child: MouseRegion(
+                          cursor: held
+                              ? SystemMouseCursors.grabbing
+                              : SystemMouseCursors.grab,
+                          child: AnimatedContainer(
+                            duration: fms.time(150),
+                            width: fms.by(44, 38),
+                            height: fms.by(44, 38),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(fms.radius),
+                              border: Focus.of(context).hasFocus
+                                  ? Border.all(
+                                      color: c.onPrimaryContainer,
+                                      width: 2,
+                                    )
+                                  : null,
+                            ),
+                            child: Icon(
+                              Icons.drag_indicator_rounded,
+                              size: fms.by(24, 20),
+                              color: held
+                                  ? c.onPrimaryContainer
+                                  : c.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    final List<int> order = [
+      for (int i = 0; i < _items.length; i++)
+        if (_items[i] != _held) i,
+      if (_held != null) _items.indexOf(_held!),
+    ];
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: widget.maxWidth),
+      child: SizedBox(
+        height: step * _items.length - (step - height),
+        child: Stack(
+          clipBehavior: Clip.none,
+          // The one in the hand is painted last, above the rest.
+          children: [for (final int i in order) row(_items[i], i)],
+        ),
+      ),
+    );
+  }
+}
+
+/// Satu orang atau bagian di [FmsOrgChart].
+@immutable
+class FmsPerson {
+  const FmsPerson(
+    this.name,
+    this.role, {
+    this.below = const [],
+    this.shut = false,
+  });
+
+  final String name;
+  final String role;
+  final List<FmsPerson> below;
+
+  /// Terlipat saat mulai.
+  final bool shut;
+
+  /// Banyaknya orang di bawahnya, semua tingkat.
+  int get count => below.fold(0, (int sum, FmsPerson p) => sum + 1 + p.count);
+}
+
+/// Susunan orang dalam bentuk pohon, atau daftar bertingkat kalau tidak muat.
+class FmsOrgChart extends StatefulWidget {
+  const FmsOrgChart({super.key, required this.root, this.cardWidth = 136});
+
+  final FmsPerson root;
+
+  /// Lebar satu kartu di bentuk pohon.
+  final double cardWidth;
+
+  @override
+  State<FmsOrgChart> createState() => _FmsOrgChartState();
+}
+
+class _FmsOrgChartState extends State<FmsOrgChart> {
+  final Map<FmsPerson, bool> _open = {};
+
+  bool _isOpen(FmsPerson p) => p.below.isNotEmpty && (_open[p] ?? !p.shut);
+
+  /// Kartu yang berdampingan di tingkat terlebar.
+  int _width(FmsPerson p) => _isOpen(p)
+      ? p.below.fold(0, (int sum, FmsPerson c) => sum + _width(c))
+      : 1;
+
+  Widget _card(BuildContext context, FmsPerson p, {required bool tree}) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final bool top = p == widget.root;
+    final Color front = top
+        ? fms.by(c.onPrimary, c.onPrimaryContainer)
+        : c.onSurface;
+    return Container(
+      width: tree ? widget.cardWidth : double.infinity,
+      // Room for the circle that hangs over the lower edge.
+      padding: EdgeInsets.fromLTRB(
+        12,
+        10,
+        tree ? 12 : 52,
+        tree && p.below.isNotEmpty ? 18 : 10,
+      ),
+      decoration: BoxDecoration(
+        color: top
+            ? fms.by(c.primary, c.primaryContainer)
+            : fms.by(c.surfaceContainerHighest, c.surface),
+        borderRadius: BorderRadius.circular(fms.radius),
+        border: fms.corporate && !top
+            ? Border.all(color: c.outlineVariant)
+            : null,
+      ),
+      child: Column(
+        crossAxisAlignment: tree
+            ? CrossAxisAlignment.center
+            : CrossAxisAlignment.start,
+        children: [
+          Text(
+            p.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: front,
+              fontSize: fms.text - 1,
+              fontWeight: fms.bold,
+            ),
+          ),
+          Text(
+            p.role,
+            textAlign: tree ? TextAlign.center : TextAlign.start,
+            style: TextStyle(
+              color: top ? front : c.onSurfaceVariant,
+              fontSize: fms.text - fms.by(1, 2),
+              height: 1.35,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _toggle(BuildContext context, FmsPerson p) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final bool open = _isOpen(p);
+    final double size = fms.by(26, 22);
+    return Semantics(
+      button: true,
+      expanded: open,
+      label: fms.say(
+        '${p.name}, ${p.count} orang di bawahnya',
+        '${p.name}, ${p.count} people below',
+      ),
+      excludeSemantics: true,
+      child: Material(
+        color: open ? c.surface : fms.by(c.onSurface, c.primary),
+        shape: StadiumBorder(
+          side: open
+              ? BorderSide(color: fms.edge(c), width: fms.line)
+              : BorderSide.none,
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => setState(() => _open[p] = !open),
+          child: Container(
+            height: size,
+            constraints: BoxConstraints(minWidth: size),
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: Center(
+              widthFactor: 1,
+              child: open
+                  ? Icon(Icons.remove_rounded, size: 16, color: c.onSurface)
+                  : Text(
+                      '${p.count}',
+                      style: TextStyle(
+                        color: fms.by(c.surface, c.onPrimary),
+                        fontSize: 13,
+                        height: 1,
+                        fontWeight: fms.bold,
+                      ),
+                    ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _fresh(Widget child) {
+    final FmsTokens fms = FmsTokens.of(context);
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0, end: 1),
+      duration: fms.time(420),
+      curve: fms.spring,
+      builder: (BuildContext context, double t, Widget? child) => Opacity(
+        opacity: t.clamp(0, 1),
+        child: Transform.translate(
+          offset: Offset(0, fms.lively ? -26 * (1 - t) : 0),
+          child: child,
+        ),
+      ),
+      child: child,
+    );
+  }
+
+  Widget _tree(BuildContext context, FmsPerson p) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final Color line = fms.by(
+      fms.edge(Theme.of(context).colorScheme),
+      Theme.of(context).colorScheme.outlineVariant,
+    );
+    final bool open = _isOpen(p);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (p.below.isEmpty)
+          _card(context, p, tree: true)
+        else
+          Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.bottomCenter,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(bottom: 13),
+                child: _card(context, p, tree: true),
+              ),
+              _toggle(context, p),
+            ],
+          ),
+        if (open) ...[
+          Container(width: fms.line, height: 12, color: line),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (int i = 0; i < p.below.length; i++)
+                // Each child draws its own half of the bar above it.
+                CustomPaint(
+                  painter: _BranchPainter(
+                    color: line,
+                    width: fms.line,
+                    first: i == 0,
+                    last: i == p.below.length - 1,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(5, 13, 5, 0),
+                    child: _fresh(_tree(context, p.below[i])),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _list(BuildContext context, FmsPerson p) {
+    final ColorScheme c = Theme.of(context).colorScheme;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Stack(
+          alignment: Alignment.centerRight,
+          children: [
+            _card(context, p, tree: false),
+            if (p.below.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(right: 12),
+                child: _toggle(context, p),
+              ),
+          ],
+        ),
+        if (_isOpen(p))
+          Container(
+            margin: const EdgeInsets.only(left: 20, top: 8),
+            padding: const EdgeInsets.only(left: 16),
+            decoration: BoxDecoration(
+              border: Border(
+                left: BorderSide(
+                  color: c.outlineVariant,
+                  width: FmsTokens.of(context).line,
+                ),
+              ),
+            ),
+            child: Column(
+              spacing: 8,
+              children: [
+                for (final FmsPerson child in p.below)
+                  _fresh(_list(context, child)),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (BuildContext context, BoxConstraints box) =>
+        _width(widget.root) * (widget.cardWidth + 10) <= box.maxWidth
+        ? _tree(context, widget.root)
+        : _list(context, widget.root),
+  );
+}
+
+class _BranchPainter extends CustomPainter {
+  const _BranchPainter({
+    required this.color,
+    required this.width,
+    required this.first,
+    required this.last,
+  });
+
+  final Color color;
+  final double width;
+  final bool first;
+  final bool last;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final double x = size.width / 2;
+    final Paint paint = Paint()
+      ..color = color
+      ..strokeWidth = width;
+    canvas
+      ..drawLine(Offset(x, 0), Offset(x, 13), paint)
+      ..drawLine(
+        Offset(first ? x - width / 2 : 0, width / 2),
+        Offset(last ? x + width / 2 : size.width, width / 2),
+        paint,
+      );
+  }
+
+  @override
+  bool shouldRepaint(_BranchPainter old) =>
+      old.color != color || old.first != first || old.last != last;
+}
+
+enum FmsFlowState { upcoming, current, approved, rejected }
+
+/// Satu langkah di [FmsApprovalFlow].
+@immutable
+class FmsFlowStep {
+  const FmsFlowStep({
+    required this.title,
+    required this.person,
+    this.note = '',
+    this.state = FmsFlowState.upcoming,
+    this.mine = false,
+  });
+
+  /// Jabatan atau nama tahapnya.
+  final String title;
+  final String person;
+
+  /// Waktu keputusan atau keterangan menunggu.
+  final String note;
+  final FmsFlowState state;
+
+  /// Giliran pembaca. Tombolnya hanya muncul di langkah ini.
+  final bool mine;
+}
+
+/// Siapa sudah menyetujui, siapa ditunggu, dan siapa berikutnya.
+class FmsApprovalFlow extends StatefulWidget {
+  const FmsApprovalFlow({super.key, required this.steps, this.onDecide});
+
+  final List<FmsFlowStep> steps;
+
+  /// Nomor langkah, disetujui atau tidak, dan alasannya kalau ditolak.
+  final void Function(int step, bool approved, String reason)? onDecide;
+
+  @override
+  State<FmsApprovalFlow> createState() => _FmsApprovalFlowState();
+}
+
+class _FmsApprovalFlowState extends State<FmsApprovalFlow> {
+  final TextEditingController _reason = TextEditingController();
+  late List<FmsFlowState> _states = _read();
+  final Map<int, String> _notes = {};
+  final Map<int, String> _reasons = {};
+  bool _asking = false;
+
+  List<FmsFlowState> _read() => [
+    for (final FmsFlowStep s in widget.steps) s.state,
+  ];
+
+  @override
+  void didUpdateWidget(FmsApprovalFlow old) {
+    super.didUpdateWidget(old);
+    if (old.steps == widget.steps) return;
+    _states = _read();
+    _notes.clear();
+    _reasons.clear();
+  }
+
+  @override
+  void dispose() {
+    _reason.dispose();
+    super.dispose();
+  }
+
+  Future<void> _decide(int i, bool approved) async {
+    final FmsTokens fms = FmsTokens.of(context);
+    final String reason = approved ? '' : _reason.text.trim();
+    if (!approved && reason.isEmpty) return;
+    final TimeOfDay now = TimeOfDay.now();
+    String two(int n) => n.toString().padLeft(2, '0');
+    final String time = fms.say(
+      'Hari ini, ${two(now.hour)}.${two(now.minute)}',
+      'Today, ${two(now.hour)}:${two(now.minute)}',
+    );
+    setState(() {
+      _asking = false;
+      _states[i] = approved ? FmsFlowState.approved : FmsFlowState.rejected;
+      _notes[i] = time;
+      if (!approved) {
+        _reasons[i] = reason;
+        for (int n = i + 1; n < _states.length; n++) {
+          _notes[n] = fms.say('Tidak dilanjutkan', 'Not needed');
+        }
+      }
+    });
+    widget.onDecide?.call(i, approved, reason);
+    if (!approved || i + 1 >= _states.length) return;
+    await Future<void>.delayed(fms.time(480)); // once the pipe has filled
+    if (!mounted) return;
+    setState(() {
+      _states[i + 1] = FmsFlowState.current;
+      _notes[i + 1] = fms.say('Menunggu keputusan', 'Waiting for a decision');
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (BuildContext context, BoxConstraints box) {
+      final bool wide = box.maxWidth >= widget.steps.length * 158;
+      final List<Widget> steps = [
+        for (int i = 0; i < widget.steps.length; i++) _step(context, i, wide),
+      ];
+      return wide
+          ? Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [for (final Widget s in steps) Expanded(child: s)],
+            )
+          : Column(mainAxisSize: MainAxisSize.min, children: steps);
+    },
+  );
+
+  Widget _step(BuildContext context, int i, bool wide) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final FmsFlowStep step = widget.steps[i];
+    final FmsFlowState state = _states[i];
+    final Color ok = FmsTone.ok.of(c);
+    final double dot = fms.by(34, 26);
+    final double pipe = fms.by(6, 2);
+    final bool last = i == widget.steps.length - 1;
+    final bool stopped =
+        state == FmsFlowState.upcoming &&
+        _states.contains(FmsFlowState.rejected);
+
+    final Widget mark = AnimatedContainer(
+      duration: fms.time(260),
+      width: dot,
+      height: dot,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: switch (state) {
+          FmsFlowState.approved => ok,
+          FmsFlowState.rejected => c.error,
+          FmsFlowState.current => c.primary,
+          FmsFlowState.upcoming => c.surfaceContainerHighest,
+        },
+        border: state == FmsFlowState.upcoming
+            ? Border.all(color: c.outlineVariant, width: fms.line)
+            : null,
+        boxShadow: state == FmsFlowState.current
+            ? [
+                BoxShadow(
+                  color: fms.by(
+                    c.primary.withValues(alpha: 0.3),
+                    c.primaryContainer,
+                  ),
+                  spreadRadius: fms.by(4, 3),
+                ),
+              ]
+            : null,
+      ),
+      child: Center(
+        child: AnimatedSwitcher(
+          duration: fms.time(420),
+          switchInCurve: fms.spring,
+          transitionBuilder: (Widget child, Animation<double> a) =>
+              ScaleTransition(scale: a, child: child),
+          child: switch (state) {
+            FmsFlowState.approved || FmsFlowState.rejected => Icon(
+              state == FmsFlowState.approved
+                  ? Icons.check_rounded
+                  : Icons.close_rounded,
+              key: ValueKey<FmsFlowState>(state),
+              size: fms.by(21, 16),
+              color: c.surface,
+            ),
+            _ => Text(
+              '${i + 1}',
+              style: TextStyle(
+                color: state == FmsFlowState.current
+                    ? c.onPrimary
+                    : c.onSurfaceVariant,
+                fontSize: fms.by(fms.text, fms.text - 2),
+                height: 1,
+                fontWeight: fms.bold,
+              ),
+            ),
+          },
+        ),
+      ),
+    );
+
+    // The pipe to the next step fills up when this one is settled.
+    final Widget line = TweenAnimationBuilder<double>(
+      tween: Tween<double>(end: state == FmsFlowState.approved ? 1 : 0),
+      duration: fms.time(550),
+      curve: Curves.easeInOut,
+      builder: (BuildContext context, double t, Widget? _) => DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(9),
+          gradient: LinearGradient(
+            begin: wide ? Alignment.centerLeft : Alignment.topCenter,
+            end: wide ? Alignment.centerRight : Alignment.bottomCenter,
+            colors: [ok, ok, c.outlineVariant, c.outlineVariant],
+            stops: [0, t, t, 1],
+          ),
+        ),
+        child: SizedBox(
+          width: wide ? double.infinity : pipe,
+          height: wide ? pipe : double.infinity,
+        ),
+      ),
+    );
+
+    final Color tone = switch (state) {
+      FmsFlowState.approved => ok,
+      FmsFlowState.rejected => c.error,
+      _ => c.onSurfaceVariant,
+    };
+    final Widget words = Opacity(
+      opacity: stopped ? 0.55 : 1,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            step.title,
+            style: TextStyle(
+              color: c.onSurface,
+              fontSize: fms.by(fms.text, fms.text - 1),
+              fontWeight: fms.bold,
+              height: 1.5,
+            ),
+          ),
+          Text(
+            step.person,
+            style: TextStyle(
+              color: c.onSurface,
+              fontSize: fms.text - 1,
+              height: 1.5,
+            ),
+          ),
+          Text(
+            _notes[i] ?? step.note,
+            style: TextStyle(color: tone, fontSize: fms.text - 2, height: 1.5),
+          ),
+          if (_reasons[i] != null)
+            Text(
+              _reasons[i]!,
+              style: TextStyle(color: c.onSurface, fontSize: fms.text - 1),
+            ),
+          if (step.mine && state == FmsFlowState.current)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: _buttons(context, i),
+            ),
+        ],
+      ),
+    );
+
+    return Semantics(
+      container: true,
+      selected: state == FmsFlowState.current,
+      child: wide
+          ? Padding(
+              padding: EdgeInsets.only(right: last ? 0 : 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 10,
+                children: [
+                  Row(
+                    spacing: 8,
+                    children: [
+                      mark,
+                      if (!last) Expanded(child: line),
+                    ],
+                  ),
+                  words,
+                ],
+              ),
+            )
+          : IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 14,
+                children: [
+                  Column(
+                    children: [
+                      mark,
+                      if (!last)
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 3),
+                            child: line,
+                          ),
+                        ),
+                    ],
+                  ),
+                  Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.only(
+                        top: fms.by(4, 1),
+                        bottom: last ? 0 : 18,
+                      ),
+                      child: words,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+    );
+  }
+
+  /// Saying no needs a reason.
+  Widget _buttons(BuildContext context, int i) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    Widget button(String label, Color? fill, VoidCallback onTap) =>
+        FilledButton(
+          onPressed: onTap,
+          style: FilledButton.styleFrom(
+            minimumSize: Size(0, fms.buttonHeight - 6),
+            padding: EdgeInsets.symmetric(horizontal: fms.buttonPad - 6),
+            backgroundColor:
+                fill ?? fms.by(c.surfaceContainerHighest, c.surface),
+            foregroundColor: fill == null ? c.onSurface : c.surface,
+            side: fill == null && fms.corporate
+                ? BorderSide(color: c.outlineVariant)
+                : null,
+          ),
+          child: Text(label),
+        );
+
+    if (!_asking) {
+      return Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          button(
+            fms.say('Setujui', 'Approve'),
+            fms.by(FmsTone.ok.of(c), c.primary),
+            () => _decide(i, true),
+          ),
+          button(
+            fms.say('Tolak', 'Reject'),
+            null,
+            () => setState(() => _asking = true),
+          ),
+        ],
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 8,
+      children: [
+        FmsFieldBox(
+          active: true,
+          child: FmsPlainInput(
+            controller: _reason,
+            autofocus: true,
+            hint: fms.say('Kenapa ditolak?', 'Why is it rejected?'),
+            onSubmitted: () => _decide(i, false),
+          ),
+        ),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            button(
+              fms.say('Tolak', 'Reject'),
+              c.error,
+              () => _decide(i, false),
+            ),
+            button(
+              fms.say('Batal', 'Cancel'),
+              null,
+              () => setState(() => _asking = false),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Dua gambar bertumpuk dengan garis yang bisa digeser.
+class FmsCompare extends StatefulWidget {
+  const FmsCompare({
+    super.key,
+    required this.before,
+    required this.after,
+    this.beforeLabel,
+    this.afterLabel,
+    this.ratio = 3 / 2,
+    this.initial = 0.5,
+    this.maxWidth = 480,
+  });
+
+  final Widget before;
+  final Widget after;
+
+  /// Nama tiap gambar. Bawaannya Sebelum dan Sesudah.
+  final String? beforeLabel;
+  final String? afterLabel;
+  final double ratio;
+
+  /// Letak garis saat mulai, 0 sampai 1.
+  final double initial;
+  final double maxWidth;
+
+  @override
+  State<FmsCompare> createState() => _FmsCompareState();
+}
+
+class _FmsCompareState extends State<FmsCompare> {
+  late double _at = widget.initial;
+  bool _held = false;
+  bool _focused = false;
+
+  void _set(double value) => setState(() => _at = value.clamp(0, 1));
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final String first = widget.beforeLabel ?? fms.say('Sebelum', 'Before');
+    final String second = widget.afterLabel ?? fms.say('Sesudah', 'After');
+    String said(double at) =>
+        '$first ${(at.clamp(0, 1) * 100).round()}%, '
+        '$second ${100 - (at.clamp(0, 1) * 100).round()}%';
+
+    Widget name(String text, {required bool left, required bool shown}) =>
+        Positioned(
+          left: left ? 12 : null,
+          right: left ? null : 12,
+          bottom: 12,
+          child: AnimatedOpacity(
+            duration: fms.time(200),
+            opacity: shown ? 1 : 0,
+            child: Container(
+              padding: EdgeInsets.symmetric(
+                horizontal: 11,
+                vertical: fms.by(4, 2),
+              ),
+              decoration: BoxDecoration(
+                color: const Color(0xB814100A),
+                borderRadius: BorderRadius.circular(fms.smallRadius),
+              ),
+              child: Text(
+                text,
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: fms.text - fms.by(1, 2),
+                  fontWeight: fms.by(fms.bold, FontWeight.w400),
+                ),
+              ),
+            ),
+          ),
+        );
+
+    final double knob = fms.by(52, 36);
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: widget.maxWidth),
+      child: AspectRatio(
+        aspectRatio: widget.ratio,
+        child: Semantics(
+          slider: true,
+          label: fms.say('Geser untuk membandingkan', 'Drag to compare'),
+          value: said(_at),
+          increasedValue: said(_at + 0.05),
+          decreasedValue: said(_at - 0.05),
+          onIncrease: () => _set(_at + 0.05),
+          onDecrease: () => _set(_at - 0.05),
+          child: Focus(
+            onFocusChange: (bool on) => setState(() => _focused = on),
+            onKeyEvent: (FocusNode _, KeyEvent e) {
+              final double step = switch (e.logicalKey) {
+                LogicalKeyboardKey.arrowLeft => -0.02,
+                LogicalKeyboardKey.arrowRight => 0.02,
+                _ => 0,
+              };
+              if (e is KeyUpEvent || step == 0) return KeyEventResult.ignored;
+              _set(_at + step);
+              return KeyEventResult.handled;
+            },
+            child: LayoutBuilder(
+              builder: (BuildContext context, BoxConstraints box) {
+                final double w = box.maxWidth;
+                return MouseRegion(
+                  cursor: SystemMouseCursors.resizeLeftRight,
+                  // The whole picture is the handle, not only the knob.
+                  child: GestureDetector(
+                    onTapDown: (TapDownDetails d) =>
+                        _set(d.localPosition.dx / w),
+                    onHorizontalDragStart: (DragStartDetails d) {
+                      _held = true;
+                      _set(d.localPosition.dx / w);
+                    },
+                    onHorizontalDragUpdate: (DragUpdateDetails d) =>
+                        _set(d.localPosition.dx / w),
+                    onHorizontalDragEnd: (_) => setState(() => _held = false),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(fms.boxRadius),
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          widget.before,
+                          ClipRect(clipper: _FmsFrom(_at), child: widget.after),
+                          name(first, left: true, shown: _at > 0.24),
+                          name(second, left: false, shown: _at < 0.76),
+                          Positioned(
+                            left: _at * w - knob / 2,
+                            top: 0,
+                            bottom: 0,
+                            width: knob,
+                            child: Stack(
+                              alignment: Alignment.center,
+                              children: [
+                                Container(
+                                  width: fms.by(4, 2),
+                                  color: Colors.white,
+                                ),
+                                AnimatedScale(
+                                  duration: fms.time(320),
+                                  curve: fms.spring,
+                                  scale: _held && fms.lively ? 0.86 : 1,
+                                  child: Container(
+                                    height: knob,
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(
+                                        fms.by(knob / 2, fms.radius),
+                                      ),
+                                      border: _focused
+                                          ? Border.all(
+                                              color: c.primary,
+                                              width: 3,
+                                            )
+                                          : null,
+                                      boxShadow: const [
+                                        BoxShadow(
+                                          color: Color(0x4D000000),
+                                          blurRadius: 12,
+                                          offset: Offset(0, 2),
+                                        ),
+                                      ],
+                                    ),
+                                    child: Icon(
+                                      Icons.code_rounded,
+                                      size: fms.by(28, 20),
+                                      color: const Color(0xFF241A07),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Bagian kanan gambar, mulai dari [at].
+class _FmsFrom extends CustomClipper<Rect> {
+  const _FmsFrom(this.at);
+
+  final double at;
+
+  @override
+  Rect getClip(Size size) =>
+      Rect.fromLTRB(size.width * at, 0, size.width, size.height);
+
+  @override
+  bool shouldReclip(_FmsFrom old) => old.at != at;
+}
+
+/// Satu angka di antara batas aman dan batas bahaya.
+class FmsGauge extends StatefulWidget {
+  const FmsGauge({
+    super.key,
+    required this.title,
+    required this.value,
+    this.min = 0,
+    this.max = 100,
+    this.unit = '',
+    this.zones = const [],
+    this.labels = const [],
+    this.width,
+  });
+
+  final String title;
+  final double value;
+  final double min;
+  final double max;
+  final String unit;
+
+  /// Batas antar zona, misalnya `[50, 80]`.
+  final List<double> zones;
+
+  /// Nama tiap zona.
+  final List<String> labels;
+  final double? width;
+
+  @override
+  State<FmsGauge> createState() => _FmsGaugeState();
+}
+
+class _FmsGaugeState extends State<FmsGauge>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _at = AnimationController.unbounded(
+    vsync: this,
+    value: widget.min,
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _go();
+  }
+
+  @override
+  void didUpdateWidget(FmsGauge old) {
+    super.didUpdateWidget(old);
+    if (old.value != widget.value) _go();
+  }
+
+  /// The needle is a spring: it shoots past, comes back, and settles.
+  void _go() {
+    final double value = widget.value.clamp(widget.min, widget.max);
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _at.value = value;
+      return;
+    }
+    _at.animateWith(
+      SpringSimulation(
+        SpringDescription(
+          mass: 1,
+          stiffness: 120,
+          damping: FmsTokens.of(context).lively ? 9 : 24,
+        ),
+        _at.value,
+        value,
+        _at.velocity,
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _at.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final List<double> stops = [widget.min, ...widget.zones, widget.max];
+    final double value = widget.value.clamp(widget.min, widget.max);
+    int zone = 0;
+    for (int i = 0; i < stops.length - 1; i++) {
+      if (value >= stops[i]) zone = i;
+    }
+    final String name = zone < widget.labels.length ? widget.labels[zone] : '';
+    final double width = widget.width ?? fms.by(290, 230);
+    double share(double v) =>
+        ((v - widget.min) / (widget.max - widget.min)).clamp(0, 1);
+    return Semantics(
+      label: widget.title,
+      value:
+          '${fms.number(value)}${widget.unit}'
+          '${name.isEmpty ? '' : ', $name'}',
+      excludeSemantics: true,
+      child: SizedBox(
+        width: width,
+        child: AnimatedBuilder(
+          animation: _at,
+          builder: (BuildContext context, Widget? caption) => Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CustomPaint(
+                size: Size(width, width * 0.57),
+                painter: _GaugePainter(
+                  at: (_at.value - widget.min) / (widget.max - widget.min),
+                  stops: [for (final double s in stops) share(s)],
+                  zone: zone,
+                  colors: [
+                    FmsTone.ok.of(c),
+                    if (stops.length != 3) c.primary,
+                    c.error,
+                  ],
+                  ink: c.onSurface,
+                  back: c.surface,
+                  thick: fms.by(20, 9),
+                  round: !fms.corporate,
+                ),
+              ),
+              Text.rich(
+                TextSpan(
+                  text: fms.number(
+                    _at.value.clamp(widget.min, widget.max).round(),
+                  ),
+                  children: [
+                    TextSpan(
+                      text: widget.unit,
+                      style: const TextStyle(fontSize: 20),
+                    ),
+                  ],
+                ),
+                style: TextStyle(
+                  color: c.onSurface,
+                  fontSize: fms.text * fms.by(2.5, 1.8),
+                  height: 1.15,
+                  letterSpacing: -0.8,
+                  fontWeight: fms.by(fms.heavy, fms.semi),
+                ),
+              ),
+              caption!,
+            ],
+          ),
+          child: Text.rich(
+            TextSpan(
+              text: name.isEmpty ? widget.title : '${widget.title}: ',
+              children: [
+                TextSpan(
+                  text: name,
+                  style: TextStyle(color: c.onSurface, fontWeight: fms.bold),
+                ),
+              ],
+            ),
+            style: TextStyle(
+              color: c.onSurfaceVariant,
+              fontSize: fms.by(fms.text, fms.text - 1),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _GaugePainter extends CustomPainter {
+  const _GaugePainter({
+    required this.at,
+    required this.stops,
+    required this.zone,
+    required this.colors,
+    required this.ink,
+    required this.back,
+    required this.thick,
+    required this.round,
+  });
+
+  final double at;
+  final List<double> stops;
+  final int zone;
+  final List<Color> colors;
+  final Color ink;
+  final Color back;
+  final double thick;
+  final bool round;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final double s = size.width / 200;
+    canvas.scale(s);
+    const Offset middle = Offset(100, 100);
+    final Rect ring = Rect.fromCircle(center: middle, radius: 80);
+    final double gap = round ? 0.052 : 0.006;
+    for (int i = 0; i < stops.length - 1; i++) {
+      final double from = stops[i] + (i == 0 ? 0 : gap);
+      final double to = stops[i + 1] - (i == stops.length - 2 ? 0 : gap);
+      final Color color = colors[i.clamp(0, colors.length - 1)];
+      canvas.drawArc(
+        ring,
+        math.pi * (1 + from),
+        math.pi * math.max(0, to - from),
+        false,
+        Paint()
+          ..color = i == zone ? color : color.withValues(alpha: 0.26)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = thick
+          ..strokeCap = round ? StrokeCap.round : StrokeCap.butt,
+      );
+    }
+    canvas
+      ..save()
+      ..translate(100, 100)
+      ..rotate(math.pi * (at.clamp(-0.03, 1.03) - 0.5))
+      ..drawPath(
+        Path()
+          ..moveTo(-3.5, 0)
+          ..lineTo(-0.8, -62)
+          ..lineTo(0.8, -62)
+          ..lineTo(3.5, 0)
+          ..close(),
+        Paint()..color = ink,
+      )
+      ..restore()
+      ..drawCircle(middle, 12, Paint()..color = back)
+      ..drawCircle(middle, 9, Paint()..color = ink);
+  }
+
+  @override
+  bool shouldRepaint(_GaugePainter old) =>
+      old.at != at || old.zone != zone || old.ink != ink;
+}
+
+/// Kode QR yang dibuat langsung di perangkat, tanpa layanan luar.
+///
+/// Selalu gelap di atas putih, juga di mode gelap, supaya terbaca pemindai.
+class FmsQrCode extends StatefulWidget {
+  const FmsQrCode({
+    super.key,
+    required this.text,
+    this.size = 200,
+    this.strong = false,
+  });
+
+  final String text;
+
+  /// Ukuran sisi, termasuk tepi putihnya.
+  final double size;
+
+  /// Lebih tahan rusak atau tertutup, kotaknya lebih rapat.
+  final bool strong;
+
+  @override
+  State<FmsQrCode> createState() => _FmsQrCodeState();
+}
+
+class _FmsQrCodeState extends State<FmsQrCode>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _grow = AnimationController(vsync: this);
+  late List<List<bool>>? _grid = fmsQr(widget.text, strong: widget.strong);
+  List<List<bool>>? _old;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_grow.isAnimating && _grow.value == 0) _play();
+  }
+
+  @override
+  void didUpdateWidget(FmsQrCode old) {
+    super.didUpdateWidget(old);
+    if (old.text == widget.text && old.strong == widget.strong) return;
+    _old = _grid;
+    _grid = fmsQr(widget.text, strong: widget.strong);
+    _play();
+  }
+
+  void _play() {
+    final FmsTokens fms = FmsTokens.of(context);
+    final bool still = !fms.lively || MediaQuery.disableAnimationsOf(context);
+    _grow.duration = Duration(milliseconds: still ? 1 : 620);
+    _grow.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _grow.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final List<List<bool>>? grid = _grid;
+    return Semantics(
+      image: true,
+      label: fms.say(
+        'Kode QR untuk ${widget.text}',
+        'QR code for ${widget.text}',
+      ),
+      child: Container(
+        width: widget.size,
+        height: widget.size,
+        padding: EdgeInsets.all(widget.size * 0.07),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(fms.boxRadius),
+          border: Border.all(
+            color: c.outlineVariant,
+            width: fms.line,
+            strokeAlign: BorderSide.strokeAlignOutside,
+          ),
+        ),
+        child: grid == null
+            ? Center(
+                child: Text(
+                  fms.say('Isinya terlalu panjang', 'The text is too long'),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Color(0xFF1B1408)),
+                ),
+              )
+            : AnimatedBuilder(
+                animation: _grow,
+                builder: (BuildContext context, Widget? _) => CustomPaint(
+                  painter: _QrPainter(
+                    grid: grid,
+                    old: _old?.length == grid.length ? _old : null,
+                    t: _grow.value,
+                    round: !fms.corporate,
+                  ),
+                ),
+              ),
+      ),
+    );
+  }
+}
+
+class _QrPainter extends CustomPainter {
+  const _QrPainter({
+    required this.grid,
+    required this.old,
+    required this.t,
+    required this.round,
+  });
+
+  final List<List<bool>> grid;
+  final List<List<bool>>? old;
+  final double t;
+  final bool round;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final int n = grid.length;
+    canvas.scale(size.width / n);
+    final Paint ink = Paint()..color = const Color(0xFF1B1408);
+    final double most = n * 0.71;
+    bool eye(int x, int y) =>
+        (x < 7 && y < 7) || (x > n - 8 && y < 7) || (x < 7 && y > n - 8);
+    for (int y = 0; y < n; y++) {
+      for (int x = 0; x < n; x++) {
+        if (eye(x, y)) continue;
+        final bool on = grid[y][x];
+        final bool was = old != null && old![y][x];
+        if (!on && !was) continue;
+        // New squares appear from the middle outwards.
+        final double far = Offset(x - n / 2, y - n / 2).distance / most;
+        final double own = ((t - far * 0.5) / 0.5).clamp(0, 1);
+        final double scale = on == was ? 1 : (on ? own : 1 - own);
+        if (scale == 0) continue;
+        final double side = (round ? 0.94 : 1.02) * scale;
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromCenter(
+              center: Offset(x + 0.5, y + 0.5),
+              width: side,
+              height: side,
+            ),
+            Radius.circular(round ? 0.32 * scale : 0),
+          ),
+          ink,
+        );
+      }
+    }
+    // The three eyes are drawn whole.
+    for (final Offset at in [Offset.zero, Offset(n - 7, 0), Offset(0, n - 7)]) {
+      RRect box(double inset, double side, double radius) =>
+          RRect.fromRectAndRadius(
+            Rect.fromLTWH(at.dx + inset, at.dy + inset, side, side),
+            Radius.circular(round ? radius : 0),
+          );
+      canvas
+        ..drawDRRect(box(0, 7, 2.2), box(1, 5, 1.5), ink)
+        ..drawRRect(box(2, 3, 1), ink);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_QrPainter other) => other.t != t || other.grid != grid;
+}
+
+/// Kotak gelap dan terang untuk [text], sampai versi 20, menurut ISO/IEC 18004.
+///
+/// Mengembalikan null kalau [text] terlalu panjang.
+List<List<bool>>? fmsQr(String text, {bool strong = false}) {
+  // Correction words per block, and number of blocks, for versions 1 to 20.
+  final List<int> extra = strong
+      ? const [
+          17,
+          28,
+          22,
+          16,
+          22,
+          28,
+          26,
+          26,
+          24,
+          28,
+          24,
+          28,
+          22,
+          24,
+          24,
+          30,
+          28,
+          28,
+          26,
+          28,
+        ]
+      : const [
+          10,
+          16,
+          26,
+          18,
+          24,
+          16,
+          18,
+          22,
+          22,
+          26,
+          30,
+          22,
+          22,
+          24,
+          24,
+          28,
+          28,
+          26,
+          26,
+          26,
+        ];
+  final List<int> blocks = strong
+      ? const [
+          1,
+          1,
+          2,
+          4,
+          4,
+          4,
+          5,
+          6,
+          8,
+          8,
+          11,
+          11,
+          16,
+          16,
+          18,
+          16,
+          19,
+          21,
+          25,
+          25,
+        ]
+      : const [
+          1,
+          1,
+          1,
+          2,
+          2,
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          8,
+          9,
+          9,
+          10,
+          10,
+          11,
+          13,
+          14,
+          16,
+        ];
+  final List<int> bytes = utf8.encode(text);
+  int room(int v) {
+    final int marks = v > 1 ? v ~/ 7 + 2 : 0;
+    return ((16 * v + 128) * v +
+            64 -
+            (marks > 0 ? (25 * marks - 10) * marks - 55 : 0) -
+            (v > 6 ? 36 : 0)) ~/
+        8;
+  }
+
+  int data(int v) => room(v) - extra[v - 1] * blocks[v - 1];
+  int version = 1;
+  while (version <= 20 &&
+      bytes.length + (version < 10 ? 2 : 3) > data(version)) {
+    version++;
+  }
+  if (version > 20) return null;
+
+  // Text to words: mode, length, bytes, then padding.
+  final StringBuffer out = StringBuffer();
+  void add(int value, int length) =>
+      out.write(value.toRadixString(2).padLeft(length, '0'));
+  add(4, 4);
+  add(bytes.length, version < 10 ? 8 : 16);
+  for (final int byte in bytes) {
+    add(byte, 8);
+  }
+  out.write('0' * math.min(4, data(version) * 8 - out.length));
+  out.write('0' * (-out.length & 7));
+  final String bits = out.toString();
+  final List<int> words = [
+    for (int i = 0; i < bits.length; i += 8)
+      int.parse(bits.substring(i, i + 8), radix: 2),
+  ];
+  for (int pad = 236; words.length < data(version); pad ^= 253) {
+    words.add(pad);
+  }
+
+  // Reed-Solomon over GF(256).
+  final List<int> power = List<int>.filled(255, 0);
+  final List<int> log = List<int>.filled(256, 0);
+  for (int i = 0, x = 1; i < 255; i++) {
+    power[i] = x;
+    log[x] = i;
+    x = (x << 1) ^ (x > 127 ? 285 : 0);
+  }
+  int times(int a, int b) =>
+      a == 0 || b == 0 ? 0 : power[(log[a] + log[b]) % 255];
+  final int count = extra[version - 1];
+  List<int> factor = [1];
+  for (int i = 0; i < count; i++) {
+    factor = [
+      for (int j = 0; j <= factor.length; j++)
+        (j < factor.length ? factor[j] : 0) ^
+            (j > 0 ? times(factor[j - 1], power[i]) : 0),
+    ];
+  }
+  List<int> correct(List<int> part) {
+    final List<int> rest = [...part, ...List<int>.filled(count, 0)];
+    for (int i = 0; i < part.length; i++) {
+      final int lead = rest[i];
+      for (int j = 0; j < factor.length; j++) {
+        rest[i + j] ^= times(factor[j], lead);
+      }
+    }
+    return rest.sublist(part.length);
+  }
+
+  final int total = blocks[version - 1];
+  final int short = total - room(version) % total;
+  final int size = room(version) ~/ total - count;
+  final List<List<int>> parts = [];
+  for (int i = 0, from = 0; i < total; i++) {
+    final int end = from + size + (i >= short ? 1 : 0);
+    parts.add(words.sublist(from, end));
+    from = end;
+  }
+  final List<List<int>> checks = parts.map(correct).toList();
+  final List<int> stream = [
+    for (int i = 0; i <= size; i++)
+      for (final List<int> part in parts)
+        if (i < part.length) part[i],
+    for (int i = 0; i < count; i++)
+      for (final List<int> check in checks) check[i],
+  ];
+
+  // The fixed marks: three eyes, timing lines, small eyes, format and version.
+  final int n = version * 4 + 17;
+  final List<List<bool>> grid = List.generate(n, (_) => List.filled(n, false));
+  final List<List<bool>> fixed = List.generate(n, (_) => List.filled(n, false));
+  void set(int x, int y, bool on) {
+    if (x < 0 || y < 0 || x >= n || y >= n) return;
+    grid[y][x] = on;
+    fixed[y][x] = true;
+  }
+
+  for (int i = 0; i < n; i++) {
+    set(6, i, i.isEven);
+    set(i, 6, i.isEven);
+  }
+  for (final (int cx, int cy) in [(3, 3), (n - 4, 3), (3, n - 4)]) {
+    for (int dy = -4; dy <= 4; dy++) {
+      for (int dx = -4; dx <= 4; dx++) {
+        final int far = math.max(dx.abs(), dy.abs());
+        set(cx + dx, cy + dy, far != 2 && far != 4);
+      }
+    }
+  }
+  final List<int> eyes = [];
+  if (version > 1) {
+    final int many = version ~/ 7 + 2;
+    final int step = ((version * 4 + 4) / (many * 2 - 2)).ceil() * 2;
+    for (int at = n - 7; eyes.length < many - 1; at -= step) {
+      eyes.insert(0, at);
+    }
+    eyes.insert(0, 6);
+  }
+  final int edge = eyes.length - 1;
+  for (int i = 0; i < eyes.length; i++) {
+    for (int j = 0; j < eyes.length; j++) {
+      if ((i == 0 && j == 0) ||
+          (i == 0 && j == edge) ||
+          (i == edge && j == 0)) {
+        continue;
+      }
+      for (int dy = -2; dy <= 2; dy++) {
+        for (int dx = -2; dx <= 2; dx++) {
+          set(eyes[i] + dx, eyes[j] + dy, math.max(dx.abs(), dy.abs()) != 1);
+        }
+      }
+    }
+  }
+  void format(int mask) {
+    final int value = ((strong ? 2 : 0) << 3) | mask;
+    int rest = value;
+    for (int i = 0; i < 10; i++) {
+      rest = (rest << 1) ^ ((rest >> 9) * 0x537);
+    }
+    final int code = ((value << 10) | rest) ^ 0x5412;
+    bool bit(int i) => (code >> i) & 1 == 1;
+    for (int i = 0; i < 6; i++) {
+      set(8, i, bit(i));
+    }
+    set(8, 7, bit(6));
+    set(8, 8, bit(7));
+    set(7, 8, bit(8));
+    for (int i = 9; i < 15; i++) {
+      set(14 - i, 8, bit(i));
+    }
+    for (int i = 0; i < 8; i++) {
+      set(n - 1 - i, 8, bit(i));
+    }
+    for (int i = 8; i < 15; i++) {
+      set(8, n - 15 + i, bit(i));
+    }
+    set(8, n - 8, true);
+  }
+
+  format(0);
+  if (version > 6) {
+    int rest = version;
+    for (int i = 0; i < 12; i++) {
+      rest = (rest << 1) ^ ((rest >> 11) * 0x1f25);
+    }
+    final int code = (version << 12) | rest;
+    for (int i = 0; i < 18; i++) {
+      final int a = n - 11 + i % 3;
+      set(a, i ~/ 3, (code >> i) & 1 == 1);
+      set(i ~/ 3, a, (code >> i) & 1 == 1);
+    }
+  }
+
+  // The words, snaking up and down in columns of two.
+  int i = 0;
+  for (int right = n - 1; right > 0; right -= 2) {
+    if (right == 6) right = 5;
+    for (int line = 0; line < n; line++) {
+      for (final int x in [right, right - 1]) {
+        final int y = (right + 1) & 2 == 0 ? n - 1 - line : line;
+        if (fixed[y][x]) continue;
+        grid[y][x] =
+            i >> 3 < stream.length &&
+            (stream[i >> 3] >> (7 - (i & 7))) & 1 == 1;
+        i++;
+      }
+    }
+  }
+
+  // Eight masks; keep the one that looks least like a mark.
+  bool masked(int mask, int x, int y) => switch (mask) {
+    0 => (x + y).isEven,
+    1 => y.isEven,
+    2 => x % 3 == 0,
+    3 => (x + y) % 3 == 0,
+    4 => (x ~/ 3 + y ~/ 2).isEven,
+    5 => x * y % 2 + x * y % 3 == 0,
+    6 => (x * y % 2 + x * y % 3).isEven,
+    _ => ((x + y) % 2 + x * y % 3).isEven,
+  };
+  void flip(int mask) {
+    for (int y = 0; y < n; y++) {
+      for (int x = 0; x < n; x++) {
+        if (!fixed[y][x] && masked(mask, x, y)) grid[y][x] = !grid[y][x];
+      }
+    }
+  }
+
+  int score() {
+    int points = 0;
+    int dark = 0;
+    final RegExp runs = RegExp('0{5,}|1{5,}');
+    final RegExp marks = RegExp('00001011101|10111010000');
+    final List<String> lines = [
+      for (int y = 0; y < n; y++)
+        [for (int x = 0; x < n; x++) grid[y][x] ? '1' : '0'].join(),
+      for (int x = 0; x < n; x++)
+        [for (int y = 0; y < n; y++) grid[y][x] ? '1' : '0'].join(),
+    ];
+    for (final String line in lines) {
+      for (final Match run in runs.allMatches(line)) {
+        points += run[0]!.length - 2;
+      }
+      for (int at = 0; at < n - 10; at++) {
+        if (marks.matchAsPrefix(line, at) != null) points += 40;
+      }
+    }
+    for (int y = 0; y < n; y++) {
+      for (int x = 0; x < n; x++) {
+        if (grid[y][x]) dark++;
+        if (x > 0 &&
+            y > 0 &&
+            grid[y][x] == grid[y - 1][x] &&
+            grid[y][x] == grid[y][x - 1] &&
+            grid[y][x] == grid[y - 1][x - 1]) {
+          points += 3;
+        }
+      }
+    }
+    return points + (dark / (n * n) * 20 - 10).abs().floor() * 10;
+  }
+
+  int best = 0;
+  int least = 1 << 30;
+  for (int mask = 0; mask < 8; mask++) {
+    format(mask);
+    flip(mask);
+    final int points = score();
+    if (points < least) {
+      least = points;
+      best = mask;
+    }
+    flip(mask);
+  }
+  format(best);
+  flip(best);
+  return grid;
+}
+
 /// Phone number, one-time code and welcome in one screen.
 /// The circle climbs with every step and floods the screen at the end.
 class FmsLoginScreen extends StatefulWidget {
@@ -16153,12 +26723,12 @@ class _FmsLoginScreenState extends State<FmsLoginScreen> {
                 ),
               ),
               Text(
-                'Kasir siap dipakai.',
+                'Akunmu siap dipakai.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: Colors.white, fontSize: _fms.text),
               ),
               const Spacer(),
-              _button('Buka kasir', widget.onDone, Colors.white, _success),
+              _button('Buka aplikasi', widget.onDone, Colors.white, _success),
             ],
           ),
         ),
@@ -16225,7 +26795,7 @@ class _FmsLoginScreenState extends State<FmsLoginScreen> {
               ),
             ),
           ),
-          _panel(0, 'Masuk ke kasir', 'Kami kirim kode 6 digit lewat SMS.', [
+          _panel(0, 'Masuk ke akun', 'Kami kirim kode 6 digit lewat SMS.', [
             _field(controller: _phone, label: 'Nomor HP', prefix: '+62 ', c: c),
             const Spacer(),
             _button(
@@ -17002,4 +27572,7541 @@ class _InkPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_InkPainter old) => true;
+}
+
+/// Satu angka di [FmsDashRange].
+@immutable
+class FmsDashFigure {
+  const FmsDashFigure(
+    this.label,
+    this.value,
+    this.change, {
+    this.money = false,
+    this.lowIsGood = false,
+  });
+
+  final String label;
+  final int value;
+
+  /// Naik atau turun dalam persen.
+  final int change;
+  final bool money;
+
+  /// Lebih baik kalau turun, misalnya waktu tunggu.
+  final bool lowIsGood;
+}
+
+/// Isi dashboard untuk satu rentang waktu.
+@immutable
+class FmsDashRange {
+  const FmsDashRange({
+    required this.label,
+    required this.figures,
+    required this.times,
+    required this.now,
+    required this.before,
+    this.top = const {},
+  });
+
+  final String label;
+  final List<FmsDashFigure> figures;
+
+  /// Nama tiap titik di grafik.
+  final List<String> times;
+  final List<double> now;
+
+  /// Rentang yang sama sebelumnya.
+  final List<double> before;
+
+  /// Produk terlaris dan jumlahnya.
+  final Map<String, int> top;
+}
+
+/// Omzet, pesanan, grafik, dan hal yang perlu dilihat dalam satu layar.
+class FmsDashboardScreen extends StatefulWidget {
+  const FmsDashboardScreen({
+    super.key,
+    required this.title,
+    required this.ranges,
+    this.subtitle = '',
+    this.alerts = const {},
+    this.onAlert,
+  });
+
+  final String title;
+  final String subtitle;
+  final List<FmsDashRange> ranges;
+
+  /// Judul dan penjelasannya.
+  final Map<String, String> alerts;
+  final ValueChanged<String>? onAlert;
+
+  @override
+  State<FmsDashboardScreen> createState() => _FmsDashboardScreenState();
+}
+
+class _FmsDashboardScreenState extends State<FmsDashboardScreen> {
+  int _at = 0;
+  int? _hover;
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    return ColoredBox(
+      color: fms.by(c.surfaceContainerHighest, c.surface),
+      child: SafeArea(
+        child: LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints box) {
+            final bool wide = box.maxWidth >= 640;
+            final double gap = wide ? 14 : 12;
+            final Widget chart = _box(
+              context,
+              fms.say('Omzet', 'Revenue'),
+              _chart(context, wide ? 250 : 170),
+            );
+            final Widget top = _box(
+              context,
+              fms.say('Produk terlaris', 'Best sellers'),
+              _top(context),
+            );
+            final Widget todo = _box(
+              context,
+              fms.say('Perlu dilihat', 'Needs a look'),
+              _todo(context),
+            );
+            return Align(
+              alignment: Alignment.topCenter,
+              child: SizedBox(
+                width: box.maxWidth,
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.all(wide ? 24 : 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: gap,
+                    children: [
+                      _head(context, wide),
+                      _figures(context, wide),
+                      if (wide)
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: gap,
+                          children: [
+                            Expanded(flex: 3, child: chart),
+                            Expanded(
+                              flex: 2,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                spacing: gap,
+                                children: [
+                                  top,
+                                  if (widget.alerts.isNotEmpty) todo,
+                                ],
+                              ),
+                            ),
+                          ],
+                        )
+                      else ...[
+                        chart,
+                        top,
+                        if (widget.alerts.isNotEmpty) todo,
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _box(BuildContext context, String title, Widget child) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    return Container(
+      padding: EdgeInsets.all(fms.by(16, 14)),
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(fms.boxRadius),
+        border: fms.corporate ? Border.all(color: c.outlineVariant) : null,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(
+              title,
+              style: TextStyle(
+                color: c.onSurface,
+                fontSize: fms.text + fms.by(1, 0),
+                fontWeight: fms.bold,
+              ),
+            ),
+          ),
+          child,
+        ],
+      ),
+    );
+  }
+
+  Widget _head(BuildContext context, bool wide) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final Widget title = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            widget.title,
+            style: TextStyle(
+              color: c.onSurface,
+              fontSize: fms.text * fms.by(1.6, 1.35),
+              height: 1.2,
+              letterSpacing: -0.4,
+              fontWeight: fms.by(fms.heavy, fms.semi),
+            ),
+          ),
+        ),
+        if (widget.subtitle.isNotEmpty)
+          Text(
+            widget.subtitle,
+            style: TextStyle(
+              color: c.onSurfaceVariant,
+              fontSize: fms.by(fms.text, fms.text - 1),
+              height: 1.5,
+            ),
+          ),
+      ],
+    );
+    final Widget choice = Container(
+      padding: EdgeInsets.all(fms.by(4, 3)),
+      decoration: BoxDecoration(
+        color: fms.by(c.surface, c.surfaceContainerHighest),
+        borderRadius: BorderRadius.circular(fms.buttonRadius + 4),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (int i = 0; i < widget.ranges.length; i++)
+            Semantics(
+              inMutuallyExclusiveGroup: true,
+              checked: i == _at,
+              child: InkWell(
+                onTap: () => setState(() {
+                  _at = i;
+                  _hover = null;
+                }),
+                borderRadius: BorderRadius.circular(fms.buttonRadius),
+                child: AnimatedContainer(
+                  duration: fms.time(200),
+                  height: fms.buttonHeight - fms.by(8, 10),
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  decoration: BoxDecoration(
+                    color: i == _at
+                        ? fms.by(c.onSurface, c.surface)
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(fms.buttonRadius),
+                    border: i == _at && fms.corporate
+                        ? Border.all(color: c.outlineVariant)
+                        : null,
+                  ),
+                  child: Center(
+                    child: Text(
+                      widget.ranges[i].label,
+                      style: TextStyle(
+                        color: i == _at
+                            ? fms.by(c.surface, c.onSurface)
+                            : c.onSurfaceVariant,
+                        fontSize: fms.text - 1,
+                        fontWeight: fms.semi,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 20,
+      runSpacing: 12,
+      children: [title, choice],
+    );
+  }
+
+  Widget _figures(BuildContext context, bool wide) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final List<FmsDashFigure> figures = widget.ranges[_at].figures;
+    Widget cell(int i) {
+      final FmsDashFigure f = figures[i];
+      final bool loud = i == 0 && !fms.corporate;
+      final bool up = f.change > 0;
+      final bool good = f.lowIsGood ? !up : up;
+      return Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: fms.by(16, 14),
+          vertical: fms.by(14, 12),
+        ),
+        decoration: BoxDecoration(
+          color: loud ? c.primary : c.surface,
+          borderRadius: BorderRadius.circular(fms.boxRadius),
+          border: fms.corporate ? Border.all(color: c.outlineVariant) : null,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              f.label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: loud ? c.onPrimary : c.onSurfaceVariant,
+                fontSize: fms.text - fms.by(1, 2),
+              ),
+            ),
+            // One height for every card, also when a long amount shrinks.
+            SizedBox(
+              height: fms.by(34, 29),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween<double>(end: f.value.toDouble()),
+                  duration: fms.time(520),
+                  curve: Curves.easeOutCubic,
+                  builder: (BuildContext context, double v, Widget? _) => Text(
+                    '${f.money ? fms.say('Rp ', 'IDR ') : ''}'
+                    '${fms.number(v.round())}',
+                    style: TextStyle(
+                      color: loud ? c.onPrimary : c.onSurface,
+                      fontSize: fms.by(25, 21),
+                      height: 1.35,
+                      letterSpacing: -0.4,
+                      fontWeight: fms.by(fms.heavy, fms.semi),
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Text(
+              '${up ? fms.say('Naik', 'Up') : fms.say('Turun', 'Down')} '
+              '${f.change.abs()}%',
+              style: TextStyle(
+                color: loud
+                    ? c.onPrimary
+                    : (good ? FmsTone.ok : FmsTone.bad).of(c),
+                fontSize: fms.text - 3,
+                fontWeight: fms.by(fms.semi, FontWeight.w400),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    Widget row(int from, int to) => Row(
+      spacing: 10,
+      children: [
+        for (int i = from; i < to; i++)
+          i < figures.length
+              ? Expanded(flex: wide && i == 0 ? 4 : 3, child: cell(i))
+              : const Spacer(),
+      ],
+    );
+    return wide
+        ? row(0, figures.length)
+        : Column(
+            spacing: 10,
+            children: [
+              for (int i = 0; i < figures.length; i += 2) row(i, i + 2),
+            ],
+          );
+  }
+
+  Widget _chart(BuildContext context, double height) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final FmsDashRange range = widget.ranges[_at];
+    final double most = [...range.now, ...range.before].reduce(math.max);
+    final int peak = range.now.indexOf(range.now.reduce(math.max));
+    String said(int i) =>
+        '${range.times[i]}, ${fms.say('Rp', 'IDR')} '
+        '${fms.number(range.now[i])}';
+    final int steps = (range.times.length / 6).ceil();
+    return Semantics(
+      image: true,
+      label: '${fms.say('Paling ramai', 'Busiest')}: ${said(peak)}',
+      excludeSemantics: true,
+      child: Column(
+        spacing: 6,
+        children: [
+          LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints box) {
+              void at(double x) => setState(
+                () => _hover = (x / box.maxWidth * (range.now.length - 1))
+                    .round()
+                    .clamp(0, range.now.length - 1),
+              );
+              return MouseRegion(
+                onHover: (PointerHoverEvent e) => at(e.localPosition.dx),
+                onExit: (_) => setState(() => _hover = null),
+                child: GestureDetector(
+                  onHorizontalDragUpdate: (DragUpdateDetails d) =>
+                      at(d.localPosition.dx),
+                  onHorizontalDragEnd: (_) => setState(() => _hover = null),
+                  onTapDown: (TapDownDetails d) => at(d.localPosition.dx),
+                  // Both curves bend into their new shape.
+                  child: TweenAnimationBuilder<_Curves>(
+                    tween: _CurvesTween(
+                      end: _Curves(
+                        _Curves.spread([
+                          for (final double v in range.now) v / most,
+                        ]),
+                        _Curves.spread([
+                          for (final double v in range.before) v / most,
+                        ]),
+                      ),
+                    ),
+                    duration: fms.time(520),
+                    curve: Curves.easeOutCubic,
+                    builder: (BuildContext context, _Curves v, Widget? _) =>
+                        CustomPaint(
+                          size: Size(box.maxWidth, height),
+                          painter: _DashChartPainter(
+                            curves: v,
+                            line: c.primary,
+                            area: c.primaryContainer,
+                            before: fms.edge(c),
+                            ink: c.onSurface,
+                            back: c.surface,
+                            width: fms.by(4, 2),
+                            at: _hover == null
+                                ? null
+                                : _hover! / (range.now.length - 1),
+                            tip: _hover == null ? '' : said(_hover!),
+                          ),
+                        ),
+                  ),
+                ),
+              );
+            },
+          ),
+          // Each word sits at its own time; the first starts at the edge.
+          SizedBox(
+            height: 18,
+            width: double.infinity,
+            child: Stack(
+              children: [
+                for (int i = 0; i < range.times.length; i += steps)
+                  Align(
+                    alignment: Alignment(
+                      2 * i / math.max(1, range.times.length - 1) - 1,
+                      0,
+                    ),
+                    child: Text(
+                      range.times[i],
+                      style: TextStyle(color: c.onSurfaceVariant, fontSize: 12),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _top(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final Map<String, int> top = widget.ranges[_at].top;
+    final int most = top.values.fold(1, math.max);
+    final TextStyle text = TextStyle(
+      color: c.onSurface,
+      fontSize: fms.by(fms.text, fms.text - 1),
+      height: 1.5,
+    );
+    return Column(
+      spacing: fms.by(11, 9),
+      children: [
+        for (final MapEntry<String, int> e in top.entries)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 2,
+            children: [
+              Row(
+                children: [
+                  Expanded(child: Text(e.key, style: text)),
+                  Text(
+                    fms.number(e.value),
+                    style: text.copyWith(fontWeight: fms.bold),
+                  ),
+                ],
+              ),
+              TweenAnimationBuilder<double>(
+                tween: Tween<double>(begin: 0, end: e.value / most),
+                duration: fms.time(520),
+                curve: fms.spring,
+                builder: (BuildContext context, double v, Widget? _) =>
+                    FractionallySizedBox(
+                      widthFactor: v.clamp(0, 1),
+                      child: Container(
+                        height: fms.by(8, 5),
+                        decoration: BoxDecoration(
+                          color: c.primary,
+                          borderRadius: BorderRadius.circular(9),
+                        ),
+                      ),
+                    ),
+              ),
+            ],
+          ),
+      ],
+    );
+  }
+
+  Widget _todo(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final List<MapEntry<String, String>> list = widget.alerts.entries.toList();
+    return Column(
+      children: [
+        for (int i = 0; i < list.length; i++)
+          InkWell(
+            onTap: () => widget.onAlert?.call(list[i].key),
+            child: Container(
+              width: double.infinity,
+              padding: EdgeInsets.only(
+                top: i == 0 ? 0 : 10,
+                bottom: i == list.length - 1 ? 0 : 10,
+              ),
+              decoration: BoxDecoration(
+                border: i == 0
+                    ? null
+                    : Border(top: BorderSide(color: c.outlineVariant)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    list[i].key,
+                    style: TextStyle(
+                      color: c.onSurface,
+                      fontSize: fms.by(fms.text, fms.text - 1),
+                      fontWeight: fms.bold,
+                    ),
+                  ),
+                  Text(
+                    list[i].value,
+                    style: TextStyle(
+                      color: c.onSurfaceVariant,
+                      fontSize: fms.text - fms.by(1, 2),
+                      height: 1.5,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Dua garis dengan jumlah titik yang sama, supaya bisa berubah bentuk.
+@immutable
+class _Curves {
+  const _Curves(this.now, this.before);
+
+  final List<double> now;
+  final List<double> before;
+
+  static const int steps = 132;
+
+  /// A smooth curve that never rises above or dips below the numbers.
+  static List<double> spread(List<double> list) {
+    final int last = list.length - 1;
+    double rise(int i) => list[i + 1] - list[i];
+    final List<double> lean = [
+      for (int i = 0; i <= last; i++)
+        _lean(rise(math.max(0, i - 1)), rise(math.min(last - 1, i))),
+    ];
+    return [
+      for (int n = 0; n <= steps; n++)
+        _at(
+          list,
+          lean,
+          n / steps * last,
+          math.min(last - 1, n * last ~/ steps),
+        ),
+    ];
+  }
+
+  static double _lean(double a, double b) =>
+      a * b > 0 ? 2 * a * b / (a + b) : 0;
+
+  static double _at(List<double> list, List<double> lean, double at, int i) {
+    final double t = at - i;
+    final double t2 = t * t;
+    final double t3 = t2 * t;
+    return (2 * t3 - 3 * t2 + 1) * list[i] +
+        (t3 - 2 * t2 + t) * lean[i] +
+        (3 * t2 - 2 * t3) * list[i + 1] +
+        (t3 - t2) * lean[i + 1];
+  }
+}
+
+class _CurvesTween extends Tween<_Curves> {
+  _CurvesTween({super.end});
+
+  @override
+  _Curves lerp(double t) {
+    List<double> mix(List<double> a, List<double> b) => [
+      for (int i = 0; i < b.length; i++) a[i] + (b[i] - a[i]) * t,
+    ];
+    return _Curves(mix(begin!.now, end!.now), mix(begin!.before, end!.before));
+  }
+}
+
+class _DashChartPainter extends CustomPainter {
+  const _DashChartPainter({
+    required this.curves,
+    required this.line,
+    required this.area,
+    required this.before,
+    required this.ink,
+    required this.back,
+    required this.width,
+    required this.at,
+    required this.tip,
+  });
+
+  final _Curves curves;
+  final Color line;
+  final Color area;
+  final Color before;
+  final Color ink;
+  final Color back;
+  final double width;
+  final double? at;
+  final String tip;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    double y(double v) => size.height * (0.97 - v * 0.88);
+    Path path(List<double> list) {
+      final Path p = Path()..moveTo(0, y(list.first));
+      for (int i = 1; i < list.length; i++) {
+        p.lineTo(size.width * i / (list.length - 1), y(list[i]));
+      }
+      return p;
+    }
+
+    final Path now = path(curves.now);
+    canvas.drawPath(
+      Path.from(now)
+        ..lineTo(size.width, size.height)
+        ..lineTo(0, size.height)
+        ..close(),
+      Paint()..color = area,
+    );
+    final Paint stroke = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    for (final PathMetric m in path(curves.before).computeMetrics()) {
+      for (double x = 0; x < m.length; x += 8) {
+        canvas.drawPath(
+          m.extractPath(x, x + 3),
+          stroke
+            ..color = before
+            ..strokeWidth = 1.5,
+        );
+      }
+    }
+    canvas.drawPath(
+      now,
+      stroke
+        ..color = line
+        ..strokeWidth = width,
+    );
+    if (at == null) return;
+    final double x = size.width * at!;
+    final double dot = y(curves.now[(at! * _Curves.steps).round()]);
+    canvas
+      ..drawLine(
+        Offset(x, 0),
+        Offset(x, size.height),
+        Paint()
+          ..color = before
+          ..strokeWidth = 2,
+      )
+      ..drawCircle(Offset(x, dot), 8, Paint()..color = back)
+      ..drawCircle(Offset(x, dot), 5, Paint()..color = ink);
+    final TextPainter text = TextPainter(
+      text: TextSpan(
+        text: tip,
+        style: TextStyle(
+          color: back,
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    final double left = (x - text.width / 2 - 10).clamp(
+      0,
+      math.max(0, size.width - text.width - 20),
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(left, -6, text.width + 20, text.height + 10),
+        const Radius.circular(7),
+      ),
+      Paint()..color = ink,
+    );
+    text
+      ..paint(canvas, Offset(left + 10, -1))
+      ..dispose();
+  }
+
+  @override
+  bool shouldRepaint(_DashChartPainter old) =>
+      old.curves != curves || old.at != at || old.line != line;
+}
+
+/// Satu baris di [FmsListScreen].
+@immutable
+class FmsCustomer {
+  const FmsCustomer({
+    required this.name,
+    required this.phone,
+    this.group = '',
+    this.last = '',
+    this.facts = const {},
+    this.orders = const {},
+  });
+
+  final String name;
+  final String phone;
+  final String group;
+
+  /// Kapan terakhir datang, di kanan barisnya.
+  final String last;
+
+  /// Angka singkat di rincian.
+  final Map<String, String> facts;
+
+  /// Tanggal dan jumlah pesanan terakhir.
+  final Map<String, String> orders;
+}
+
+/// Daftar dengan pencarian, saringan, dan rincian.
+///
+/// Mulai 660 px rinciannya di samping daftar. Di bawah itu menggeser
+/// menutupinya.
+class FmsListScreen extends StatefulWidget {
+  const FmsListScreen({
+    super.key,
+    required this.title,
+    required this.people,
+    this.groups = const [],
+    this.onAdd,
+    this.onChat,
+  });
+
+  final String title;
+  final List<FmsCustomer> people;
+
+  /// Nama kelompok untuk saringan.
+  final List<String> groups;
+  final VoidCallback? onAdd;
+  final ValueChanged<FmsCustomer>? onChat;
+
+  @override
+  State<FmsListScreen> createState() => _FmsListScreenState();
+}
+
+class _FmsListScreenState extends State<FmsListScreen> {
+  final TextEditingController _find = TextEditingController();
+  String _group = '';
+  bool _open = false;
+  late FmsCustomer? _chosen = widget.people.firstOrNull;
+
+  @override
+  void dispose() {
+    _find.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    return ColoredBox(
+      color: c.surface,
+      child: SafeArea(
+        child: LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints box) {
+            final Widget list = _list(context);
+            if (box.maxWidth >= 660) {
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    flex: 2,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        border: Border(
+                          right: BorderSide(color: c.outlineVariant),
+                        ),
+                      ),
+                      child: list,
+                    ),
+                  ),
+                  Expanded(flex: 3, child: _page(context, wide: true)),
+                ],
+              );
+            }
+            return PopScope(
+              canPop: !_open,
+              onPopInvokedWithResult: (bool did, Object? _) {
+                if (!did) setState(() => _open = false);
+              },
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  ExcludeFocus(excluding: _open, child: list),
+                  // The person slides over the list.
+                  AnimatedSlide(
+                    duration: fms.time(300),
+                    curve: Curves.easeOutCubic,
+                    offset: Offset(_open ? 0 : 1, 0),
+                    child: ExcludeFocus(
+                      excluding: !_open,
+                      child: ExcludeSemantics(
+                        excluding: !_open,
+                        child: _page(context, wide: false),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _face(BuildContext context, FmsCustomer p, double size) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final int n = fms.corporate ? 2 : p.name.length % 3;
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: [c.primary, c.onSurface, c.primaryContainer][n],
+        borderRadius: BorderRadius.circular(fms.radius * 0.9),
+      ),
+      child: ExcludeSemantics(
+        child: Text(
+          p.name.split(' ').map((String w) => w[0]).take(2).join(),
+          style: TextStyle(
+            color: [c.onPrimary, c.surface, c.onPrimaryContainer][n],
+            fontSize: size * 0.36,
+            fontWeight: fms.bold,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _list(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final String q = _find.text.trim().toLowerCase();
+    final String digits = q.replaceAll(RegExp(r'\D'), '');
+    final List<FmsCustomer> hits = [
+      for (final FmsCustomer p in widget.people)
+        if ((_group.isEmpty || p.group == _group) &&
+            (q.isEmpty ||
+                p.name.toLowerCase().contains(q) ||
+                (digits.isNotEmpty &&
+                    p.phone.replaceAll(RegExp(r'\D'), '').contains(digits))))
+          p,
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+          child: Row(
+            children: [
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    widget.title,
+                    style: TextStyle(
+                      color: c.onSurface,
+                      fontSize: fms.text * fms.by(1.55, 1.3),
+                      letterSpacing: -0.4,
+                      fontWeight: fms.by(fms.heavy, fms.semi),
+                    ),
+                  ),
+                ),
+              ),
+              if (widget.onAdd != null)
+                FilledButton(
+                  onPressed: widget.onAdd,
+                  child: Text(fms.say('Tambah', 'Add')),
+                ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: FmsFindField(
+            controller: _find,
+            hint: fms.say('Cari nama atau nomor', 'Find a name or number'),
+            onChanged: (_) => setState(() {}),
+          ),
+        ),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+          child: Row(
+            spacing: 6,
+            children: [
+              for (final String g in ['', ...widget.groups])
+                Semantics(
+                  selected: g == _group,
+                  child: Material(
+                    color: g == _group
+                        ? fms.by(c.onSurface, c.primaryContainer)
+                        : fms.by(c.surfaceContainerHighest, c.surface),
+                    clipBehavior: Clip.antiAlias,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(fms.buttonRadius),
+                      side: fms.corporate
+                          ? BorderSide(
+                              color: g == _group
+                                  ? c.onPrimaryContainer
+                                  : c.outlineVariant,
+                            )
+                          : BorderSide.none,
+                    ),
+                    child: InkWell(
+                      onTap: () => setState(() => _group = g),
+                      child: Container(
+                        height: fms.chipHeight - fms.by(6, 0),
+                        padding: const EdgeInsets.symmetric(horizontal: 13),
+                        child: Center(
+                          child: Text(
+                            g.isEmpty ? fms.say('Semua', 'All') : g,
+                            style: TextStyle(
+                              color: g == _group
+                                  ? fms.by(c.surface, c.onPrimaryContainer)
+                                  : c.onSurface,
+                              fontSize: fms.text - fms.by(1, 2),
+                              fontWeight: fms.semi,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: hits.isEmpty
+              ? Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(
+                    q.isEmpty
+                        ? fms.say(
+                            'Belum ada di kelompok ini.',
+                            'Nobody in this group yet.',
+                          )
+                        : fms.say(
+                            'Tidak ada pelanggan bernama "${_find.text.trim()}".',
+                            'No customer matches "${_find.text.trim()}".',
+                          ),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: c.onSurfaceVariant,
+                      fontSize: fms.text,
+                    ),
+                  ),
+                )
+              : ListView(
+                  padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
+                  children: [
+                    for (final FmsCustomer p in hits) _row(context, p),
+                  ],
+                ),
+        ),
+      ],
+    );
+  }
+
+  Widget _row(BuildContext context, FmsCustomer p) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final TextStyle soft = TextStyle(
+      color: c.onSurfaceVariant,
+      fontSize: fms.text - 2,
+      height: 1.5,
+    );
+    return Semantics(
+      selected: p == _chosen,
+      child: Material(
+        color: p == _chosen ? c.primaryContainer : Colors.transparent,
+        borderRadius: BorderRadius.circular(fms.buttonRadius),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => setState(() {
+            _chosen = p;
+            _open = true;
+          }),
+          child: Padding(
+            padding: const EdgeInsets.all(8),
+            child: Row(
+              spacing: 12,
+              children: [
+                _face(context, p, fms.by(44, 36)),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        p.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: c.onSurface,
+                          fontSize: fms.by(fms.text, fms.text - 1),
+                          fontWeight: fms.bold,
+                        ),
+                      ),
+                      Text(p.phone, style: soft),
+                    ],
+                  ),
+                ),
+                Text(p.last, style: soft),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _page(BuildContext context, {required bool wide}) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final FmsCustomer? p = _chosen;
+    if (p == null) return ColoredBox(color: c.surface);
+    final TextStyle body = TextStyle(
+      color: c.onSurface,
+      fontSize: fms.by(fms.text, fms.text - 1),
+    );
+    return ColoredBox(
+      color: c.surface,
+      child: ListView(
+        padding: EdgeInsets.all(wide ? 28 : 16),
+        children: [
+          if (!wide)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: FmsTextTap(
+                fms.say('Kembali ke daftar', 'Back to the list'),
+                onTap: () => setState(() => _open = false),
+              ),
+            ),
+          const SizedBox(height: 6),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: _face(context, p, fms.by(72, 56)),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            p.name,
+            style: TextStyle(
+              color: c.onSurface,
+              fontSize: fms.text * fms.by(1.45, 1.25),
+              fontWeight: fms.by(fms.heavy, fms.semi),
+            ),
+          ),
+          Text(p.phone, style: body.copyWith(color: c.onSurfaceVariant)),
+          const SizedBox(height: 16),
+          Row(
+            spacing: 8,
+            children: [
+              for (final MapEntry<String, String> f in p.facts.entries)
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: fms.by(c.surfaceContainerHighest, c.surface),
+                      borderRadius: BorderRadius.circular(fms.radius),
+                      border: fms.corporate
+                          ? Border.all(color: c.outlineVariant)
+                          : null,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          f.key,
+                          style: TextStyle(
+                            color: c.onSurfaceVariant,
+                            fontSize: fms.text - 3,
+                          ),
+                        ),
+                        Text(
+                          f.value,
+                          style: body.copyWith(fontWeight: fms.bold),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 18),
+          Text(
+            fms.say('Pesanan terakhir', 'Latest orders'),
+            style: body.copyWith(fontWeight: fms.bold),
+          ),
+          for (final MapEntry<String, String> o in p.orders.entries)
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              decoration: BoxDecoration(
+                border: Border(bottom: BorderSide(color: c.outlineVariant)),
+              ),
+              child: Row(
+                children: [
+                  Expanded(child: Text(o.key, style: body)),
+                  Text(o.value, style: body.copyWith(fontWeight: fms.semi)),
+                ],
+              ),
+            ),
+          if (widget.onChat != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 16),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: FilledButton(
+                  onPressed: () => widget.onChat!(p),
+                  child: Text(fms.say('Kirim WhatsApp', 'Send WhatsApp')),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Isi form di [FmsFormScreen].
+@immutable
+class FmsProductDraft {
+  const FmsProductDraft({
+    this.name = '',
+    this.kind = '',
+    this.price = 0,
+    this.note = '',
+    this.takeaway = true,
+    this.featured = false,
+  });
+
+  final String name;
+  final String kind;
+  final int price;
+  final String note;
+  final bool takeaway;
+  final bool featured;
+}
+
+/// Halaman tambah data dengan pratinjau yang terisi sambil diketik.
+class FmsFormScreen extends StatefulWidget {
+  const FmsFormScreen({
+    super.key,
+    required this.title,
+    required this.kinds,
+    required this.onSave,
+    this.message = '',
+  });
+
+  final String title;
+  final String message;
+
+  /// Pilihan kategori.
+  final List<String> kinds;
+
+  /// Lempar galat kalau gagal, isinya tidak hilang.
+  final Future<void> Function(FmsProductDraft menu) onSave;
+
+  @override
+  State<FmsFormScreen> createState() => _FmsFormScreenState();
+}
+
+class _FmsFormScreenState extends State<FmsFormScreen> {
+  final TextEditingController _name = TextEditingController();
+  final TextEditingController _price = TextEditingController();
+  final TextEditingController _note = TextEditingController();
+  final FocusNode _nameFocus = FocusNode();
+  final FocusNode _priceFocus = FocusNode();
+  String _kind = '';
+  bool _takeaway = true;
+  bool _featured = false;
+  bool _checked = false;
+  bool _dirty = false;
+  bool _busy = false;
+  String _status = '';
+  bool _good = false;
+
+  int get _amount =>
+      int.tryParse(_price.text.replaceAll(RegExp(r'\D'), '')) ?? 0;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _price.dispose();
+    _note.dispose();
+    _nameFocus.dispose();
+    _priceFocus.dispose();
+    super.dispose();
+  }
+
+  void _change([VoidCallback? change]) => setState(() {
+    change?.call();
+    _dirty = true;
+    _good = false;
+    _status = FmsTokens.of(context).say('Belum disimpan', 'Not saved yet');
+  });
+
+  void _clear() => setState(() {
+    for (final TextEditingController t in [_name, _price, _note]) {
+      t.clear();
+    }
+    _kind = '';
+    _takeaway = true;
+    _featured = false;
+    _checked = _dirty = _good = false;
+    _status = '';
+  });
+
+  Future<void> _save() async {
+    final FmsTokens fms = FmsTokens.of(context);
+    final int missing = [
+      _name.text.trim().isEmpty,
+      _kind.isEmpty,
+      _amount == 0,
+    ].where((bool m) => m).length;
+    setState(() => _checked = true);
+    if (missing > 0) {
+      setState(() {
+        _good = false;
+        _status = fms.say('$missing perlu dicek', '$missing to check');
+      });
+      if (_name.text.trim().isEmpty) {
+        _nameFocus.requestFocus();
+      } else if (_kind.isNotEmpty) {
+        _priceFocus.requestFocus();
+      }
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _status = fms.say('Menyimpan', 'Saving');
+    });
+    String result;
+    bool good = true;
+    try {
+      await widget.onSave(
+        FmsProductDraft(
+          name: _name.text.trim(),
+          kind: _kind,
+          price: _amount,
+          note: _note.text.trim(),
+          takeaway: _takeaway,
+          featured: _featured,
+        ),
+      );
+      result = fms.say('Tersimpan', 'Saved');
+    } on Object {
+      good = false;
+      result = fms.say('Gagal menyimpan. Coba lagi.', 'Could not save.');
+    }
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _good = good;
+      _dirty = !good;
+      _status = result;
+    });
+  }
+
+  TextEditingValue _money(TextEditingValue old, TextEditingValue now) {
+    final String digits = now.text.replaceAll(RegExp(r'\D'), '');
+    if (digits.isEmpty) return TextEditingValue.empty;
+    final String text = FmsTokens.of(context)
+        .number(int.parse(digits.length > 9 ? digits.substring(0, 9) : digits));
+    return TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    return ColoredBox(
+      color: c.surface,
+      child: SafeArea(
+        child: PopScope(
+          canPop: !_dirty,
+          child: LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints box) {
+              final bool wide = box.maxWidth >= 660;
+              final Widget fields = _fields(context);
+              final Widget card = _preview(context, wide);
+              return Column(
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: EdgeInsets.all(wide ? 30 : 16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Semantics(
+                            header: true,
+                            child: Text(
+                              widget.title,
+                              style: TextStyle(
+                                color: c.onSurface,
+                                fontSize: fms.text * fms.by(1.6, 1.35),
+                                letterSpacing: -0.4,
+                                fontWeight: fms.by(fms.heavy, fms.semi),
+                              ),
+                            ),
+                          ),
+                          if (widget.message.isNotEmpty)
+                            Text(
+                              widget.message,
+                              style: TextStyle(
+                                color: c.onSurfaceVariant,
+                                fontSize: fms.by(fms.text, fms.text - 1),
+                                height: 1.5,
+                              ),
+                            ),
+                          const SizedBox(height: 22),
+                          if (wide)
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              spacing: 36,
+                              children: [
+                                Expanded(flex: 3, child: fields),
+                                Expanded(flex: 2, child: card),
+                              ],
+                            )
+                          else ...[
+                            fields,
+                            const SizedBox(height: 22),
+                            card,
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                  _bar(context, wide),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _fields(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    String? missing(bool empty, String id, String en) =>
+        _checked && empty ? fms.say(id, en) : null;
+    Widget check(String label, bool value, ValueChanged<bool> onChanged) =>
+        MergeSemantics(
+          child: InkWell(
+            onTap: () => onChanged(!value),
+            borderRadius: BorderRadius.circular(fms.radius),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Row(
+                spacing: 11,
+                children: [
+                  FmsTick(value: value),
+                  Expanded(
+                    child: Text(
+                      label,
+                      style: TextStyle(
+                        color: c.onSurface,
+                        fontSize: fms.by(fms.text, fms.text - 1),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: fms.by(16, 13),
+      children: [
+        FmsFieldBox(
+          label: fms.say('Nama', 'Name'),
+          error: missing(
+            _name.text.trim().isEmpty,
+            'Isi nama produknya.',
+            'Enter a name.',
+          ),
+          onTap: _nameFocus.requestFocus,
+          child: FmsPlainInput(
+            controller: _name,
+            focusNode: _nameFocus,
+            label: fms.say('Nama', 'Name'),
+            hint: fms.say('Misalnya kaos polos', 'For example rib soup'),
+            onChanged: (_) => _change(),
+          ),
+        ),
+        FmsFieldBox(
+          label: fms.say('Kategori', 'Category'),
+          error: missing(
+            _kind.isEmpty,
+            'Pilih kategorinya.',
+            'Pick a category.',
+          ),
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<String>(
+              value: _kind.isEmpty ? null : _kind,
+              isExpanded: true,
+              isDense: true,
+              borderRadius: BorderRadius.circular(fms.radius),
+              hint: Text(fms.say('Pilih kategori', 'Pick a category')),
+              style: FmsPlainInput.styleOf(context),
+              onChanged: (String? k) => _change(() => _kind = k ?? ''),
+              items: [
+                for (final String k in widget.kinds)
+                  DropdownMenuItem<String>(value: k, child: Text(k)),
+              ],
+            ),
+          ),
+        ),
+        FmsFieldBox(
+          label: fms.say('Harga', 'Price'),
+          error: missing(_amount == 0, 'Isi harganya.', 'Enter a price.'),
+          onTap: _priceFocus.requestFocus,
+          child: Row(
+            spacing: 8,
+            children: [
+              Text('Rp', style: TextStyle(color: c.onSurfaceVariant)),
+              Expanded(
+                child: FmsPlainInput(
+                  controller: _price,
+                  focusNode: _priceFocus,
+                  label: fms.say('Harga', 'Price'),
+                  hint: '0',
+                  keyboardType: TextInputType.number,
+                  formatters: [TextInputFormatter.withFunction(_money)],
+                  onChanged: (_) => _change(),
+                ),
+              ),
+            ],
+          ),
+        ),
+        FmsFieldBox(
+          label: fms.say('Penjelasan singkat', 'Short description'),
+          helper: '${_note.text.length}/90',
+          child: FmsPlainInput(
+            controller: _note,
+            label: fms.say('Penjelasan singkat', 'Short description'),
+            hint: fms.say(
+              'Bahan, ukuran, atau isinya',
+              'Taste, contents, or how spicy',
+            ),
+            lines: 2,
+            formatters: [LengthLimitingTextInputFormatter(90)],
+            onChanged: (_) => _change(),
+          ),
+        ),
+        Column(
+          children: [
+            check(
+              fms.say('Bisa dikirim', 'Takeaway'),
+              _takeaway,
+              (bool v) => _change(() => _takeaway = v),
+            ),
+            check(
+              fms.say('Tampilkan paling atas', 'Show at the top'),
+              _featured,
+              (bool v) => _change(() => _featured = v),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  /// The customer's side of the form, filled in while typing.
+  Widget _preview(BuildContext context, bool wide) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final int kind = widget.kinds.indexOf(_kind);
+    const List<(Color, Color)> looks = [
+      (Color(0xFFF4C65A), Color(0xFFC98324)),
+      (Color(0xFFE8806A), Color(0xFF7A3B2E)),
+      (Color(0xFF8CCBD9), Color(0xFFA8652F)),
+      (Color(0xFFB6CF8A), Color(0xFFD59A3A)),
+    ];
+    final (Color back, Color food) = kind < 0
+        ? (
+            fms.by(c.primary, c.surfaceContainerHighest),
+            const Color(0xFF8A5A2B),
+          )
+        : looks[kind % looks.length];
+    final double size = wide ? 116 : 66;
+    final Widget plate = AnimatedContainer(
+      duration: fms.time(300),
+      width: wide ? double.infinity : 92,
+      height: wide ? 150 : 92,
+      decoration: BoxDecoration(
+        color: back,
+        borderRadius: BorderRadius.circular(fms.boxRadius * 0.6),
+      ),
+      child: Center(
+        child: Container(
+          width: size,
+          height: size,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: Colors.white,
+            border: Border.all(color: const Color(0x12000000), width: 7),
+          ),
+          // The food turns a little with every letter of its name.
+          child: AnimatedRotation(
+            duration: fms.time(450),
+            curve: fms.spring,
+            turns: _name.text.length / 15,
+            child: AnimatedContainer(
+              duration: fms.time(300),
+              width: size * 0.56,
+              height: size * 0.5,
+              decoration: BoxDecoration(
+                color: food,
+                borderRadius: BorderRadius.circular(size * 0.22),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final String name = _name.text.trim();
+    final String note = _note.text.trim();
+    TextStyle strong(bool empty) => TextStyle(
+      color: empty ? c.onSurfaceVariant : c.onSurface,
+      fontSize: fms.text,
+      fontWeight: empty ? FontWeight.w400 : fms.bold,
+    );
+    final Widget words = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 2,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 12,
+          children: [
+            Expanded(
+              child: Text(
+                name.isEmpty ? fms.say('Nama produk', 'Menu name') : name,
+                style: strong(name.isEmpty),
+              ),
+            ),
+            Text('Rp ${fms.number(_amount)}', style: strong(_amount == 0)),
+          ],
+        ),
+        Text(
+          note.isEmpty
+              ? fms.say('Penjelasan singkat', 'Short description')
+              : note,
+          style: TextStyle(
+            color: c.onSurfaceVariant,
+            fontSize: fms.text - 2,
+            height: 1.5,
+          ),
+        ),
+        if (_takeaway)
+          Container(
+            margin: const EdgeInsets.only(top: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
+            decoration: BoxDecoration(
+              color: fms.by(c.surface, c.surfaceContainerHighest),
+              borderRadius: BorderRadius.circular(5),
+            ),
+            child: Text(
+              fms.say('Bisa dikirim', 'Takeaway'),
+              style: TextStyle(color: c.onSurface, fontSize: fms.text - 3),
+            ),
+          ),
+      ],
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
+      children: [
+        Text(
+          fms.say('Yang dilihat pelanggan', 'What customers see'),
+          style: TextStyle(color: c.onSurfaceVariant, fontSize: fms.text - 1),
+        ),
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: fms.by(c.surfaceContainerHighest, c.surface),
+            borderRadius: BorderRadius.circular(fms.boxRadius),
+            border: fms.corporate ? Border.all(color: c.outlineVariant) : null,
+          ),
+          child: wide
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 10,
+                  children: [plate, words],
+                )
+              : Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 14,
+                  children: [
+                    plate,
+                    Expanded(child: words),
+                  ],
+                ),
+        ),
+      ],
+    );
+  }
+
+  /// Stays within reach and says whether anything still has to be saved.
+  Widget _bar(BuildContext context, bool wide) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: wide ? 30 : 16, vertical: 10),
+      decoration: BoxDecoration(
+        color: c.surface,
+        border: Border(top: BorderSide(color: c.outlineVariant)),
+      ),
+      child: Row(
+        spacing: 8,
+        children: [
+          Expanded(
+            child: Semantics(
+              liveRegion: true,
+              child: Text(
+                _status,
+                style: TextStyle(
+                  color: _good ? FmsTone.ok.of(c) : c.onSurfaceVariant,
+                  fontSize: fms.text - 2,
+                  fontWeight: _good ? fms.semi : FontWeight.w400,
+                  height: 1.3,
+                ),
+              ),
+            ),
+          ),
+          TextButton(
+            onPressed: _busy ? null : _clear,
+            style: TextButton.styleFrom(
+              minimumSize: Size(0, fms.buttonHeight),
+              foregroundColor: c.onSurface,
+              textStyle: TextStyle(
+                fontSize: fms.by(fms.text, fms.text - 1),
+                fontWeight: fms.bold,
+              ),
+            ),
+            child: Text(fms.say('Kosongkan', 'Clear')),
+          ),
+          FilledButton(
+            onPressed: _busy ? null : _save,
+            child: Text(fms.say('Simpan', 'Save')),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+enum _SettingKind { toggle, choice, level }
+
+/// Satu pengaturan di [FmsSettingGroup].
+@immutable
+class FmsSetting {
+  /// Sakelar hidup atau mati.
+  const FmsSetting.toggle(
+    this.name,
+    this.label, {
+    bool value = false,
+    this.note,
+    this.needs,
+  }) : _kind = _SettingKind.toggle,
+       initial = value,
+       choices = const [],
+       max = 1;
+
+  /// Satu pilihan dari daftar.
+  const FmsSetting.choice(
+    this.name,
+    this.label, {
+    required this.choices,
+    required String value,
+    this.note,
+    this.needs,
+  }) : _kind = _SettingKind.choice,
+       initial = value,
+       max = 1;
+
+  /// Angka 1 sampai [max].
+  const FmsSetting.level(
+    this.name,
+    this.label, {
+    int value = 1,
+    this.max = 10,
+    this.note,
+    this.needs,
+  }) : _kind = _SettingKind.level,
+       initial = value,
+       choices = const [];
+
+  final String name;
+  final String label;
+  final String? note;
+
+  /// Nama sakelar yang harus aktif lebih dulu.
+  final String? needs;
+  final Object initial;
+  final List<String> choices;
+  final int max;
+  final _SettingKind _kind;
+}
+
+/// Beberapa pengaturan dengan satu judul.
+@immutable
+class FmsSettingGroup {
+  const FmsSettingGroup(this.title, this.settings);
+
+  final String title;
+  final List<FmsSetting> settings;
+}
+
+/// Pengaturan yang tersimpan sendiri setiap diubah.
+class FmsSettingsScreen extends StatefulWidget {
+  const FmsSettingsScreen({
+    super.key,
+    required this.title,
+    required this.groups,
+    required this.onChanged,
+    this.onDelete,
+    this.deleteWord = '',
+  });
+
+  final String title;
+  final List<FmsSettingGroup> groups;
+
+  /// Simpan nilainya. Kembalikan false untuk membatalkan.
+  final Future<bool> Function(String name, Object value) onChanged;
+  final VoidCallback? onDelete;
+
+  /// Kata yang harus diketik sebelum menghapus.
+  final String deleteWord;
+
+  @override
+  State<FmsSettingsScreen> createState() => _FmsSettingsScreenState();
+}
+
+class _FmsSettingsScreenState extends State<FmsSettingsScreen> {
+  late final Map<String, Object> _values = {
+    for (final FmsSettingGroup g in widget.groups)
+      for (final FmsSetting s in g.settings) s.name: s.initial,
+  };
+  late final List<GlobalKey> _keys = [
+    for (int i = 0; i <= widget.groups.length; i++) GlobalKey(),
+  ];
+  final TextEditingController _word = TextEditingController();
+  int _at = 0;
+  String _saved = '';
+  bool _deleting = false;
+
+  @override
+  void dispose() {
+    _word.dispose();
+    super.dispose();
+  }
+
+  Future<void> _set(String name, Object value) async {
+    final Object before = _values[name]!;
+    setState(() => _values[name] = value);
+    final bool kept = await widget.onChanged(name, value);
+    if (!mounted) return;
+    setState(() {
+      if (!kept) _values[name] = before; // refused: back to how it was
+      _saved = kept ? name : '';
+    });
+    await Future<void>.delayed(const Duration(milliseconds: 1500));
+    if (mounted && _saved == name) setState(() => _saved = '');
+  }
+
+  void _go(int i) {
+    setState(() => _at = i);
+    Scrollable.ensureVisible(
+      _keys[i].currentContext!,
+      duration: FmsTokens.of(context).time(380),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final List<String> titles = [
+      for (final FmsSettingGroup g in widget.groups) g.title,
+      if (widget.onDelete != null) fms.say('Akun', 'Account'),
+    ];
+    Widget link(int i, bool wide) => Semantics(
+      selected: i == _at,
+      button: true,
+      child: Material(
+        color: i == _at ? c.primaryContainer : Colors.transparent,
+        borderRadius: BorderRadius.circular(fms.buttonRadius),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => _go(i),
+          child: Container(
+            width: wide ? double.infinity : null,
+            height: fms.buttonHeight - fms.by(10, 6),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              widthFactor: 1,
+              child: Text(
+                titles[i],
+                style: TextStyle(
+                  color: i == _at ? c.onPrimaryContainer : c.onSurfaceVariant,
+                  fontSize: fms.by(fms.text, fms.text - 1),
+                  fontWeight: i == _at
+                      ? fms.semi
+                      : fms.by(fms.semi, FontWeight.w400),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final Widget title = Semantics(
+      header: true,
+      child: Text(
+        widget.title,
+        style: TextStyle(
+          color: c.onSurface,
+          fontSize: fms.text * fms.by(1.6, 1.35),
+          letterSpacing: -0.4,
+          fontWeight: fms.by(fms.heavy, fms.semi),
+        ),
+      ),
+    );
+    final Widget groups = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 26,
+      children: [
+        for (int i = 0; i < widget.groups.length; i++)
+          _group(context, i, widget.groups[i]),
+        if (widget.onDelete != null)
+          Column(
+            key: _keys[widget.groups.length],
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [_heading(context, titles.last), _delete(context)],
+          ),
+      ],
+    );
+    return ColoredBox(
+      color: c.surface,
+      child: SafeArea(
+        child: LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints box) =>
+              box.maxWidth >= 660
+              ? Padding(
+                  padding: const EdgeInsets.fromLTRB(32, 28, 32, 0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 18,
+                    children: [
+                      title,
+                      Expanded(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: 36,
+                          children: [
+                            SizedBox(
+                              width: 180,
+                              child: Column(
+                                children: [
+                                  for (int i = 0; i < titles.length; i++)
+                                    link(i, true),
+                                ],
+                              ),
+                            ),
+                            Expanded(
+                              child: SingleChildScrollView(
+                                padding: const EdgeInsets.only(bottom: 60),
+                                child: Align(
+                                  alignment: Alignment.topLeft,
+                                  child: ConstrainedBox(
+                                    constraints: const BoxConstraints(
+                                      maxWidth: 640,
+                                    ),
+                                    child: groups,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 18, 16, 6),
+                      child: title,
+                    ),
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        border: Border(
+                          bottom: BorderSide(color: c.outlineVariant),
+                        ),
+                      ),
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 8,
+                        ),
+                        child: Row(
+                          spacing: 2,
+                          children: [
+                            for (int i = 0; i < titles.length; i++)
+                              link(i, false),
+                          ],
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
+                        child: groups,
+                      ),
+                    ),
+                  ],
+                ),
+        ),
+      ),
+    );
+  }
+
+  Widget _heading(BuildContext context, String text) {
+    final FmsTokens fms = FmsTokens.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Semantics(
+        header: true,
+        child: Text(
+          text,
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurface,
+            fontSize: fms.text + fms.by(3, 0),
+            fontWeight: fms.by(fms.heavy, fms.semi),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _group(BuildContext context, int i, FmsSettingGroup group) => Column(
+    key: _keys[i],
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      _heading(context, group.title),
+      for (int n = 0; n < group.settings.length; n++)
+        _row(context, group.settings[n], first: n == 0),
+    ],
+  );
+
+  Widget _row(BuildContext context, FmsSetting s, {required bool first}) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    // A setting that depends on another one switches off together with it.
+    final bool on = s.needs == null || _values[s.needs] == true;
+    final Object value = _values[s.name]!;
+    final Widget control = switch (s._kind) {
+      _SettingKind.toggle => Switch(
+        value: value as bool,
+        onChanged: on ? (bool v) => _set(s.name, v) : null,
+      ),
+      _SettingKind.choice => DropdownButtonHideUnderline(
+        child: Container(
+          height: fms.buttonHeight - 4,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          decoration: BoxDecoration(
+            color: fms.field(c),
+            borderRadius: BorderRadius.circular(fms.fieldRadius),
+            border: fms.outlined ? Border.all(color: fms.edge(c)) : null,
+          ),
+          child: DropdownButton<String>(
+            value: value as String,
+            borderRadius: BorderRadius.circular(fms.radius),
+            style: FmsPlainInput.styleOf(context)
+                .copyWith(fontWeight: FontWeight.w400),
+            onChanged: on ? (String? v) => _set(s.name, v!) : null,
+            items: [
+              for (final String choice in s.choices)
+                DropdownMenuItem<String>(value: choice, child: Text(choice)),
+            ],
+          ),
+        ),
+      ),
+      _SettingKind.level => SizedBox(
+        width: 172,
+        child: Slider(
+          value: (value as int).toDouble(),
+          min: 1,
+          max: s.max.toDouble(),
+          divisions: s.max - 1,
+          label: '$value',
+          onChanged: on
+              ? (double v) => setState(() => _values[s.name] = v.round())
+              : null,
+          onChangeEnd: (double v) => _set(s.name, v.round()),
+        ),
+      ),
+    };
+    return AnimatedOpacity(
+      duration: fms.time(200),
+      opacity: on ? 1 : 0.45,
+      child: InkWell(
+        onTap: on && s._kind == _SettingKind.toggle
+            ? () => _set(s.name, !(value as bool))
+            : null,
+        child: Container(
+          constraints: BoxConstraints(minHeight: fms.cellHeight + 10),
+          padding: EdgeInsets.only(
+            left: s.needs == null ? 0 : 18,
+            top: 8,
+            bottom: 8,
+          ),
+          decoration: BoxDecoration(
+            border: first
+                ? null
+                : Border(top: BorderSide(color: c.outlineVariant)),
+          ),
+          child: Row(
+            spacing: 16,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      s.label,
+                      style: TextStyle(
+                        color: c.onSurface,
+                        fontSize: fms.by(fms.text, fms.text - 1),
+                        fontWeight: fms.by(fms.semi, FontWeight.w400),
+                      ),
+                    ),
+                    if (s.note != null)
+                      Text(
+                        s.note!,
+                        style: TextStyle(
+                          color: c.onSurfaceVariant,
+                          fontSize: fms.text - 2,
+                          height: 1.5,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              // Saved: a word at the row itself.
+              Semantics(
+                liveRegion: true,
+                child: AnimatedOpacity(
+                  duration: fms.time(200),
+                  opacity: _saved == s.name ? 1 : 0,
+                  child: Text(
+                    _saved == s.name ? fms.say('Tersimpan', 'Saved') : '',
+                    style: TextStyle(
+                      color: FmsTone.ok.of(c),
+                      fontSize: 12,
+                      fontWeight: fms.semi,
+                    ),
+                  ),
+                ),
+              ),
+              control,
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Deleting asks for the name, typed out.
+  Widget _delete(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final bool right = _word.text.trim() == widget.deleteWord;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 10,
+      children: [
+        Text(
+          fms.say(
+            'Semua pesanan dan laporan ikut terhapus dan tidak bisa '
+                'dikembalikan.',
+            'All orders and reports are deleted too and cannot be restored.',
+          ),
+          style: TextStyle(
+            color: c.onSurfaceVariant,
+            fontSize: fms.text - 1,
+            height: 1.5,
+          ),
+        ),
+        if (_deleting)
+          FmsFieldBox(
+            active: true,
+            child: FmsPlainInput(
+              controller: _word,
+              autofocus: true,
+              hint: fms.say(
+                'Ketik ${widget.deleteWord} untuk melanjutkan',
+                'Type ${widget.deleteWord} to confirm',
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
+          ),
+        Row(
+          spacing: 8,
+          children: [
+            FilledButton(
+              onPressed: !_deleting
+                  ? () => setState(() => _deleting = true)
+                  : right
+                  ? () {
+                      setState(() => _deleting = false);
+                      _word.clear();
+                      widget.onDelete!();
+                    }
+                  : null,
+              style: FilledButton.styleFrom(
+                backgroundColor: _deleting ? c.error : FmsTone.bad.fill(c),
+                foregroundColor: _deleting ? c.surface : c.error,
+              ),
+              child: Text(fms.say('Hapus', 'Delete')),
+            ),
+            if (_deleting)
+              FmsTextTap(
+                fms.say('Batal', 'Cancel'),
+                onTap: () => setState(() {
+                  _deleting = false;
+                  _word.clear();
+                }),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Satu baris di [FmsInvoiceScreen].
+@immutable
+class FmsBillLine {
+  const FmsBillLine(this.name, this.count, this.price);
+
+  final String name;
+  final int count;
+
+  /// Harga satuan.
+  final int price;
+}
+
+/// Faktur yang menghitung sendiri subtotal, pajak, dan totalnya.
+class FmsInvoiceScreen extends StatefulWidget {
+  const FmsInvoiceScreen({
+    super.key,
+    required this.from,
+    required this.to,
+    required this.number,
+    required this.date,
+    required this.lines,
+    this.due,
+    this.tax = 0,
+    this.note,
+    this.paid = false,
+    this.onPaid,
+    this.onShare,
+  });
+
+  /// Nama penerbit, lalu alamat dan kontaknya.
+  final List<String> from;
+  final List<String> to;
+  final String number;
+  final String date;
+  final String? due;
+  final List<FmsBillLine> lines;
+
+  /// Persen pajak. 0 berarti tidak ada.
+  final double tax;
+
+  /// Catatan cara bayar di bawah total.
+  final String? note;
+  final bool paid;
+  final ValueChanged<bool>? onPaid;
+  final VoidCallback? onShare;
+
+  @override
+  State<FmsInvoiceScreen> createState() => _FmsInvoiceScreenState();
+}
+
+class _FmsInvoiceScreenState extends State<FmsInvoiceScreen>
+    with SingleTickerProviderStateMixin {
+  late bool _paid = widget.paid;
+  late final AnimationController _fall = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 380),
+    value: widget.paid ? 1 : 0,
+  );
+
+  @override
+  void dispose() {
+    _fall.dispose();
+    super.dispose();
+  }
+
+  void _toggle() {
+    setState(() => _paid = !_paid);
+    final bool still = MediaQuery.disableAnimationsOf(context);
+    if (!_paid) {
+      _fall.value = 0;
+    } else if (still) {
+      _fall.value = 1;
+    } else {
+      _fall.forward(from: 0);
+    }
+    widget.onPaid?.call(_paid);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    return ColoredBox(
+      color: c.surfaceContainerHighest,
+      child: SafeArea(
+        child: LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints box) => Align(
+            alignment: Alignment.topCenter,
+            child: SizedBox(
+              width: box.maxWidth,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(16),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 720),
+                    child: Column(
+                      spacing: 14,
+                      children: [
+                        _paper(context, box.maxWidth),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          alignment: WrapAlignment.center,
+                          children: [
+                            FilledButton(
+                              onPressed: _toggle,
+                              child: Text(
+                                _paid
+                                    ? fms.say('Batalkan lunas', 'Undo')
+                                    : fms.say('Tandai lunas', 'Mark as paid'),
+                              ),
+                            ),
+                            if (widget.onShare != null)
+                              FilledButton(
+                                onPressed: widget.onShare,
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: c.surface,
+                                  foregroundColor: c.onSurface,
+                                  side: fms.corporate
+                                      ? BorderSide(color: c.outlineVariant)
+                                      : null,
+                                ),
+                                child: Text(fms.say('Bagikan', 'Share')),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _paper(BuildContext context, double width) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final bool narrow = width < 480;
+    final TextStyle body = TextStyle(
+      color: c.onSurface,
+      fontSize: fms.by(fms.text, fms.text - 1),
+      height: 1.5,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    final TextStyle soft = body.copyWith(
+      color: c.onSurfaceVariant,
+      fontSize: fms.text - 1,
+    );
+    final TextStyle strong = body.copyWith(
+      fontSize: fms.text * fms.by(1.3, 1.15),
+      fontWeight: fms.by(fms.heavy, fms.semi),
+    );
+    final double sum = widget.lines.fold(
+      0,
+      (double s, FmsBillLine l) => s + l.count * l.price,
+    );
+    final double tax = sum * widget.tax / 100;
+
+    Widget line(
+      Widget first,
+      String count,
+      String price,
+      String total,
+      TextStyle style, {
+      bool rule = true,
+    }) => Container(
+      padding: EdgeInsets.symmetric(vertical: fms.by(11, 9)),
+      decoration: BoxDecoration(
+        border: rule
+            ? Border(bottom: BorderSide(color: c.outlineVariant))
+            : null,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 14,
+        children: [
+          Expanded(child: first),
+          if (!narrow) ...[
+            SizedBox(
+              width: 62,
+              child: Text(count, textAlign: TextAlign.right, style: style),
+            ),
+            SizedBox(
+              width: 82,
+              child: Text(price, textAlign: TextAlign.right, style: style),
+            ),
+          ],
+          SizedBox(
+            width: 96,
+            child: Text(total, textAlign: TextAlign.right, style: style),
+          ),
+        ],
+      ),
+    );
+
+    Widget total(String label, String value, TextStyle style) => Padding(
+      padding: EdgeInsets.symmetric(vertical: fms.by(6, 4)),
+      child: Row(
+        children: [
+          Expanded(child: Text(label, style: style)),
+          Text(value, style: style),
+        ],
+      ),
+    );
+
+    final Widget sheet = Container(
+      width: double.infinity,
+      padding: EdgeInsets.all((width * 0.06).clamp(18, 48)),
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(fms.boxRadius),
+        border: fms.corporate ? Border.all(color: c.outlineVariant) : null,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 20,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(widget.from.first, style: strong),
+                    for (final String t in widget.from.skip(1))
+                      Text(t, style: soft),
+                  ],
+                ),
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    fms.say('Faktur', 'Invoice'),
+                    style: strong.copyWith(color: c.onPrimaryContainer),
+                  ),
+                  Text(widget.number, style: soft),
+                  Text(widget.date, style: soft),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 24),
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: 28,
+            runSpacing: 12,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    fms.say('Untuk', 'Billed to'),
+                    style: soft.copyWith(fontSize: fms.text - 2),
+                  ),
+                  for (final String t in widget.to)
+                    Text(t, style: body.copyWith(fontWeight: fms.semi)),
+                ],
+              ),
+              if (widget.due != null)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      fms.say('Jatuh tempo', 'Due'),
+                      style: soft.copyWith(fontSize: fms.text - 2),
+                    ),
+                    Text(
+                      widget.due!,
+                      style: body.copyWith(fontWeight: fms.semi),
+                    ),
+                  ],
+                ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          line(
+            Text(
+              fms.say('Pesanan', 'Item'),
+              style: soft.copyWith(fontWeight: fms.semi),
+            ),
+            fms.say('Jumlah', 'Qty'),
+            fms.say('Harga', 'Price'),
+            'Total',
+            soft.copyWith(fontWeight: fms.semi),
+          ),
+          for (final FmsBillLine l in widget.lines)
+            line(
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l.name, style: body),
+                  if (narrow)
+                    Text(
+                      '${fms.number(l.price)} × ${fms.number(l.count)}',
+                      style: soft.copyWith(fontSize: fms.text - 2),
+                    ),
+                ],
+              ),
+              fms.number(l.count),
+              fms.number(l.price),
+              fms.number(l.count * l.price),
+              body,
+            ),
+          const SizedBox(height: 10),
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Column(
+                children: [
+                  total('Subtotal', fms.number(sum), body),
+                  if (widget.tax > 0)
+                    total(
+                      '${fms.say('Pajak', 'Tax')} ${fms.number(widget.tax, decimals: 1)}%',
+                      fms.number(tax),
+                      body,
+                    ),
+                  total(
+                    'Total',
+                    '${fms.say('Rp', 'IDR')} ${fms.number(sum + tax)}',
+                    strong,
+                  ),
+                ],
+              ),
+              // The stamp lands on the empty part between label and amount.
+              if (_paid)
+                Positioned.fill(
+                  child: Align(
+                    alignment: Alignment(narrow ? 0 : -0.16, -0.4),
+                    child: _stamp(context, narrow),
+                  ),
+                ),
+            ],
+          ),
+          if (widget.note != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 18),
+              child: Text(widget.note!, style: soft),
+            ),
+        ],
+      ),
+    );
+
+    // The rubber stamp comes down, and the paper feels it.
+    return AnimatedBuilder(
+      animation: _fall,
+      builder: (BuildContext context, Widget? child) => Transform.translate(
+        offset: Offset(
+          0,
+          fms.lively && _fall.value > 0.82 && _fall.value < 1 ? 5 : 0,
+        ),
+        child: child,
+      ),
+      child: sheet,
+    );
+  }
+
+  Widget _stamp(BuildContext context, bool narrow) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final Color ok = FmsTone.ok.of(c);
+    final Widget mark = Semantics(
+      liveRegion: true,
+      child: Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: fms.by(18, 14),
+          vertical: fms.by(4, 3),
+        ),
+        decoration: BoxDecoration(
+          color: fms.by(null, c.surface),
+          border: Border.all(color: ok, width: fms.by(narrow ? 4 : 5, 2)),
+          borderRadius: BorderRadius.circular(fms.by(10, 6)),
+        ),
+        child: Text(
+          fms.say('LUNAS', 'PAID'),
+          style: TextStyle(
+            color: ok,
+            fontSize: fms.by(narrow ? 26 : 34, 20),
+            height: 1.2,
+            letterSpacing: 1.2,
+            fontWeight: fms.by(fms.heavy, fms.semi),
+          ),
+        ),
+      ),
+    );
+    return AnimatedBuilder(
+      animation: _fall,
+      builder: (BuildContext context, Widget? child) {
+        final double t = Curves.easeInCubic.transform(_fall.value);
+        return Opacity(
+          opacity: t * fms.by(0.82, 1),
+          child: Transform.rotate(
+            angle: fms.lively ? -0.19 + (1 - t) * 0.16 : 0,
+            child: Transform.scale(
+              scale: fms.lively ? 1 + (1 - t) * 1.6 : 1,
+              child: child,
+            ),
+          ),
+        );
+      },
+      child: mark,
+    );
+  }
+}
+
+/// Satu kejadian di [FmsProfileScreen].
+@immutable
+class FmsProfileEvent {
+  const FmsProfileEvent(this.title, this.time, [this.note]);
+
+  final String title;
+  final String time;
+  final String? note;
+}
+
+/// Profil dengan foto, angka, kegiatan, dan data diri.
+///
+/// Di layar sempit sampulnya melipat jadi bar saat digulir. Mulai 720 px
+/// isinya dua kolom.
+class FmsProfileScreen extends StatefulWidget {
+  const FmsProfileScreen({
+    super.key,
+    required this.name,
+    required this.role,
+    this.photo,
+    this.onPhoto,
+    this.stats = const {},
+    this.activity = const {},
+    this.info = const {},
+    this.onSave,
+    this.onDuty = true,
+    this.onDutyChanged,
+  });
+
+  final String name;
+  final String role;
+  final ImageProvider? photo;
+
+  /// Dipanggil saat fotonya disentuh.
+  final VoidCallback? onPhoto;
+
+  /// Angka singkat: label ke nilai.
+  final Map<String, String> stats;
+
+  /// Kegiatan per hari.
+  final Map<String, List<FmsProfileEvent>> activity;
+
+  /// Data diri: label ke isi.
+  final Map<String, String> info;
+
+  /// Kalau future-nya gagal, isiannya tetap terbuka.
+  final Future<void> Function(String name, String role)? onSave;
+  final bool onDuty;
+  final ValueChanged<bool>? onDutyChanged;
+
+  @override
+  State<FmsProfileScreen> createState() => _FmsProfileScreenState();
+}
+
+class _FmsProfileScreenState extends State<FmsProfileScreen> {
+  final ScrollController _scroll = ScrollController();
+  late final TextEditingController _nameField = TextEditingController();
+  late final TextEditingController _roleField = TextEditingController();
+  late String _name = widget.name;
+  late String _role = widget.role;
+  late bool _duty = widget.onDuty;
+  final List<FmsProfileEvent> _fresh = [];
+  int _tab = 0;
+  bool _edit = false;
+  bool _busy = false;
+  bool _tried = false;
+  bool _failed = false;
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    _nameField.dispose();
+    _roleField.dispose();
+    super.dispose();
+  }
+
+  void _start() {
+    _nameField.text = _name;
+    _roleField.text = _role;
+    setState(() {
+      _edit = true;
+      _tried = false;
+      _failed = false;
+    });
+  }
+
+  Future<void> _save() async {
+    final String name = _nameField.text.trim();
+    final String role = _roleField.text.trim();
+    setState(() {
+      _tried = true;
+      _failed = false;
+    });
+    if (name.isEmpty || role.isEmpty || _busy) return;
+    setState(() => _busy = true);
+    bool ok = true;
+    try {
+      await widget.onSave?.call(name, role);
+    } on Object {
+      ok = false;
+    }
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _failed = !ok;
+      if (!ok) return;
+      _name = name;
+      _role = role;
+      _edit = false;
+    });
+  }
+
+  void _toggleDuty() {
+    final FmsTokens fms = FmsTokens.of(context);
+    final String now = MaterialLocalizations.of(context)
+        .formatTimeOfDay(TimeOfDay.now(), alwaysUse24HourFormat: true);
+    setState(() {
+      _duty = !_duty;
+      // What just happened also lands in the list of today.
+      _fresh.insert(
+        0,
+        FmsProfileEvent(
+          _duty
+              ? fms.say('Kembali bertugas', 'Back on duty')
+              : fms.say('Mulai istirahat', 'Took a break'),
+          fms.say(now.replaceAll(':', '.'), now),
+        ),
+      );
+    });
+    widget.onDutyChanged?.call(_duty);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme c = Theme.of(context).colorScheme;
+    return ColoredBox(
+      color: c.surface,
+      child: SafeArea(
+        child: LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints box) => Align(
+            alignment: Alignment.topCenter,
+            child: SizedBox(
+              width: box.maxWidth,
+              child: box.maxWidth >= 720 ? _wide(context) : _narrow(context),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _wide(BuildContext context) => SingleChildScrollView(
+    child: Stack(
+      children: [
+        SizedBox(height: 150, width: double.infinity, child: _cover(context)),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(32, 94, 32, 48),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 44,
+            children: [
+              SizedBox(
+                width: 304,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _face(context, 112),
+                    const SizedBox(height: 14),
+                    _identity(context),
+                    _stats(context),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 68),
+                  child: _more(context),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+
+  /// The cover and the photo shrink with the first bit of scrolling.
+  Widget _narrow(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: SingleChildScrollView(
+            controller: _scroll,
+            padding: const EdgeInsets.fromLTRB(16, 188, 16, 32),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _identity(context),
+                _stats(context),
+                const SizedBox(height: 22),
+                _more(context),
+              ],
+            ),
+          ),
+        ),
+        Positioned.fill(
+          child: AnimatedBuilder(
+            animation: _scroll,
+            builder: (BuildContext context, Widget? _) {
+              final double y = _scroll.hasClients ? _scroll.offset : 0;
+              final double at = (y / 74).clamp(0, 1);
+              return Stack(
+                children: [
+                  Positioned(
+                    top: -y.clamp(0, 72).toDouble(),
+                    left: 0,
+                    right: 0,
+                    height: 128 + math.max(0, -y),
+                    child: IgnorePointer(
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          _cover(context),
+                          Opacity(
+                            opacity: at,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: c.surface,
+                                border: Border(
+                                  bottom: BorderSide(color: c.outlineVariant),
+                                ),
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            left: 68,
+                            right: 16,
+                            bottom: 16,
+                            child: Opacity(
+                              opacity: (at * 5 - 4).clamp(0, 1),
+                              child: ExcludeSemantics(
+                                child: Text(
+                                  _name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: c.onSurface,
+                                    fontSize: fms.text,
+                                    height: 1.5,
+                                    fontWeight: fms.by(fms.heavy, fms.semi),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    top: math.max(82 - y, 8),
+                    left: 16,
+                    child: Transform.scale(
+                      scale: 1 - 0.565 * at,
+                      alignment: Alignment.topLeft,
+                      child: _face(context, 92),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _cover(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    return fms.corporate
+        ? DecoratedBox(
+            decoration: BoxDecoration(
+              color: c.surfaceContainerHighest,
+              border: Border(bottom: BorderSide(color: c.outlineVariant)),
+            ),
+          )
+        : ColoredBox(
+            color: c.surface,
+            child: CustomPaint(painter: _FmsClothPainter(c.primary)),
+          );
+  }
+
+  Widget _face(BuildContext context, double size) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final BorderRadius round = BorderRadius.circular(
+      fms.by(fms.buttonRadius * 1.7, size),
+    );
+    final double light = fms.by(26, 20);
+    return Semantics(
+      button: widget.onPhoto != null,
+      label: widget.onPhoto == null
+          ? null
+          : fms.say('Ganti foto', 'Change photo'),
+      child: SizedBox.square(
+        dimension: size,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: round,
+                  boxShadow: [BoxShadow(color: c.surface, spreadRadius: 5)],
+                ),
+                child: Material(
+                  color: fms.by(c.onSurface, c.primaryContainer),
+                  borderRadius: round,
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: widget.onPhoto,
+                    child: widget.photo == null
+                        ? Center(
+                            child: ExcludeSemantics(
+                              child: Text(
+                                _name
+                                    .split(' ')
+                                    .where((String w) => w.isNotEmpty)
+                                    .map((String w) => w[0])
+                                    .take(2)
+                                    .join()
+                                    .toUpperCase(),
+                                style: TextStyle(
+                                  color: fms.by(
+                                    c.surface,
+                                    c.onPrimaryContainer,
+                                  ),
+                                  fontSize: size * fms.by(0.35, 0.3),
+                                  fontWeight: fms.by(fms.heavy, fms.semi),
+                                ),
+                              ),
+                            ),
+                          )
+                        : Ink.image(image: widget.photo!, fit: BoxFit.cover),
+                  ),
+                ),
+              ),
+            ),
+            // On duty: a green light. On a break: a cup of coffee.
+            Positioned(
+              right: fms.by(-8, 0),
+              bottom: fms.by(-8, 0),
+              child: AnimatedContainer(
+                duration: fms.time(250),
+                width: light,
+                height: light,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: (_duty ? FmsTone.ok : FmsTone.warn).of(c),
+                  boxShadow: [BoxShadow(color: c.surface, spreadRadius: 4)],
+                ),
+                child: AnimatedScale(
+                  scale: _duty ? 0 : 1,
+                  duration: fms.time(420),
+                  curve: fms.spring,
+                  child: Icon(
+                    Icons.local_cafe_rounded,
+                    size: light * 0.62,
+                    color: c.surface,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _identity(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final ButtonStyle quiet = FilledButton.styleFrom(
+      backgroundColor: fms.by(c.surfaceContainerHighest, c.surface),
+      foregroundColor: c.onSurface,
+      side: fms.corporate ? BorderSide(color: c.outlineVariant) : null,
+    );
+    String? need(TextEditingController field, String label) =>
+        _tried && field.text.trim().isEmpty
+        ? '$label ${fms.say('wajib diisi', 'is required')}'
+        : null;
+    return AnimatedSize(
+      duration: fms.time(220),
+      curve: Curves.easeOutCubic,
+      alignment: Alignment.topLeft,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (!_edit) ...[
+            Semantics(
+              header: true,
+              child: Text(
+                _name,
+                style: TextStyle(
+                  color: c.onSurface,
+                  fontSize: fms.text * fms.by(1.6, 1.35),
+                  height: 1.25,
+                  letterSpacing: fms.by(-0.4, -0.2),
+                  fontWeight: fms.by(fms.heavy, fms.semi),
+                ),
+              ),
+            ),
+            Text(
+              _role,
+              style: TextStyle(
+                color: c.onSurfaceVariant,
+                fontSize: fms.by(fms.text, fms.text - 1),
+                height: 1.5,
+              ),
+            ),
+          ] else ...[
+            for (final (TextEditingController field, String label) in [
+              (_nameField, fms.say('Nama', 'Name')),
+              (_roleField, fms.say('Peran', 'Role')),
+            ])
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: FmsFieldBox(
+                  error: need(field, label),
+                  child: FmsPlainInput(
+                    controller: field,
+                    label: label,
+                    autofocus: field == _nameField,
+                    onChanged: (_) => setState(() {}),
+                    onSubmitted: _save,
+                  ),
+                ),
+              ),
+            if (_failed)
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  fms.say(
+                    'Belum tersimpan. Coba lagi.',
+                    'Not saved yet. Try again.',
+                  ),
+                  style: TextStyle(color: c.error, fontSize: fms.text - 1),
+                ),
+              ),
+          ],
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: _edit
+                ? [
+                    FilledButton(
+                      onPressed: _busy ? null : _save,
+                      child: Text(
+                        _busy
+                            ? fms.say('Menyimpan…', 'Saving…')
+                            : fms.say('Simpan', 'Save'),
+                      ),
+                    ),
+                    FilledButton(
+                      onPressed: _busy
+                          ? null
+                          : () => setState(() => _edit = false),
+                      style: quiet,
+                      child: Text(fms.say('Batal', 'Cancel')),
+                    ),
+                  ]
+                : [
+                    FilledButton(
+                      onPressed: _start,
+                      child: Text(fms.say('Ubah profil', 'Edit profile')),
+                    ),
+                    FilledButton(
+                      onPressed: _toggleDuty,
+                      style: quiet,
+                      child: Text(
+                        _duty
+                            ? fms.say('Sedang bertugas', 'On duty')
+                            : fms.say('Istirahat', 'On a break'),
+                      ),
+                    ),
+                  ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _stats(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(top: 22),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (int i, MapEntry<String, String> s)
+                in widget.stats.entries.indexed)
+              Expanded(
+                child: Container(
+                  padding: EdgeInsets.only(left: i == 0 ? 0 : 14, right: 10),
+                  decoration: BoxDecoration(
+                    border: i == 0
+                        ? null
+                        : Border(left: BorderSide(color: c.outlineVariant)),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        s.value,
+                        style: TextStyle(
+                          color: c.onSurface,
+                          fontSize: fms.text * fms.by(1.5, 1.25),
+                          height: 1.25,
+                          fontWeight: fms.by(fms.heavy, fms.semi),
+                        ),
+                      ),
+                      Text(
+                        s.key,
+                        style: TextStyle(
+                          color: c.onSurfaceVariant,
+                          fontSize: fms.text - 2,
+                          height: 1.35,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _more(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: double.infinity,
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: c.outlineVariant)),
+          ),
+          child: Row(
+            spacing: 22,
+            children: [
+              for (final (int i, String label) in [
+                fms.say('Kegiatan', 'Activity'),
+                fms.say('Data diri', 'Details'),
+              ].indexed)
+                Semantics(
+                  button: true,
+                  selected: _tab == i,
+                  inMutuallyExclusiveGroup: true,
+                  child: InkWell(
+                    onTap: () => setState(() => _tab = i),
+                    child: Container(
+                      height: fms.buttonHeight,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        border: Border(
+                          bottom: BorderSide(
+                            width: fms.by(3, 2),
+                            color: _tab == i
+                                ? c.onPrimaryContainer
+                                : Colors.transparent,
+                          ),
+                        ),
+                      ),
+                      child: Text(
+                        label,
+                        style: TextStyle(
+                          color: _tab == i ? c.onSurface : c.onSurfaceVariant,
+                          fontSize: fms.by(fms.text, fms.text - 1),
+                          fontWeight: fms.by(
+                            fms.bold,
+                            _tab == i ? fms.semi : FontWeight.w400,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        AnimatedSwitcher(
+          duration: fms.time(240),
+          switchInCurve: Curves.easeOutCubic,
+          layoutBuilder: (Widget? now, List<Widget> _) =>
+              now ?? const SizedBox.shrink(),
+          child: KeyedSubtree(
+            key: ValueKey<int>(_tab),
+            child: _tab == 0 ? _activity(context) : _info(context),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _activity(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final TextStyle soft = TextStyle(
+      color: c.onSurfaceVariant,
+      fontSize: fms.text - 1,
+      height: 1.5,
+    );
+    final double dot = fms.by(12, 8);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final (int d, MapEntry<String, List<FmsProfileEvent>> day)
+            in widget.activity.entries.indexed) ...[
+          Padding(
+            padding: const EdgeInsets.only(top: 20, bottom: 10),
+            child: Semantics(
+              header: true,
+              child: Text(
+                day.key,
+                style: soft.copyWith(
+                  fontSize: fms.text - 2,
+                  fontWeight: fms.semi,
+                ),
+              ),
+            ),
+          ),
+          for (final (int i, FmsProfileEvent e) in [
+            if (d == 0) ..._fresh,
+            ...day.value,
+          ].indexed)
+            TweenAnimationBuilder<double>(
+              key: ValueKey<String>('$d ${e.title} ${e.time}'),
+              tween: Tween<double>(
+                begin: d == 0 && i < _fresh.length ? 0 : 1,
+                end: 1,
+              ),
+              duration: fms.time(420),
+              curve: Curves.easeOutCubic,
+              builder: (BuildContext context, double t, Widget? child) =>
+                  ClipRect(
+                    clipBehavior: t < 1 ? Clip.hardEdge : Clip.none,
+                    child: Align(
+                      alignment: Alignment.bottomLeft,
+                      heightFactor: t,
+                      child: Opacity(opacity: t, child: child),
+                    ),
+                  ),
+              child: Stack(
+                children: [
+                  if (i < day.value.length + (d == 0 ? _fresh.length : 0) - 1)
+                    Positioned(
+                      left: dot / 2 - fms.by(1, 0.5),
+                      top: 18,
+                      bottom: 0,
+                      width: fms.by(2, 1),
+                      child: ColoredBox(color: c.outlineVariant),
+                    ),
+                  Positioned(
+                    left: 0,
+                    top: fms.by(6, 7),
+                    child: Container(
+                      width: dot,
+                      height: dot,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: fms.by(c.surface, c.outline),
+                        border: fms.by(
+                          Border.all(color: c.onPrimaryContainer, width: 3),
+                          null,
+                        ),
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: EdgeInsets.only(left: fms.by(24, 20), bottom: 18),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 14,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                e.title,
+                                style: soft.copyWith(
+                                  color: c.onSurface,
+                                  fontSize: fms.by(fms.text, fms.text - 1),
+                                  fontWeight: fms.by(fms.bold, fms.semi),
+                                ),
+                              ),
+                              if (e.note != null) Text(e.note!, style: soft),
+                            ],
+                          ),
+                        ),
+                        Text(e.time, style: soft),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ],
+    );
+  }
+
+  Widget _info(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final TextStyle text = TextStyle(
+      color: c.onSurface,
+      fontSize: fms.by(fms.text, fms.text - 1),
+      height: 1.5,
+      fontWeight: fms.by(fms.semi, FontWeight.w400),
+    );
+    return Column(
+      children: [
+        const SizedBox(height: 6),
+        for (final MapEntry<String, String> e in widget.info.entries)
+          Container(
+            padding: EdgeInsets.symmetric(vertical: fms.by(12, 10)),
+            decoration: BoxDecoration(
+              border: Border(bottom: BorderSide(color: c.outlineVariant)),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 16,
+              children: [
+                SizedBox(
+                  width: 96,
+                  child: Text(
+                    e.key,
+                    style: text.copyWith(
+                      color: c.onSurfaceVariant,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                ),
+                Expanded(child: SelectableText(e.value, style: text)),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// A checkered table cloth.
+class _FmsClothPainter extends CustomPainter {
+  const _FmsClothPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Paint paint = Paint()..color = color.withValues(alpha: 0.62);
+    canvas.clipRect(Offset.zero & size);
+    for (double y = 0; y < size.height; y += 42) {
+      canvas.drawRect(Rect.fromLTWH(0, y, size.width, 21), paint);
+    }
+    for (double x = 0; x < size.width; x += 42) {
+      canvas.drawRect(Rect.fromLTWH(x, 0, 21, size.height), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_FmsClothPainter old) => old.color != color;
+}
+
+/// Satu menu atau jasa di [FmsPriceListScreen].
+@immutable
+class FmsPriceItem {
+  const FmsPriceItem(this.name, this.price, {this.note, this.soldOut = false});
+
+  final String name;
+  final int price;
+  final String? note;
+
+  /// Habis: tercoret dan tidak bisa ditambah.
+  final bool soldOut;
+}
+
+/// Kelompok produk, dengan satu tombol di bar atas.
+@immutable
+class FmsPriceGroup {
+  const FmsPriceGroup(this.name, this.items);
+
+  final String name;
+  final List<FmsPriceItem> items;
+}
+
+/// Daftar harga yang bisa langsung dipesan.
+///
+/// Pesanannya jadi bar di bawah untuk HP, dan kolom di samping mulai 760 px.
+class FmsPriceListScreen extends StatefulWidget {
+  const FmsPriceListScreen({
+    super.key,
+    required this.title,
+    required this.groups,
+    this.onOrder,
+  });
+
+  final String title;
+  final List<FmsPriceGroup> groups;
+
+  /// Kalau future-nya gagal, pesanannya tidak dikosongkan.
+  final Future<void> Function(Map<FmsPriceItem, int> order)? onOrder;
+
+  @override
+  State<FmsPriceListScreen> createState() => _FmsPriceListScreenState();
+}
+
+class _FmsPriceListScreenState extends State<FmsPriceListScreen> {
+  static const double _barHeight = 56;
+
+  final TextEditingController _find = TextEditingController();
+  final ScrollController _scroll = ScrollController();
+  final GlobalKey _stage = GlobalKey();
+  final GlobalKey _view = GlobalKey();
+  final GlobalKey _cartKey = GlobalKey();
+  late List<GlobalKey> _groupKeys = _makeKeys();
+  final Map<FmsPriceItem, int> _cart = {};
+  final Map<int, (Offset, Offset)> _drops = {};
+  int _dropId = 0;
+  int _now = 0;
+  int? _told;
+  bool _open = false;
+  bool _busy = false;
+  bool? _sent;
+  Timer? _hide;
+
+  List<GlobalKey> _makeKeys() => [
+    for (int i = 0; i < widget.groups.length; i++) GlobalKey(),
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(_mark);
+  }
+
+  @override
+  void didUpdateWidget(FmsPriceListScreen old) {
+    super.didUpdateWidget(old);
+    if (old.groups.length != widget.groups.length) {
+      _groupKeys = _makeKeys();
+      _now = 0;
+      _told = null;
+    }
+    // The kitchen ran out of something that was already picked.
+    final Set<FmsPriceItem> left = {
+      for (final FmsPriceGroup g in widget.groups)
+        ...g.items.where((FmsPriceItem i) => !i.soldOut),
+    };
+    _cart.removeWhere((FmsPriceItem item, int _) => !left.contains(item));
+  }
+
+  @override
+  void dispose() {
+    _hide?.cancel();
+    _find.dispose();
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  int get _count => _cart.values.fold(0, (int a, int b) => a + b);
+  int get _total => _cart.entries.fold(
+    0,
+    (int s, MapEntry<FmsPriceItem, int> e) => s + e.key.price * e.value,
+  );
+
+  bool _hit(FmsPriceItem item) {
+    final String q = _find.text.trim().toLowerCase();
+    return '${item.name} ${item.note ?? ''}'.toLowerCase().contains(q);
+  }
+
+  /// Which group is under the bar right now.
+  void _mark() {
+    if (_told != null) return;
+    final RenderObject? view = _view.currentContext?.findRenderObject();
+    int now = 0;
+    for (final (int i, GlobalKey key) in _groupKeys.indexed) {
+      final RenderObject? box = key.currentContext?.findRenderObject();
+      if (box is! RenderBox || view == null || box.size.isEmpty) continue;
+      final double top = box.localToGlobal(Offset.zero, ancestor: view).dy;
+      if (top <= _barHeight + 24) now = i;
+    }
+    if (now != _now) setState(() => _now = now);
+  }
+
+  void _go(int i) {
+    final RenderObject? box = _groupKeys[i].currentContext?.findRenderObject();
+    final RenderObject? view = _view.currentContext?.findRenderObject();
+    if (box is! RenderBox || view == null) return;
+    final double top = box.localToGlobal(Offset.zero, ancestor: view).dy;
+    final double to = (_scroll.offset + top - _barHeight).clamp(
+      0,
+      _scroll.position.maxScrollExtent,
+    );
+    setState(() {
+      _told = i;
+      _now = i;
+    });
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _scroll.jumpTo(to);
+    } else {
+      _scroll.animateTo(
+        to,
+        duration: const Duration(milliseconds: 360),
+        curve: Curves.easeOutCubic,
+      );
+    }
+  }
+
+  void _change(FmsPriceItem item, int by, BuildContext from) {
+    final int count = ((_cart[item] ?? 0) + by).clamp(0, 99);
+    setState(() {
+      if (count == 0) {
+        _cart.remove(item);
+      } else {
+        _cart[item] = count;
+      }
+      if (_cart.isEmpty) _open = false;
+    });
+    if (by > 0) _fly(from);
+  }
+
+  /// What was picked jumps into the order.
+  void _fly(BuildContext from) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final RenderObject? stage = _stage.currentContext?.findRenderObject();
+    final RenderObject? button = from.findRenderObject();
+    final RenderObject? cart = _cartKey.currentContext?.findRenderObject();
+    if (!fms.lively ||
+        MediaQuery.disableAnimationsOf(context) ||
+        stage is! RenderBox ||
+        button is! RenderBox) {
+      return;
+    }
+    final Offset start = button.localToGlobal(
+      button.size.center(Offset.zero),
+      ancestor: stage,
+    );
+    final Offset end = cart is RenderBox && cart.size.height > 20
+        ? cart.localToGlobal(const Offset(32, 32), ancestor: stage)
+        : Offset(32, stage.size.height - 40);
+    setState(() => _drops[_dropId++] = (start, end));
+  }
+
+  Future<void> _order() async {
+    if (_busy || _cart.isEmpty) return;
+    setState(() => _busy = true);
+    bool ok = true;
+    try {
+      await widget.onOrder?.call(Map<FmsPriceItem, int>.of(_cart));
+    } on Object {
+      ok = false;
+    }
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _sent = ok;
+      if (!ok) return;
+      _cart.clear();
+      _open = false;
+    });
+    _hide?.cancel();
+    _hide = Timer(const Duration(milliseconds: 2400), () {
+      if (mounted) setState(() => _sent = null);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme c = Theme.of(context).colorScheme;
+    return ColoredBox(
+      color: c.surface,
+      child: SafeArea(
+        bottom: false,
+        child: LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints box) {
+            final bool wide = box.maxWidth >= 760;
+            return Stack(
+              key: _stage,
+              clipBehavior: Clip.hardEdge,
+              children: [
+                Positioned.fill(
+                  child: wide
+                      ? Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(child: _list(context, wide: true)),
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(8, 28, 32, 28),
+                              child: SizedBox(
+                                width: 280,
+                                child: _side(context),
+                              ),
+                            ),
+                          ],
+                        )
+                      : Column(
+                          children: [
+                            Expanded(child: _list(context, wide: false)),
+                            _bar(context),
+                          ],
+                        ),
+                ),
+                for (final MapEntry<int, (Offset, Offset)> d in _drops.entries)
+                  _drop(context, d.key, d.value.$1, d.value.$2),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _drop(BuildContext context, int id, Offset from, Offset to) {
+    final ColorScheme c = Theme.of(context).colorScheme;
+    return TweenAnimationBuilder<double>(
+      key: ValueKey<int>(id),
+      tween: Tween<double>(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 460),
+      onEnd: () => setState(() => _drops.remove(id)),
+      builder: (BuildContext context, double t, Widget? child) {
+        final double top = math.min(from.dy, to.dy) - 44;
+        // Up in an arc, then down into the order.
+        final double y = t < 0.35
+            ? from.dy +
+                  (top - from.dy) * Curves.easeOutCubic.transform(t / 0.35)
+            : top +
+                  (to.dy - top) *
+                      Curves.easeInQuad.transform((t - 0.35) / 0.65);
+        return Positioned(
+          left: from.dx + (to.dx - from.dx) * t - 9,
+          top: y - 9,
+          child: Transform.scale(scale: 1 - t * 0.5, child: child),
+        );
+      },
+      child: IgnorePointer(
+        child: Container(
+          width: 18,
+          height: 18,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: c.primary,
+            boxShadow: [BoxShadow(color: c.surface, spreadRadius: 3)],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _list(BuildContext context, {required bool wide}) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final double side = wide ? 32 : 16;
+    final bool none = !widget.groups.any(
+      (FmsPriceGroup g) => g.items.any(_hit),
+    );
+    final Widget title = Semantics(
+      header: true,
+      child: Text(
+        widget.title,
+        style: TextStyle(
+          color: c.onSurface,
+          fontSize: fms.text * fms.by(1.6, 1.35),
+          height: 1.2,
+          letterSpacing: fms.by(-0.4, -0.2),
+          fontWeight: fms.by(fms.heavy, fms.semi),
+        ),
+      ),
+    );
+    final Widget find = FmsFieldBox(
+      minHeight: fms.by(fms.fieldHeight - 6, fms.fieldHeight),
+      child: FmsPlainInput(
+        controller: _find,
+        label: fms.say('Cari produk', 'Search products'),
+        hint: fms.say('Cari produk', 'Search products'),
+        onChanged: (_) => setState(() => _told = null),
+      ),
+    );
+    return NotificationListener<UserScrollNotification>(
+      onNotification: (UserScrollNotification _) {
+        _told = null;
+        return false;
+      },
+      child: CustomScrollView(
+        key: _view,
+        controller: _scroll,
+        slivers: [
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(side, wide ? 28 : 18, side, 0),
+            sliver: SliverToBoxAdapter(
+              child: wide
+                  ? Row(
+                      spacing: 20,
+                      children: [
+                        Expanded(flex: 2, child: title),
+                        Flexible(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 240),
+                            child: find,
+                          ),
+                        ),
+                      ],
+                    )
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 12,
+                      children: [title, find],
+                    ),
+            ),
+          ),
+          SliverPersistentHeader(
+            pinned: true,
+            delegate: _FmsPinned(
+              height: _barHeight,
+              child: _chips(context, side),
+            ),
+          ),
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(side, 0, side, 32),
+            sliver: SliverToBoxAdapter(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (int i, FmsPriceGroup g) in widget.groups.indexed)
+                    KeyedSubtree(key: _groupKeys[i], child: _group(context, g)),
+                  if (none)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 40),
+                      child: Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          fms.say(
+                            'Tidak ada produk bernama "${_find.text.trim()}".',
+                            'Nothing matches "${_find.text.trim()}".',
+                          ),
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: c.onSurfaceVariant,
+                            fontSize: fms.text,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _chips(BuildContext context, double side) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: c.surface,
+        border: Border(bottom: BorderSide(color: c.outlineVariant)),
+      ),
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: EdgeInsets.symmetric(horizontal: side - 12, vertical: 9),
+        children: [
+          for (final (int i, FmsPriceGroup g) in widget.groups.indexed)
+            if (g.items.any(_hit))
+              Semantics(
+                button: true,
+                selected: i == _now,
+                child: Material(
+                  color: i == _now ? c.primaryContainer : Colors.transparent,
+                  borderRadius: BorderRadius.circular(fms.buttonRadius),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: () => _go(i),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Center(
+                        child: Text(
+                          g.name,
+                          style: TextStyle(
+                            color: i == _now
+                                ? c.onPrimaryContainer
+                                : c.onSurfaceVariant,
+                            fontSize: fms.by(fms.text, fms.text - 1),
+                            fontWeight: fms.by(
+                              fms.semi,
+                              i == _now ? fms.semi : FontWeight.w400,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+        ],
+      ),
+    );
+  }
+
+  Widget _group(BuildContext context, FmsPriceGroup group) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final List<FmsPriceItem> items = group.items.where(_hit).toList();
+    if (items.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 22, bottom: 4),
+          child: Semantics(
+            header: true,
+            child: Text(
+              group.name,
+              style: TextStyle(
+                color: c.onSurface,
+                fontSize: fms.by(fms.text + 3, fms.text),
+                height: 1.4,
+                fontWeight: fms.by(fms.heavy, fms.semi),
+              ),
+            ),
+          ),
+        ),
+        for (final FmsPriceItem item in items) _row(context, item),
+      ],
+    );
+  }
+
+  /// A printed price list: name, a line of dots, price.
+  Widget _row(BuildContext context, FmsPriceItem item) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final TextStyle main = TextStyle(
+      color: item.soldOut ? c.onSurfaceVariant : c.onSurface,
+      fontSize: fms.by(fms.text, fms.text - 1),
+      height: 1.5,
+      fontWeight: item.soldOut ? FontWeight.w400 : fms.by(fms.bold, fms.semi),
+      decoration: item.soldOut ? TextDecoration.lineThrough : null,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    return Container(
+      padding: EdgeInsets.symmetric(vertical: fms.by(10, 9)),
+      decoration: BoxDecoration(
+        border: fms.corporate
+            ? Border(top: BorderSide(color: c.outlineVariant))
+            : null,
+      ),
+      child: Row(
+        spacing: 14,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Flexible(flex: 0, child: Text(item.name, style: main)),
+                    Expanded(
+                      child: fms.corporate
+                          ? const SizedBox.shrink()
+                          : Padding(
+                              padding: const EdgeInsets.fromLTRB(6, 0, 6, 6),
+                              child: CustomPaint(
+                                size: const Size.fromHeight(3),
+                                painter: _FmsLeaderPainter(c.outline),
+                              ),
+                            ),
+                    ),
+                    Text(
+                      fms.number(item.price),
+                      style: main.copyWith(
+                        fontWeight: fms.corporate ? FontWeight.w400 : null,
+                      ),
+                    ),
+                  ],
+                ),
+                if (item.note != null)
+                  Text(
+                    item.note!,
+                    style: TextStyle(
+                      color: c.onSurfaceVariant,
+                      fontSize: fms.text - 1,
+                      height: 1.5,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          if (item.soldOut)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+              decoration: BoxDecoration(
+                color: c.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(fms.smallRadius),
+              ),
+              child: Text(
+                fms.say('Habis', 'Sold out'),
+                style: TextStyle(
+                  color: c.onSurfaceVariant,
+                  fontSize: fms.text - 2,
+                  fontWeight: fms.by(fms.semi, FontWeight.w400),
+                ),
+              ),
+            )
+          else
+            _stepper(context, item),
+        ],
+      ),
+    );
+  }
+
+  Widget _stepper(BuildContext context, FmsPriceItem item) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final int count = _cart[item] ?? 0;
+    final bool on = count > 0;
+    final double size = fms.by(fms.buttonHeight - 10, fms.buttonHeight - 6);
+    final BorderRadius round = BorderRadius.circular(fms.buttonRadius);
+    Widget tap(int by) => Builder(
+      builder: (BuildContext context) => Semantics(
+        button: true,
+        label:
+            '${by > 0 ? fms.say('Tambah', 'Add') : fms.say('Kurangi', 'Fewer')} ${item.name}',
+        child: Material(
+          color: by > 0 && on && fms.lively ? c.primary : Colors.transparent,
+          borderRadius: round,
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => _change(item, by, context),
+            child: SizedBox.square(
+              dimension: size,
+              child: Icon(
+                by > 0 ? Icons.add_rounded : Icons.remove_rounded,
+                size: fms.by(20, 17),
+                color: by > 0 && on
+                    ? fms.by(c.onPrimary, c.onPrimaryContainer)
+                    : c.onSurface,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    return AnimatedContainer(
+      duration: fms.time(220),
+      decoration: BoxDecoration(
+        color: fms.by(
+          on ? c.primaryContainer : c.surfaceContainerHighest,
+          c.surface,
+        ),
+        borderRadius: round,
+        border: fms.corporate ? Border.all(color: c.outlineVariant) : null,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AnimatedSize(
+            duration: fms.time(300),
+            curve: Curves.easeOutCubic,
+            alignment: Alignment.centerRight,
+            child: on
+                ? Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      tap(-1),
+                      Semantics(
+                        liveRegion: true,
+                        child: SizedBox(
+                          width: 26,
+                          child: Text(
+                            '$count',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: c.onSurface,
+                              fontSize: fms.by(fms.text, fms.text - 1),
+                              fontWeight: fms.by(fms.heavy, fms.semi),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  )
+                : const SizedBox.shrink(),
+          ),
+          tap(1),
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _lines(Color color) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final TextStyle text = TextStyle(
+      color: color,
+      fontSize: fms.by(fms.text, fms.text - 1),
+      height: 1.5,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    return [
+      for (final MapEntry<FmsPriceItem, int> e in _cart.entries)
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 36,
+                child: Text(
+                  '${e.value}×',
+                  style: text.copyWith(fontWeight: fms.by(fms.bold, fms.semi)),
+                ),
+              ),
+              Expanded(child: Text(e.key.name, style: text)),
+              Text(fms.number(e.key.price * e.value), style: text),
+            ],
+          ),
+        ),
+    ];
+  }
+
+  Widget _sum(Color color) {
+    final FmsTokens fms = FmsTokens.of(context);
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(end: _total.toDouble()),
+      duration: fms.lively ? fms.time(360) : Duration.zero,
+      curve: Curves.easeOutCubic,
+      builder: (BuildContext context, double value, Widget? _) => Text(
+        '${fms.say('Rp', 'IDR')} ${fms.number(value.round())}',
+        semanticsLabel: '${fms.say('Rp', 'IDR')} ${fms.number(_total)}',
+        style: TextStyle(
+          color: color,
+          fontSize: fms.by(fms.text * 1.25, fms.text + 2),
+          height: 1.3,
+          fontWeight: fms.by(fms.heavy, fms.semi),
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
+      ),
+    );
+  }
+
+  Widget _send() => FilledButton(
+    onPressed: _cart.isEmpty || _busy ? null : _order,
+    child: Text(FmsTokens.of(context).say('Pesan', 'Order')),
+  );
+
+  Widget _note(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    return Semantics(
+      liveRegion: true,
+      child: Text(
+        _sent ?? true
+            ? fms.say('Pesanan terkirim', 'Order sent')
+            : fms.say('Belum terkirim. Coba lagi.', 'Not sent yet. Try again.'),
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          color: c.surface,
+          fontSize: fms.text,
+          fontWeight: fms.by(fms.bold, fms.semi),
+        ),
+      ),
+    );
+  }
+
+  /// Phones: a bar at the bottom that unfolds into the whole order.
+  Widget _bar(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final double safe = MediaQuery.paddingOf(context).bottom;
+    final bool shown = _cart.isNotEmpty || _sent != null;
+    final FmsTone tone = _sent ?? true ? FmsTone.ok : FmsTone.bad;
+    return AnimatedSize(
+      key: _cartKey,
+      duration: fms.time(320),
+      curve: Curves.easeOutCubic,
+      alignment: Alignment.topCenter,
+      child: !shown
+          ? const SizedBox(width: double.infinity)
+          : AnimatedContainer(
+              duration: fms.time(220),
+              width: double.infinity,
+              padding: EdgeInsets.fromLTRB(16, 12, 16, 12 + safe),
+              decoration: BoxDecoration(
+                color: _sent != null ? tone.of(c) : c.onSurface,
+                borderRadius: BorderRadius.vertical(
+                  top: Radius.circular(fms.by(fms.boxRadius, 0)),
+                ),
+              ),
+              child: _sent != null
+                  ? SizedBox(
+                      height: fms.buttonHeight,
+                      child: Center(child: _note(context)),
+                    )
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (_open) ..._lines(c.surface),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Semantics(
+                                button: true,
+                                expanded: _open,
+                                child: InkWell(
+                                  onTap: () => setState(() => _open = !_open),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Text(
+                                            fms.say(
+                                              '$_count pilihan',
+                                              _count == 1
+                                                  ? '1 item'
+                                                  : '$_count items',
+                                            ),
+                                            style: TextStyle(
+                                              color: c.surface,
+                                              fontSize: fms.text - 1,
+                                              height: 1.4,
+                                            ),
+                                          ),
+                                          AnimatedRotation(
+                                            turns: _open ? 0 : 0.5,
+                                            duration: fms.time(250),
+                                            child: Icon(
+                                              Icons.expand_more_rounded,
+                                              size: 20,
+                                              color: c.surface,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      _sum(c.surface),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            _send(),
+                          ],
+                        ),
+                      ],
+                    ),
+            ),
+    );
+  }
+
+  /// Wider screens: the order stays in view beside the list.
+  Widget _side(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final FmsTone tone = _sent ?? true ? FmsTone.ok : FmsTone.bad;
+    return Container(
+      key: _cartKey,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: fms.by(c.surfaceContainerHighest, c.surface),
+        borderRadius: BorderRadius.circular(fms.boxRadius),
+        border: fms.corporate ? Border.all(color: c.outlineVariant) : null,
+      ),
+      child: AnimatedSize(
+        duration: fms.time(260),
+        curve: Curves.easeOutCubic,
+        alignment: Alignment.topCenter,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Semantics(
+              header: true,
+              child: Text(
+                fms.say('Pesanan', 'Your order'),
+                style: TextStyle(
+                  color: c.onSurface,
+                  fontSize: fms.by(fms.text + 3, fms.text),
+                  height: 1.4,
+                  fontWeight: fms.by(fms.heavy, fms.semi),
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
+            if (_cart.isEmpty)
+              Text(
+                fms.say(
+                  'Belum ada pilihan. Tekan tombol tambah di daftar.',
+                  'Nothing picked yet. Press the plus buttons.',
+                ),
+                style: TextStyle(
+                  color: c.onSurfaceVariant,
+                  fontSize: fms.text - 1,
+                  height: 1.5,
+                ),
+              )
+            else ...[
+              ..._lines(c.onSurface),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Divider(height: 1, color: c.outlineVariant),
+              ),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      fms.say(
+                        '$_count pilihan',
+                        _count == 1 ? '1 item' : '$_count items',
+                      ),
+                      style: TextStyle(
+                        color: c.onSurfaceVariant,
+                        fontSize: fms.text - 1,
+                      ),
+                    ),
+                  ),
+                  _sum(c.onSurface),
+                ],
+              ),
+            ],
+            const SizedBox(height: 14),
+            if (_sent != null)
+              Container(
+                height: fms.buttonHeight,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: tone.of(c),
+                  borderRadius: BorderRadius.circular(fms.buttonRadius),
+                ),
+                child: _note(context),
+              )
+            else
+              _send(),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FmsPinned extends SliverPersistentHeaderDelegate {
+  const _FmsPinned({required this.height, required this.child});
+
+  final double height;
+  final Widget child;
+
+  @override
+  double get minExtent => height;
+
+  @override
+  double get maxExtent => height;
+
+  @override
+  Widget build(BuildContext context, double shrink, bool overlaps) =>
+      SizedBox.expand(child: child);
+
+  @override
+  bool shouldRebuild(_FmsPinned old) => true;
+}
+
+class _FmsLeaderPainter extends CustomPainter {
+  const _FmsLeaderPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Paint paint = Paint()..color = color;
+    for (double x = 3; x < size.width; x += 7) {
+      canvas.drawCircle(Offset(x, size.height / 2), 1.2, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_FmsLeaderPainter old) => old.color != color;
+}
+
+/// Satu perintah di command palette.
+@immutable
+class FmsCommand {
+  const FmsCommand(
+    this.label, {
+    required this.onRun,
+    this.group = '',
+    this.words = '',
+    this.shortcut,
+    this.icon,
+  });
+
+  final String label;
+  final VoidCallback onRun;
+  final String group;
+
+  /// Kata lain yang juga ditemukan saat mencari.
+  final String words;
+  final String? shortcut;
+  final IconData? icon;
+}
+
+/// Membuka kotak pencarian perintah di atas halaman.
+Future<void> showFmsCommandPalette(
+  BuildContext context,
+  List<FmsCommand> commands,
+) async {
+  final FmsTokens fms = FmsTokens.of(context);
+  final FmsCommand? picked = await showGeneralDialog<FmsCommand>(
+    context: context,
+    barrierDismissible: true,
+    barrierLabel: fms.say('Tutup', 'Close'),
+    barrierColor: Colors.black.withValues(alpha: 0.5),
+    transitionDuration: fms.time(320),
+    transitionBuilder:
+        (
+          BuildContext context,
+          Animation<double> a,
+          Animation<double> _,
+          Widget child,
+        ) => Opacity(
+          opacity: (a.value * 2).clamp(0, 1),
+          child: Transform.translate(
+            offset: Offset(
+              0,
+              fms.by(-26, 0) * (1 - fms.spring.transform(a.value)),
+            ),
+            child: child,
+          ),
+        ),
+    pageBuilder: (
+      BuildContext context,
+      Animation<double> enter,
+      Animation<double> exit,
+    ) => _CommandPalette(commands),
+  );
+  picked?.onRun();
+}
+
+/// Tombol berbentuk kolom pencarian. Ctrl K atau Cmd K juga membukanya.
+class FmsCommandButton extends StatefulWidget {
+  const FmsCommandButton({
+    super.key,
+    required this.label,
+    required this.commands,
+    this.radius,
+  });
+
+  final String label;
+  final List<FmsCommand> commands;
+  final double? radius;
+
+  @override
+  State<FmsCommandButton> createState() => _FmsCommandButtonState();
+}
+
+class _FmsCommandButtonState extends State<FmsCommandButton> {
+  bool _shown = false;
+
+  @override
+  void initState() {
+    super.initState();
+    HardwareKeyboard.instance.addHandler(_key);
+  }
+
+  @override
+  void dispose() {
+    HardwareKeyboard.instance.removeHandler(_key);
+    super.dispose();
+  }
+
+  bool _key(KeyEvent event) {
+    final HardwareKeyboard keys = HardwareKeyboard.instance;
+    if (event is! KeyDownEvent ||
+        event.logicalKey != LogicalKeyboardKey.keyK ||
+        !(keys.isControlPressed || keys.isMetaPressed)) {
+      return false;
+    }
+    _shown ? Navigator.maybePop(context) : _open();
+    return true;
+  }
+
+  Future<void> _open() async {
+    _shown = true;
+    await showFmsCommandPalette(context, widget.commands);
+    _shown = false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final bool apple = switch (Theme.of(context).platform) {
+      TargetPlatform.iOS || TargetPlatform.macOS => true,
+      _ => false,
+    };
+    return FmsFieldBox(
+      radius: widget.radius,
+      onTap: _open,
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              widget.label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: c.onSurfaceVariant, fontSize: fms.text),
+            ),
+          ),
+          _Keys(apple ? '\u2318 K' : 'Ctrl K'),
+        ],
+      ),
+    );
+  }
+}
+
+class _Keys extends StatelessWidget {
+  const _Keys(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(fms.smallRadius),
+        border: Border.all(color: c.outlineVariant),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          color: c.onSurfaceVariant,
+          fontSize: fms.text - 3,
+          fontWeight: fms.semi,
+        ),
+      ),
+    );
+  }
+}
+
+class _CommandPalette extends StatefulWidget {
+  const _CommandPalette(this.commands);
+
+  final List<FmsCommand> commands;
+
+  @override
+  State<_CommandPalette> createState() => _CommandPaletteState();
+}
+
+class _CommandPaletteState extends State<_CommandPalette> {
+  final TextEditingController _text = TextEditingController();
+  final GlobalKey _activeKey = GlobalKey();
+  int _at = 0;
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  /// Letters may be skipped: "lpb" finds Laporan bulanan. Null means no match.
+  static int? _score(String text, String query) {
+    final String hay = text.toLowerCase();
+    final int whole = hay.indexOf(query);
+    if (whole >= 0) return whole;
+    int at = -1;
+    int first = 0;
+    for (final String letter in query.replaceAll(' ', '').split('')) {
+      at = hay.indexOf(letter, at + 1);
+      if (at < 0) return null;
+      if (first == 0) first = at;
+    }
+    return 100 + at - first;
+  }
+
+  List<FmsCommand> get _found {
+    final String query = _text.text.trim().toLowerCase();
+    if (query.isEmpty) return widget.commands;
+    final Map<FmsCommand, int> hits = {};
+    for (final FmsCommand command in widget.commands) {
+      final int? score =
+          _score(command.label, query) ??
+          (command.words.toLowerCase().contains(query) ? 60 : null);
+      if (score != null) hits[command] = score;
+    }
+    return hits.keys.toList()
+      ..sort((FmsCommand a, FmsCommand b) => hits[a]!.compareTo(hits[b]!));
+  }
+
+  KeyEventResult _key(FocusNode node, KeyEvent event) {
+    final List<FmsCommand> found = _found;
+    if (event is KeyUpEvent || found.isEmpty) return KeyEventResult.ignored;
+    final LogicalKeyboardKey key = event.logicalKey;
+    if (key == LogicalKeyboardKey.enter) {
+      Navigator.pop(context, found[_at]);
+      return KeyEventResult.handled;
+    }
+    final int step = key == LogicalKeyboardKey.arrowDown
+        ? 1
+        : key == LogicalKeyboardKey.arrowUp
+        ? -1
+        : 0;
+    if (step == 0) return KeyEventResult.ignored;
+    setState(() => _at = (_at + step) % found.length);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final BuildContext? row = _activeKey.currentContext;
+      if (row != null) Scrollable.ensureVisible(row, alignment: 0.5);
+    });
+    return KeyEventResult.handled;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final List<FmsCommand> found = _found;
+    final String query = _text.text.trim();
+    return SafeArea(
+      child: Align(
+        alignment: const Alignment(0, -0.75),
+        child: Container(
+          margin: const EdgeInsets.all(12),
+          constraints: const BoxConstraints(maxWidth: 520, maxHeight: 440),
+          decoration: BoxDecoration(
+            color: c.surface,
+            borderRadius: BorderRadius.circular(fms.boxRadius),
+            border: Border.all(color: c.outlineVariant, width: fms.line),
+            boxShadow: fms.lift(),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Material(
+            type: MaterialType.transparency,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  height: fms.fieldHeight + 6,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  decoration: BoxDecoration(
+                    border: Border(
+                      bottom: BorderSide(
+                        color: c.outlineVariant,
+                        width: fms.line,
+                      ),
+                    ),
+                  ),
+                  child: Row(
+                    spacing: 12,
+                    children: [
+                      Icon(
+                        Icons.search_rounded,
+                        size: fms.by(23, 19),
+                        color: c.onSurfaceVariant,
+                      ),
+                      Expanded(
+                        child: Focus(
+                          onKeyEvent: _key,
+                          canRequestFocus: false,
+                          skipTraversal: true,
+                          child: FmsPlainInput(
+                            controller: _text,
+                            autofocus: true,
+                            label: fms.say('Cari perintah', 'Find a command'),
+                            hint: fms.say(
+                              'Ketik yang dicari',
+                              'Type what you need',
+                            ),
+                            onChanged: (_) => setState(() => _at = 0),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Flexible(
+                  child: ListView(
+                    shrinkWrap: true,
+                    padding: const EdgeInsets.fromLTRB(8, 6, 8, 10),
+                    children: [
+                      for (final (int i, FmsCommand command)
+                          in found.indexed) ...[
+                        if (command.group.isNotEmpty &&
+                            (i == 0 || found[i - 1].group != command.group))
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(10, 10, 10, 5),
+                            child: Text(
+                              command.group,
+                              style: TextStyle(
+                                color: c.onSurfaceVariant,
+                                fontSize: fms.text - 3,
+                                fontWeight: fms.by(fms.bold, fms.semi),
+                              ),
+                            ),
+                          ),
+                        DecoratedBox(
+                          key: i == _at ? _activeKey : null,
+                          decoration: BoxDecoration(
+                            color: i == _at ? c.surfaceContainerHighest : null,
+                            borderRadius: BorderRadius.circular(
+                              fms.buttonRadius,
+                            ),
+                          ),
+                          child: FmsRow(
+                            onTap: () => Navigator.pop(context, command),
+                            leading: command.icon == null
+                                ? null
+                                : Icon(
+                                    command.icon,
+                                    size: fms.by(21, 18),
+                                    color: c.onSurfaceVariant,
+                                  ),
+                            trailing: command.shortcut == null
+                                ? null
+                                : _Keys(command.shortcut!),
+                            child: FmsMatch(command.label, query),
+                          ),
+                        ),
+                      ],
+                      if (found.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.all(26),
+                          child: Text(
+                            fms.say(
+                              'Tidak ada yang cocok dengan "$query".',
+                              'Nothing matches "$query".',
+                            ),
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: c.onSurfaceVariant),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Kotak sama besar yang jumlah kolomnya menyesuaikan lebar.
+///
+/// Isinya meluncur ke tempat baru saat jumlah kolomnya berubah. Beri `key`
+/// pada anaknya kalau urutannya bisa berubah.
+class FmsGrid extends StatefulWidget {
+  const FmsGrid({
+    super.key,
+    required this.children,
+    this.min = 84,
+    this.ratio = 1,
+    this.gap,
+  });
+
+  final List<Widget> children;
+
+  /// Lebar terkecil satu kotak.
+  final double min;
+
+  /// Lebar dibanding tinggi.
+  final double ratio;
+  final double? gap;
+
+  @override
+  State<FmsGrid> createState() => _FmsGridState();
+}
+
+class _FmsGridState extends State<FmsGrid> {
+  int _columns = 0;
+  int _count = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final double gap = widget.gap ?? fms.gap;
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints box) {
+        final int count = widget.children.length;
+        final int columns = ((box.maxWidth + gap) / (widget.min + gap))
+            .floor()
+            .clamp(1, 99);
+        final double w = (box.maxWidth - gap * (columns - 1)) / columns;
+        final double h = w / widget.ratio;
+        final int rows = (count / columns).ceil();
+        // While only the width changes, the tiles simply follow it.
+        final bool glide =
+            _columns != 0 && (_columns != columns || _count != count);
+        _columns = columns;
+        _count = count;
+        return SizedBox(
+          height: rows == 0 ? 0 : rows * (h + gap) - gap,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              for (int i = 0; i < count; i++)
+                AnimatedPositioned(
+                  key: widget.children[i].key ?? ValueKey<int>(i),
+                  duration: glide ? fms.time(480) : Duration.zero,
+                  curve: fms.spring,
+                  left: (i % columns) * (w + gap),
+                  top: (i ~/ columns) * (h + gap),
+                  width: w,
+                  height: h,
+                  child: widget.children[i],
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Garis pemisah polos, dengan teks, atau tegak.
+///
+/// Di gaya Global garisnya bergetar seperti senar saat disentuh.
+class FmsDivider extends StatelessWidget {
+  const FmsDivider({
+    super.key,
+    this.label,
+    this.align = TextAlign.center,
+    this.dashed = false,
+    this.vertical = false,
+    this.height = 20,
+  });
+
+  final String? label;
+
+  /// Letak [label]: start, center, atau end.
+  final TextAlign align;
+  final bool dashed;
+  final bool vertical;
+
+  /// Tinggi garis tegak.
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    if (vertical) {
+      return Container(
+        width: fms.line,
+        height: height,
+        margin: const EdgeInsets.symmetric(horizontal: 8),
+        decoration: BoxDecoration(
+          color: c.outlineVariant,
+          borderRadius: BorderRadius.circular(9),
+        ),
+      );
+    }
+    Widget line(bool short) => short
+        ? SizedBox(width: 24, child: _FmsString(dashed: dashed))
+        : Expanded(child: _FmsString(dashed: dashed));
+    return Row(
+      spacing: fms.by(14, 12),
+      children: [
+        line(label != null && align == TextAlign.start),
+        if (label != null) ...[
+          Text(
+            label!,
+            style: TextStyle(
+              color: c.onSurfaceVariant,
+              fontSize: fms.by(fms.text - 1, fms.text - 2),
+              fontWeight: fms.by(fms.semi, FontWeight.w400),
+            ),
+          ),
+          line(align == TextAlign.end),
+        ],
+      ],
+    );
+  }
+}
+
+class _FmsString extends StatefulWidget {
+  const _FmsString({required this.dashed});
+
+  final bool dashed;
+
+  @override
+  State<_FmsString> createState() => _FmsStringState();
+}
+
+class _FmsStringState extends State<_FmsString>
+    with SingleTickerProviderStateMixin {
+  static const double _middle = 22;
+  late final AnimationController _swing = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1400),
+  );
+  double _at = 0;
+  double _pull = 0;
+  double? _last;
+  bool _held = false;
+
+  @override
+  void dispose() {
+    _swing.dispose();
+    super.dispose();
+  }
+
+  /// Let go and it swings back: a cosine that dies out.
+  double get _y {
+    if (_held) return _pull;
+    if (!_swing.isAnimating) return 0;
+    final double t = _swing.value * 1.4;
+    return _pull * math.cos(t * 46) * math.exp(-t * 4.6);
+  }
+
+  void _release() {
+    if (!_held) return;
+    _held = false;
+    _swing.forward(from: 0);
+  }
+
+  void _move(Offset p, double width) {
+    final double y = p.dy - _middle;
+    final bool crossed = _last != null && y.sign != _last!.sign;
+    _last = y;
+    if (!_held && (crossed || y.abs() < 4)) {
+      _held = true;
+      _swing.stop();
+    }
+    if (!_held) return;
+    setState(() {
+      _at = p.dx.clamp(width * 0.15, width * 0.85);
+      _pull = y;
+    });
+    if (y.abs() > 15) _release();
+  }
+
+  void _leave() {
+    _last = null;
+    _release();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final Widget line = AnimatedBuilder(
+      animation: _swing,
+      builder: (BuildContext context, Widget? _) => CustomPaint(
+        size: const Size(double.infinity, _middle * 2),
+        painter: _StringPainter(
+          at: _at,
+          y: _y,
+          color: c.outlineVariant,
+          width: fms.line,
+          dashed: widget.dashed,
+        ),
+      ),
+    );
+    if (!fms.lively || MediaQuery.disableAnimationsOf(context)) return line;
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints box) => MouseRegion(
+        onExit: (_) => _leave(),
+        child: Listener(
+          behavior: HitTestBehavior.opaque,
+          onPointerHover: (PointerHoverEvent e) =>
+              _move(e.localPosition, box.maxWidth),
+          onPointerMove: (PointerMoveEvent e) =>
+              _move(e.localPosition, box.maxWidth),
+          onPointerUp: (_) => _leave(),
+          onPointerCancel: (_) => _leave(),
+          child: line,
+        ),
+      ),
+    );
+  }
+}
+
+class _StringPainter extends CustomPainter {
+  const _StringPainter({
+    required this.at,
+    required this.y,
+    required this.color,
+    required this.width,
+    required this.dashed,
+  });
+
+  final double at;
+  final double y;
+  final Color color;
+  final double width;
+  final bool dashed;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final double m = size.height / 2;
+    final Path path = Path()
+      ..moveTo(0, m)
+      ..quadraticBezierTo(at, m + y * 2, size.width, m);
+    final Paint paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width
+      ..strokeCap = StrokeCap.round;
+    if (!dashed) return canvas.drawPath(path, paint);
+    for (final PathMetric metric in path.computeMetrics()) {
+      for (double x = 0; x < metric.length; x += 15) {
+        canvas.drawPath(metric.extractPath(x, x + 7), paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_StringPainter old) =>
+      old.y != y || old.at != at || old.color != color || old.width != width;
+}
+
+/// Dua panel dengan pembatas yang bisa digeser.
+///
+/// Beri tinggi lewat induknya. Di bawah 420 px panelnya bertumpuk.
+class FmsPanes extends StatefulWidget {
+  const FmsPanes({
+    super.key,
+    required this.first,
+    required this.second,
+    this.initial = 0.5,
+    this.min = 110,
+    this.axis,
+    this.onChanged,
+  });
+
+  final Widget first;
+  final Widget second;
+
+  /// Bagian panel pertama, 0 sampai 1.
+  final double initial;
+
+  /// Ukuran terkecil satu panel.
+  final double min;
+
+  /// Kosong berarti mengikuti lebar yang tersedia.
+  final Axis? axis;
+  final ValueChanged<double>? onChanged;
+
+  @override
+  State<FmsPanes> createState() => _FmsPanesState();
+}
+
+class _FmsPanesState extends State<FmsPanes> {
+  late double _at = widget.initial;
+  late double _open = widget.initial;
+  double _from = 0;
+  double? _pull;
+  bool _focused = false;
+  double _length = 1;
+
+  double get _low => (widget.min / _length).clamp(0, 0.45);
+
+  void _settle(double value) {
+    setState(() {
+      _pull = null;
+      _at = value < _low / 2 ? 0 : value.clamp(_low, 1 - _low);
+      if (_at > 0) _open = _at;
+    });
+    widget.onChanged?.call(_at);
+  }
+
+  /// Pulling past the limit gets heavier, like rubber.
+  void _drag(double by) {
+    _from += by / _length;
+    final double low = _low;
+    final double high = 1 - low;
+    setState(() {
+      _pull = _from < low / 2
+          ? 0
+          : _from < low
+          ? low - (low - _from) * 0.35
+          : _from > high
+          ? high + (_from - high) * 0.25
+          : _from;
+    });
+  }
+
+  void _step(double by) => _settle(
+    _at == 0 && by > 0
+        ? _low
+        : _at <= _low && by < 0
+        ? 0
+        : (_at + by).clamp(_low, 1.0),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final double bar = fms.by(18, 9);
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints box) {
+        final Axis axis =
+            widget.axis ??
+            (box.maxWidth < 420 ? Axis.vertical : Axis.horizontal);
+        final bool wide = axis == Axis.horizontal;
+        _length = (wide ? box.maxWidth : box.maxHeight) - bar;
+        final bool held = _pull != null;
+        final double first = _length * (_pull ?? _at);
+
+        Widget pane(Widget child) => Container(
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: fms.by(c.surfaceContainerHighest, c.surface),
+            borderRadius: BorderRadius.circular(fms.by(fms.boxRadius, 0)),
+          ),
+          child: SingleChildScrollView(
+            padding: EdgeInsets.all(fms.by(fms.boxPad, fms.boxPad - 2)),
+            child: DefaultTextStyle.merge(
+              style: TextStyle(fontSize: fms.by(fms.text, fms.text - 1)),
+              child: child,
+            ),
+          ),
+        );
+        final bool lit = held || _focused;
+        final Widget handle = Semantics(
+          slider: true,
+          label: fms.say('Ubah ukuran panel', 'Resize panels'),
+          value: '${(_at * 100).round()}%',
+          increasedValue: '${((_at + 0.04) * 100).round()}%',
+          decreasedValue: '${((_at - 0.04) * 100).round()}%',
+          onIncrease: () => _step(0.04),
+          onDecrease: () => _step(-0.04),
+          child: FocusableActionDetector(
+            mouseCursor: wide
+                ? SystemMouseCursors.resizeColumn
+                : SystemMouseCursors.resizeRow,
+            onShowFocusHighlight: (bool on) => setState(() => _focused = on),
+            shortcuts: const <ShortcutActivator, Intent>{
+              SingleActivator(LogicalKeyboardKey.arrowLeft):
+                  DirectionalFocusIntent(TraversalDirection.left),
+              SingleActivator(LogicalKeyboardKey.arrowUp):
+                  DirectionalFocusIntent(TraversalDirection.left),
+              SingleActivator(LogicalKeyboardKey.arrowRight):
+                  DirectionalFocusIntent(TraversalDirection.right),
+              SingleActivator(LogicalKeyboardKey.arrowDown):
+                  DirectionalFocusIntent(TraversalDirection.right),
+            },
+            actions: <Type, Action<Intent>>{
+              DirectionalFocusIntent: CallbackAction<DirectionalFocusIntent>(
+                onInvoke: (DirectionalFocusIntent i) {
+                  _step(i.direction == TraversalDirection.left ? -0.04 : 0.04);
+                  return null;
+                },
+              ),
+              ActivateIntent: CallbackAction<ActivateIntent>(
+                onInvoke: (_) {
+                  _settle(_at > 0 ? 0 : _open);
+                  return null;
+                },
+              ),
+            },
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onDoubleTap: () => _settle(widget.initial),
+              onHorizontalDragStart: wide ? (_) => _from = _at : null,
+              onHorizontalDragUpdate: wide
+                  ? (DragUpdateDetails d) => _drag(d.delta.dx)
+                  : null,
+              onHorizontalDragEnd: wide ? (_) => _settle(_pull ?? _at) : null,
+              onVerticalDragStart: wide ? null : (_) => _from = _at,
+              onVerticalDragUpdate: wide
+                  ? null
+                  : (DragUpdateDetails d) => _drag(d.delta.dy),
+              onVerticalDragEnd: wide ? null : (_) => _settle(_pull ?? _at),
+              child: Center(
+                child: fms.corporate
+                    ? Container(
+                        width: wide ? (lit ? 3 : 1) : double.infinity,
+                        height: wide ? double.infinity : (lit ? 3 : 1),
+                        color: lit ? c.primary : c.outlineVariant,
+                      )
+                    : AnimatedContainer(
+                        duration: fms.time(320),
+                        curve: Curves.easeOutBack,
+                        width: wide ? (lit ? 8 : 6) : (lit ? 68 : 40),
+                        height: wide ? (lit ? 68 : 40) : (lit ? 8 : 6),
+                        decoration: BoxDecoration(
+                          color: lit ? c.onPrimaryContainer : c.outline,
+                          borderRadius: BorderRadius.circular(9),
+                        ),
+                      ),
+              ),
+            ),
+          ),
+        );
+
+        final Duration time = held ? Duration.zero : fms.time(420);
+        final Widget panes = Stack(
+          children: [
+            AnimatedPositioned(
+              duration: time,
+              curve: fms.spring,
+              left: 0,
+              top: 0,
+              width: wide ? first : box.maxWidth,
+              height: wide ? box.maxHeight : first,
+              child: first == 0 ? const SizedBox() : pane(widget.first),
+            ),
+            AnimatedPositioned(
+              duration: time,
+              curve: fms.spring,
+              left: wide ? first : 0,
+              top: wide ? 0 : first,
+              width: wide ? bar : box.maxWidth,
+              height: wide ? box.maxHeight : bar,
+              child: handle,
+            ),
+            AnimatedPositioned(
+              duration: time,
+              curve: fms.spring,
+              left: wide ? first + bar : 0,
+              top: wide ? 0 : first + bar,
+              right: 0,
+              bottom: 0,
+              child: pane(widget.second),
+            ),
+          ],
+        );
+        return fms.corporate
+            ? Container(
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(fms.boxRadius),
+                ),
+                foregroundDecoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(fms.boxRadius),
+                  border: Border.all(color: c.outlineVariant),
+                ),
+                child: panes,
+              )
+            : panes;
+      },
+    );
+  }
+}
+
+/// Satu aksi di [FmsPageHeader].
+@immutable
+class FmsHeaderAction {
+  const FmsHeaderAction(this.label, this.onTap);
+
+  final String label;
+  final VoidCallback onTap;
+}
+
+/// Judul, status, dan aksi satu halaman.
+///
+/// Aksi yang tidak muat pindah sendiri ke menu titik tiga.
+class FmsPageHeader extends StatefulWidget {
+  const FmsPageHeader({
+    super.key,
+    required this.title,
+    this.note,
+    this.tag,
+    this.tone = FmsTone.ok,
+    this.back,
+    this.onBack,
+    this.actions = const [],
+    this.main,
+  });
+
+  final String title;
+  final String? note;
+
+  /// Status di samping judul.
+  final String? tag;
+  final FmsTone tone;
+
+  /// Teks tautan kembali, misalnya "Semua pesanan".
+  final String? back;
+  final VoidCallback? onBack;
+  final List<FmsHeaderAction> actions;
+
+  /// Aksi utama. Tidak pernah masuk menu.
+  final FmsHeaderAction? main;
+
+  @override
+  State<FmsPageHeader> createState() => _FmsPageHeaderState();
+}
+
+class _FmsPageHeaderState extends State<FmsPageHeader> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final TextStyle label = TextStyle(
+      fontSize: fms.by(fms.text, fms.text - 1),
+      fontWeight: fms.bold,
+    );
+    final double pad = fms.buttonPad - 4;
+
+    Widget button(FmsHeaderAction action, {bool main = false}) => FilledButton(
+      onPressed: action.onTap,
+      style: FilledButton.styleFrom(
+        minimumSize: Size(0, fms.buttonHeight),
+        padding: EdgeInsets.symmetric(horizontal: pad),
+        textStyle: label,
+        backgroundColor: main
+            ? c.primary
+            : fms.by(c.surfaceContainerHighest, c.surface),
+        foregroundColor: main ? c.onPrimary : c.onSurface,
+        side: main || !fms.corporate
+            ? null
+            : BorderSide(color: c.outlineVariant),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(fms.buttonRadius),
+        ),
+      ),
+      child: Text(action.label, softWrap: false),
+    );
+
+    double wide(FmsHeaderAction action) {
+      final TextPainter text = TextPainter(
+        text: TextSpan(
+          text: action.label,
+          style: DefaultTextStyle.of(context).style.merge(label),
+        ),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+      )..layout();
+      final double width = text.width + pad * 2;
+      text.dispose();
+      return width;
+    }
+
+    final Widget title = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      spacing: 2,
+      children: [
+        if (widget.back != null)
+          InkWell(
+            onTap: widget.onBack,
+            borderRadius: BorderRadius.circular(6),
+            child: Padding(
+              padding: const EdgeInsets.only(right: 6),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.chevron_left_rounded,
+                    color: c.onPrimaryContainer,
+                    size: 24,
+                  ),
+                  Text(
+                    widget.back!,
+                    style: TextStyle(
+                      color: c.onPrimaryContainer,
+                      fontSize: fms.by(fms.text, fms.text - 1),
+                      fontWeight: fms.by(fms.semi, FontWeight.w400),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        Wrap(
+          spacing: 12,
+          runSpacing: 4,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Semantics(
+              header: true,
+              child: Text(
+                widget.title,
+                style: TextStyle(
+                  color: c.onSurface,
+                  fontSize: fms.by(fms.text * 1.65, fms.text + 7),
+                  height: 1.2,
+                  letterSpacing: -0.3,
+                  fontWeight: fms.heavy,
+                ),
+              ),
+            ),
+            if (widget.tag != null)
+              Container(
+                padding: EdgeInsets.symmetric(
+                  horizontal: fms.by(11, 8),
+                  vertical: fms.by(3, 1),
+                ),
+                decoration: BoxDecoration(
+                  color: widget.tone.fill(c),
+                  borderRadius: BorderRadius.circular(fms.smallRadius),
+                ),
+                child: Text(
+                  widget.tag!,
+                  style: TextStyle(
+                    color: widget.tone.of(c),
+                    fontSize: fms.text - 2,
+                    fontWeight: fms.bold,
+                  ),
+                ),
+              ),
+          ],
+        ),
+        if (widget.note != null)
+          Text(
+            widget.note!,
+            style: TextStyle(
+              color: c.onSurfaceVariant,
+              fontSize: fms.by(fms.text, fms.text - 1),
+            ),
+          ),
+      ],
+    );
+
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints box) {
+        final bool side = box.maxWidth >= 560;
+
+        Widget bar(double room) {
+          final double gap = fms.gap;
+          final double main = widget.main == null
+              ? 0
+              : wide(widget.main!) + gap;
+          double used = -gap;
+          int shown = 0;
+          for (final FmsHeaderAction action in widget.actions) {
+            used += wide(action) + gap;
+            shown++;
+          }
+          if (used + main > room) {
+            while (shown > 0 && used + main + fms.buttonHeight + gap > room) {
+              shown--;
+              used -= wide(widget.actions[shown]) + gap;
+            }
+          }
+          final List<FmsHeaderAction> rest = widget.actions.sublist(shown);
+          return Row(
+            mainAxisAlignment: side
+                ? MainAxisAlignment.end
+                : MainAxisAlignment.start,
+            spacing: gap,
+            children: [
+              for (final FmsHeaderAction action in widget.actions.take(shown))
+                button(action),
+              if (rest.isNotEmpty)
+                FmsPopover(
+                  open: _open,
+                  onClose: () => setState(() => _open = false),
+                  width: 210,
+                  panel: (BuildContext context) => Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (final FmsHeaderAction action in rest)
+                        FmsRow(
+                          onTap: () {
+                            setState(() => _open = false);
+                            action.onTap();
+                          },
+                          child: Text(action.label),
+                        ),
+                    ],
+                  ),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: fms.by(c.surfaceContainerHighest, c.surface),
+                      borderRadius: BorderRadius.circular(fms.buttonRadius),
+                      border: fms.corporate
+                          ? Border.all(color: c.outlineVariant)
+                          : null,
+                    ),
+                    child: FmsIconTap(
+                      Icons.more_horiz_rounded,
+                      label: fms.say('Aksi lainnya', 'More actions'),
+                      size: fms.buttonHeight,
+                      color: c.onSurface,
+                      onTap: () => setState(() => _open = !_open),
+                    ),
+                  ),
+                ),
+              if (widget.main != null)
+                side
+                    ? button(widget.main!, main: true)
+                    : Expanded(child: button(widget.main!, main: true)),
+            ],
+          );
+        }
+
+        if (widget.actions.isEmpty && widget.main == null) return title;
+        if (!side) {
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 12,
+            children: [title, bar(box.maxWidth)],
+          );
+        }
+        return Row(
+          spacing: 20,
+          children: [
+            Expanded(flex: 2, child: title),
+            Expanded(
+              flex: 3,
+              child: LayoutBuilder(
+                builder: (BuildContext context, BoxConstraints box) =>
+                    bar(box.maxWidth),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Satu menu di [FmsShell].
+@immutable
+class FmsShellItem {
+  const FmsShellItem(this.icon, this.label);
+
+  final IconData icon;
+  final String label;
+}
+
+/// Kerangka aplikasi: kepala, menu, dan isi.
+///
+/// Mulai 560 px menunya di samping dan bisa dilipat. Di bawah itu pindah ke
+/// bawah layar.
+class FmsShell extends StatefulWidget {
+  const FmsShell({
+    super.key,
+    required this.title,
+    required this.items,
+    required this.selected,
+    required this.onSelect,
+    required this.body,
+    this.actions = const [],
+    this.side = 216,
+  });
+
+  final String title;
+  final List<FmsShellItem> items;
+  final int selected;
+  final ValueChanged<int> onSelect;
+  final Widget body;
+
+  /// Tombol di kanan kepala.
+  final List<Widget> actions;
+
+  /// Lebar menu samping.
+  final double side;
+
+  @override
+  State<FmsShell> createState() => _FmsShellState();
+}
+
+class _FmsShellState extends State<FmsShell> {
+  bool _folded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final Color pick = fms.by(c.primary, c.primaryContainer);
+    final Color onPick = fms.by(c.onPrimary, c.onPrimaryContainer);
+    final Widget body = DefaultTextStyle.merge(
+      style: TextStyle(color: c.onSurface, fontSize: fms.text),
+      child: widget.body,
+    );
+    final Widget title = Text(
+      widget.title,
+      maxLines: 1,
+      overflow: TextOverflow.fade,
+      softWrap: false,
+      style: TextStyle(
+        color: c.onSurface,
+        fontSize: fms.by(fms.text + 3, fms.text + 1),
+        fontWeight: fms.heavy,
+      ),
+    );
+
+    /// The patch of color behind the chosen item, gliding between them.
+    Widget patch(double at, double size, {required bool down}) =>
+        AnimatedPositioned(
+          duration: fms.time(460),
+          curve: fms.spring,
+          left: down ? 0 : at,
+          top: down ? at : 0,
+          width: down ? null : size,
+          height: down ? size : null,
+          right: down ? 0 : null,
+          bottom: down ? null : 0,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: pick,
+              borderRadius: BorderRadius.circular(fms.radius),
+            ),
+          ),
+        );
+
+    Widget tap(int i, Widget child) => Semantics(
+      selected: i == widget.selected,
+      button: true,
+      label: widget.items[i].label,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: () => widget.onSelect(i),
+          borderRadius: BorderRadius.circular(fms.radius),
+          child: ExcludeSemantics(child: child),
+        ),
+      ),
+    );
+
+    Color ink(int i) => i == widget.selected ? onPick : c.onSurfaceVariant;
+
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints box) {
+        if (box.maxWidth < 560) {
+          return ColoredBox(
+            color: fms.by(c.surfaceContainerHighest, c.surface),
+            child: Column(
+              children: [
+                SizedBox(
+                  height: fms.by(56, 50),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Row(
+                      children: [
+                        Expanded(child: title),
+                        ...widget.actions,
+                      ],
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: c.surface,
+                      border: fms.corporate
+                          ? Border(top: BorderSide(color: c.outlineVariant))
+                          : null,
+                      borderRadius: fms.corporate
+                          ? null
+                          : BorderRadius.vertical(
+                              top: Radius.circular(fms.boxRadius),
+                            ),
+                    ),
+                    child: body,
+                  ),
+                ),
+                Container(
+                  color: c.surface,
+                  child: SafeArea(
+                    top: false,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        border: Border(
+                          top: BorderSide(color: c.outlineVariant),
+                        ),
+                      ),
+                      child: LayoutBuilder(
+                        builder: (BuildContext context, BoxConstraints bar) {
+                          final double each =
+                              bar.maxWidth / widget.items.length;
+                          return Stack(
+                            children: [
+                              patch(each * widget.selected, each, down: false),
+                              Row(
+                                children: [
+                                  for (int i = 0; i < widget.items.length; i++)
+                                    Expanded(
+                                      child: tap(
+                                        i,
+                                        Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                            vertical: 6,
+                                          ),
+                                          child: Column(
+                                            mainAxisSize: MainAxisSize.min,
+                                            spacing: 2,
+                                            children: [
+                                              Icon(
+                                                widget.items[i].icon,
+                                                color: ink(i),
+                                                size: fms.by(24, 21),
+                                              ),
+                                              Text(
+                                                widget.items[i].label,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: TextStyle(
+                                                  color: ink(i),
+                                                  fontSize: 12,
+                                                  fontWeight: fms.semi,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ],
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        }
+
+        final double row = fms.buttonHeight + fms.by(0, -4);
+        final double gap = fms.by(4, 2);
+        final double edge = fms.by(12, 8);
+        return ColoredBox(
+          color: c.surfaceContainerHighest,
+          child: Row(
+            children: [
+              AnimatedContainer(
+                duration: fms.time(320),
+                curve: Curves.easeOutCubic,
+                width: _folded ? row + edge * 2 : widget.side,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SizedBox(
+                      height: fms.by(60, 50),
+                      child: Row(
+                        children: [
+                          SizedBox(width: _folded ? edge : 20),
+                          if (!_folded) Expanded(child: title),
+                          FmsIconTap(
+                            Icons.menu_rounded,
+                            label: _folded
+                                ? fms.say('Buka menu', 'Open menu')
+                                : fms.say('Lipat menu', 'Fold menu'),
+                            size: row,
+                            color: c.onSurface,
+                            onTap: () => setState(() => _folded = !_folded),
+                          ),
+                          if (!_folded) SizedBox(width: edge),
+                        ],
+                      ),
+                    ),
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: edge),
+                      child: Stack(
+                        children: [
+                          patch(widget.selected * (row + gap), row, down: true),
+                          Column(
+                            spacing: gap,
+                            children: [
+                              for (int i = 0; i < widget.items.length; i++)
+                                Tooltip(
+                                  message: _folded ? widget.items[i].label : '',
+                                  excludeFromSemantics: true,
+                                  child: tap(
+                                    i,
+                                    SizedBox(
+                                      height: row,
+                                      child: ClipRect(
+                                        child: Row(
+                                          children: [
+                                            SizedBox(
+                                              width: row,
+                                              child: Icon(
+                                                widget.items[i].icon,
+                                                color: ink(i),
+                                                size: fms.by(23, 20),
+                                              ),
+                                            ),
+                                            if (!_folded)
+                                              Expanded(
+                                                child: Text(
+                                                  widget.items[i].label,
+                                                  maxLines: 1,
+                                                  softWrap: false,
+                                                  overflow: TextOverflow.fade,
+                                                  style: TextStyle(
+                                                    color: ink(i),
+                                                    fontSize: fms.by(
+                                                      fms.text,
+                                                      fms.text - 1,
+                                                    ),
+                                                    fontWeight:
+                                                        i == widget.selected
+                                                        ? fms.semi
+                                                        : fms.by(
+                                                            fms.semi,
+                                                            FontWeight.w400,
+                                                          ),
+                                                  ),
+                                                ),
+                                              ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: Container(
+                  height: double.infinity,
+                  margin: fms.corporate
+                      ? null
+                      : const EdgeInsets.fromLTRB(0, 10, 10, 10),
+                  padding: EdgeInsets.all(fms.by(26, 22)),
+                  decoration: BoxDecoration(
+                    color: c.surface,
+                    border: fms.corporate
+                        ? Border(left: BorderSide(color: c.outlineVariant))
+                        : null,
+                    borderRadius: fms.corporate
+                        ? null
+                        : BorderRadius.circular(fms.boxRadius),
+                  ),
+                  child: widget.actions.isEmpty
+                      ? body
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: widget.actions,
+                            ),
+                            Expanded(child: body),
+                          ],
+                        ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Kolom samping berlebar tetap di sebelah isi yang mengambil sisanya.
+///
+/// Kalau isinya tersisa kurang dari 60%, kolomnya pindah ke atas.
+class FmsSidebarLayout extends StatelessWidget {
+  const FmsSidebarLayout({
+    super.key,
+    required this.side,
+    required this.child,
+    this.width = 190,
+    this.end = false,
+    this.visible = true,
+  });
+
+  final Widget side;
+  final Widget child;
+
+  /// Lebar kolom samping.
+  final double width;
+
+  /// Kolomnya di kanan.
+  final bool end;
+  final bool visible;
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final double gap = fms.gap * 2;
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints box) {
+        final bool stacked = (box.maxWidth - width - gap) < box.maxWidth * 0.6;
+        final BorderSide line = BorderSide(color: c.outlineVariant);
+        final Widget panel = Container(
+          width: stacked ? double.infinity : width,
+          padding: fms.corporate
+              ? (stacked
+                    ? const EdgeInsets.only(bottom: 12)
+                    : EdgeInsets.only(
+                        left: end ? gap : 0,
+                        right: end ? 0 : gap,
+                      ))
+              : EdgeInsets.all(fms.boxPad),
+          decoration: fms.corporate
+              ? BoxDecoration(
+                  border: stacked
+                      ? Border(bottom: line)
+                      : end
+                      ? Border(left: line)
+                      : Border(right: line),
+                )
+              : BoxDecoration(
+                  color: c.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(fms.boxRadius),
+                ),
+          child: side,
+        );
+        final Widget folding = ExcludeFocus(
+          excluding: !visible,
+          child: ExcludeSemantics(
+            excluding: !visible,
+            child: AnimatedOpacity(
+              duration: fms.time(200),
+              opacity: visible ? 1 : 0,
+              // The room it took is given back while it slides under the edge.
+              child: ClipRect(
+                child: AnimatedAlign(
+                  duration: fms.time(320),
+                  curve: Curves.easeOutCubic,
+                  alignment: stacked
+                      ? Alignment.bottomCenter
+                      : end
+                      ? Alignment.centerLeft
+                      : Alignment.centerRight,
+                  widthFactor: stacked || visible ? 1 : 0,
+                  heightFactor: !stacked || visible ? 1 : 0,
+                  child: Padding(
+                    padding: stacked
+                        ? EdgeInsets.only(bottom: gap)
+                        : EdgeInsets.only(
+                            left: end ? gap : 0,
+                            right: end ? 0 : gap,
+                          ),
+                    child: panel,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        if (stacked) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [folding, child],
+          );
+        }
+        final Widget content = Expanded(child: child);
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: end ? [content, folding] : [folding, content],
+        );
+      },
+    );
+  }
+}
+
+/// Dua kolom sama lebar yang bertumpuk kalau tempatnya kurang.
+class FmsDuo extends StatelessWidget {
+  const FmsDuo({
+    super.key,
+    required this.first,
+    required this.second,
+    this.min = 270,
+    this.flip = false,
+    this.gap,
+    this.align = CrossAxisAlignment.center,
+  });
+
+  /// Biasanya teksnya. Saat bertumpuk selalu di atas.
+  final Widget first;
+  final Widget second;
+
+  /// Lebar terkecil satu kolom sebelum bertumpuk.
+  final double min;
+
+  /// Menukar tempatnya saat berdampingan.
+  final bool flip;
+  final double? gap;
+  final CrossAxisAlignment align;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (BuildContext context, BoxConstraints box) {
+      final double space =
+          gap ?? (box.maxWidth * 0.05).clamp(FmsTokens.of(context).gap * 2, 56);
+      if (box.maxWidth < min * 2 + space) {
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: space,
+          children: [first, second],
+        );
+      }
+      final List<Widget> columns = [
+        Expanded(child: first),
+        Expanded(child: second),
+      ];
+      // Read out in the same order, whichever side the picture is on.
+      return Row(
+        crossAxisAlignment: align,
+        spacing: space,
+        textDirection: flip ? TextDirection.rtl : TextDirection.ltr,
+        children: columns,
+      );
+    },
+  );
+}
+
+/// Satu hal di tengah layar, dengan kepala di atas dan catatan di dasar.
+///
+/// Kalau layarnya pendek, isinya bisa digulir dan tidak terpotong.
+class FmsCenter extends StatelessWidget {
+  const FmsCenter({
+    super.key,
+    required this.child,
+    this.header,
+    this.footer,
+    this.maxWidth = 300,
+  });
+
+  final Widget child;
+  final Widget? header;
+  final Widget? footer;
+
+  /// Lebar terbesar isi di tengah.
+  final double maxWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final Widget body = ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: maxWidth),
+      child: child,
+    );
+    return ColoredBox(
+      color: fms.by(c.surface, c.surfaceContainerHighest),
+      child: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints box) =>
+            SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: box.maxHeight.isFinite ? box.maxHeight : 0,
+                  minWidth: box.maxWidth,
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: DefaultTextStyle.merge(
+                        style: TextStyle(
+                          color: c.onSurface,
+                          fontSize: fms.by(fms.text + 2, fms.text),
+                          fontWeight: fms.heavy,
+                        ),
+                        child: header ?? const SizedBox(),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: fms.corporate
+                          ? Container(
+                              padding: EdgeInsets.all(fms.boxPad * 1.5),
+                              decoration: BoxDecoration(
+                                color: c.surface,
+                                borderRadius: BorderRadius.circular(
+                                  fms.boxRadius,
+                                ),
+                                border: Border.all(color: c.outlineVariant),
+                              ),
+                              child: body,
+                            )
+                          : body,
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: DefaultTextStyle.merge(
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: c.onSurfaceVariant,
+                          fontSize: fms.by(fms.text - 1, fms.text - 2),
+                        ),
+                        child: footer ?? const SizedBox(),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+      ),
+    );
+  }
+}
+
+enum FmsBentoTone { plain, brand, ink }
+
+/// Satu kotak di [FmsBento].
+@immutable
+class FmsBentoTile {
+  const FmsBentoTile({
+    required this.title,
+    required this.value,
+    this.note,
+    this.child,
+    this.wide = false,
+    this.tall = false,
+    this.tone = FmsBentoTone.plain,
+  });
+
+  final String title;
+  final String value;
+
+  /// Penjelasan yang muncul kalau tempatnya cukup.
+  final String? note;
+
+  /// Isi tambahan saat kotaknya besar, misalnya grafik.
+  final Widget? child;
+
+  /// Selebar dua kolom.
+  final bool wide;
+
+  /// Setinggi dua baris.
+  final bool tall;
+  final FmsBentoTone tone;
+}
+
+/// Kotak berbeda ukuran yang tersusun rapat. Ketuk satu untuk membesarkannya.
+class FmsBento extends StatefulWidget {
+  const FmsBento({
+    super.key,
+    required this.tiles,
+    this.row = 128,
+    this.selected,
+    this.onSelected,
+  });
+
+  final List<FmsBentoTile> tiles;
+
+  /// Tinggi satu baris.
+  final double row;
+
+  /// Kotak yang besar saat mulai.
+  final int? selected;
+  final ValueChanged<int?>? onSelected;
+
+  @override
+  State<FmsBento> createState() => _FmsBentoState();
+}
+
+class _FmsBentoState extends State<FmsBento> {
+  late int? _big = widget.selected;
+
+  /// First free spot for every tile, row by row. The big one goes first, so the
+  /// small ones always close up behind it.
+  (List<Rect>, int) _pack(int columns) {
+    final Set<(int, int)> taken = {};
+    final List<Rect> spots = List<Rect>.filled(widget.tiles.length, Rect.zero);
+    int rows = 0;
+    for (final int i in [
+      if (_big != null) _big!,
+      for (int i = 0; i < widget.tiles.length; i++)
+        if (i != _big) i,
+    ]) {
+      final FmsBentoTile tile = widget.tiles[i];
+      final int w = i == _big || tile.wide ? 2 : 1;
+      final int h = i == _big || tile.tall ? 2 : 1;
+      bool free(int x, int y) {
+        for (int dy = 0; dy < h; dy++) {
+          for (int dx = 0; dx < w; dx++) {
+            if (x + dx >= columns || taken.contains((x + dx, y + dy))) {
+              return false;
+            }
+          }
+        }
+        return true;
+      }
+
+      int at = 0;
+      while (!free(at % columns, at ~/ columns)) {
+        at++;
+      }
+      final int x = at % columns;
+      final int y = at ~/ columns;
+      for (int dy = 0; dy < h; dy++) {
+        for (int dx = 0; dx < w; dx++) {
+          taken.add((x + dx, y + dy));
+        }
+      }
+      if (y + h > rows) rows = y + h;
+      spots[i] = Rect.fromLTWH(
+        x.toDouble(),
+        y.toDouble(),
+        w.toDouble(),
+        h.toDouble(),
+      );
+    }
+    return (spots, rows);
+  }
+
+  void _toggle(int i) {
+    setState(() => _big = _big == i ? null : i);
+    widget.onSelected?.call(_big);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final double gap = fms.gap;
+    final double row = widget.row * fms.by(1, 0.88);
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints box) {
+        final int columns = box.maxWidth >= 620 ? 4 : 2;
+        final double cell = (box.maxWidth - gap * (columns - 1)) / columns;
+        final (List<Rect> spots, int rows) = _pack(columns);
+        return AnimatedContainer(
+          duration: fms.time(520),
+          curve: Curves.easeOutCubic,
+          height: rows * (row + gap) - gap,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              for (int i = 0; i < widget.tiles.length; i++)
+                AnimatedPositioned(
+                  key: ValueKey<int>(i),
+                  duration: fms.time(520),
+                  curve: fms.by(
+                    const Cubic(0.34, 1.3, 0.5, 1),
+                    Curves.easeOutCubic,
+                  ),
+                  left: spots[i].left * (cell + gap),
+                  top: spots[i].top * (row + gap),
+                  width: spots[i].width * (cell + gap) - gap,
+                  height: spots[i].height * (row + gap) - gap,
+                  child: _tile(context, i),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _tile(BuildContext context, int i) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final FmsBentoTile tile = widget.tiles[i];
+    final bool big = i == _big;
+    final bool loud = tile.tone != FmsBentoTone.plain && !fms.corporate;
+    final Color fill = switch (tile.tone) {
+      FmsBentoTone.brand when !fms.corporate => c.primary,
+      FmsBentoTone.ink when !fms.corporate => c.onSurface,
+      FmsBentoTone.ink => c.surfaceContainerHighest,
+      _ => fms.by(c.surfaceContainerHighest, c.surface),
+    };
+    final Color front = !loud
+        ? c.onSurface
+        : tile.tone == FmsBentoTone.brand
+        ? c.onPrimary
+        : c.surface;
+    final Color soft = loud ? front : c.onSurfaceVariant;
+    return Semantics(
+      button: true,
+      expanded: big,
+      hint: big
+          ? fms.say('Kecilkan', 'Shrink')
+          : fms.say('Perbesar', 'Enlarge'),
+      child: Material(
+        color: fill,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(fms.boxRadius),
+          side: fms.corporate
+              ? BorderSide(color: c.outlineVariant)
+              : BorderSide.none,
+        ),
+        child: InkWell(
+          onTap: () => _toggle(i),
+          child: LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints box) => Padding(
+              padding: EdgeInsets.all(fms.boxPad - 2),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          tile.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: soft,
+                            fontSize: fms.by(fms.text - 1, fms.text - 2),
+                            fontWeight: fms.by(fms.semi, FontWeight.w400),
+                          ),
+                        ),
+                      ),
+                      Icon(
+                        big
+                            ? Icons.close_fullscreen_rounded
+                            : Icons.open_in_full_rounded,
+                        size: fms.by(18, 15),
+                        color: soft,
+                      ),
+                    ],
+                  ),
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        tile.value,
+                        maxLines: 1,
+                        style: TextStyle(
+                          color: front,
+                          fontSize: fms.by(
+                            (box.maxWidth * 0.11).clamp(23, 44),
+                            (box.maxWidth * 0.07).clamp(20, 29),
+                          ),
+                          height: 1.25,
+                          letterSpacing: -0.4,
+                          fontWeight: fms.by(fms.heavy, fms.semi),
+                        ),
+                      ),
+                    ),
+                  ),
+                  // What does not fit is left out, not squeezed.
+                  if (tile.child != null && box.maxHeight > 190)
+                    Expanded(
+                      flex: 4,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        child: tile.child,
+                      ),
+                    )
+                  else
+                    const Spacer(),
+                  if (tile.note != null && box.maxWidth > 190)
+                    Text(
+                      tile.note!,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: soft,
+                        fontSize: fms.by(fms.text - 1, fms.text - 2),
+                        height: 1.4,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Kartu dengan tinggi berbeda yang tersusun rapat.
+///
+/// Setiap kartu masuk ke kolom terpendek, jadi urutannya tetap terbaca dari
+/// kiri. Tinggi kartu boleh berubah kapan saja, misalnya dengan AnimatedSize.
+class FmsMasonry extends StatelessWidget {
+  const FmsMasonry({
+    super.key,
+    required this.children,
+    this.min = 210,
+    this.gap,
+  });
+
+  final List<Widget> children;
+
+  /// Lebar terkecil satu kolom.
+  final double min;
+  final double? gap;
+
+  @override
+  Widget build(BuildContext context) => _FmsBricks(
+    min: min,
+    gap: gap ?? FmsTokens.of(context).gap,
+    children: children,
+  );
+}
+
+class _FmsBricks extends MultiChildRenderObjectWidget {
+  const _FmsBricks({
+    required this.min,
+    required this.gap,
+    required super.children,
+  });
+
+  final double min;
+  final double gap;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderBricks(min, gap);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderBricks box) => box
+    ..min = min
+    ..gap = gap;
+}
+
+class _BrickData extends ContainerBoxParentData<RenderBox> {}
+
+class _RenderBricks extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _BrickData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _BrickData> {
+  _RenderBricks(this._min, this._gap);
+
+  double _min;
+  set min(double value) {
+    if (value == _min) return;
+    _min = value;
+    markNeedsLayout();
+  }
+
+  double _gap;
+  set gap(double value) {
+    if (value == _gap) return;
+    _gap = value;
+    markNeedsLayout();
+  }
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _BrickData) child.parentData = _BrickData();
+  }
+
+  /// Puts every card in the shortest column and returns the total height.
+  double _lay(double width, Size Function(RenderBox, BoxConstraints) measure) {
+    final int count = ((width + _gap) / (_min + _gap)).floor().clamp(1, 99);
+    final double wide = (width - _gap * (count - 1)) / count;
+    final List<double> ends = List<double>.filled(count, 0);
+    final BoxConstraints box = BoxConstraints.tightFor(width: wide);
+    for (RenderBox? child = firstChild; child != null;) {
+      final double low = ends.reduce((double a, double b) => a < b ? a : b);
+      // Near equal columns count as equal, so the next card goes left first.
+      final int at = ends.indexWhere((double end) => end <= low + 12);
+      final Size size = measure(child, box);
+      final _BrickData data = child.parentData! as _BrickData;
+      data.offset = Offset(at * (wide + _gap), ends[at]);
+      ends[at] += size.height + _gap;
+      child = data.nextSibling;
+    }
+    final double end = ends.reduce((double a, double b) => a > b ? a : b);
+    return end == 0 ? 0 : end - _gap;
+  }
+
+  @override
+  void performLayout() {
+    final double height = _lay(constraints.maxWidth, (
+      RenderBox child,
+      BoxConstraints box,
+    ) {
+      child.layout(box, parentUsesSize: true);
+      return child.size;
+    });
+    size = constraints.constrain(Size(constraints.maxWidth, height));
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) => constraints.constrain(
+    Size(
+      constraints.maxWidth,
+      _lay(
+        constraints.maxWidth,
+        (RenderBox child, BoxConstraints box) => child.getDryLayout(box),
+      ),
+    ),
+  );
+
+  @override
+  void paint(PaintingContext context, Offset offset) =>
+      defaultPaint(context, offset);
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
+}
+
+/// Satu baris kartu yang digeser mendatar dan berhenti pas di tepi kartu.
+class FmsRail extends StatefulWidget {
+  const FmsRail({
+    super.key,
+    required this.children,
+    this.title,
+    this.width = 158,
+    this.height = 150,
+  });
+
+  final List<Widget> children;
+  final String? title;
+
+  /// Ukuran satu kartu.
+  final double width;
+  final double height;
+
+  @override
+  State<FmsRail> createState() => _FmsRailState();
+}
+
+class _FmsRailState extends State<FmsRail> with SingleTickerProviderStateMixin {
+  final ScrollController _scroll = ScrollController();
+  late final Ticker _ticker = createTicker(_settle);
+  double _last = 0;
+  double _lean = 0;
+  double _before = 0;
+  double _after = 1;
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(_moved);
+  }
+
+  @override
+  void dispose() {
+    _ticker.dispose();
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _measure(ScrollMetrics m) {
+    final double before = m.extentBefore;
+    final double after = m.extentAfter;
+    if (before != _before || after != _after) {
+      setState(() {
+        _before = before;
+        _after = after;
+      });
+    }
+  }
+
+  void _moved() {
+    _measure(_scroll.position);
+    if (FmsTokens.of(context).lively && !_ticker.isActive) {
+      _last = _scroll.offset;
+      _ticker.start();
+    }
+  }
+
+  /// Cards lean into the speed and straighten up when it stops.
+  void _settle(Duration _) {
+    final double speed = _scroll.offset - _last;
+    _last = _scroll.offset;
+    final double next = _lean + ((speed * 0.32).clamp(-9, 9) - _lean) * 0.22;
+    if (next.abs() < 0.05 && speed == 0) _ticker.stop();
+    setState(() => _lean = _ticker.isActive ? next : 0);
+  }
+
+  void _step(int way) => _scroll.animateTo(
+    (_scroll.offset + way * _scroll.position.viewportDimension * 0.75).clamp(
+      0,
+      _scroll.position.maxScrollExtent,
+    ),
+    duration: const Duration(milliseconds: 420),
+    curve: Curves.easeOutCubic,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final double gap = fms.gap;
+    final double left = (_before / 26).clamp(0, 1);
+    final double right = (_after / 26).clamp(0, 1);
+
+    Widget arrow(IconData icon, String label, bool on, int way) => Padding(
+      padding: const EdgeInsets.only(left: 6),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: fms.by(c.surfaceContainerHighest, c.surface),
+          borderRadius: BorderRadius.circular(fms.buttonRadius),
+          border: fms.corporate ? Border.all(color: c.outlineVariant) : null,
+        ),
+        child: FmsIconTap(
+          icon,
+          label: label,
+          size: fms.buttonHeight - 6,
+          color: c.onSurface,
+          onTap: on ? () => _step(way) : null,
+        ),
+      ),
+    );
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 12,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: widget.title == null
+                  ? const SizedBox()
+                  : Semantics(
+                      header: true,
+                      child: Text(
+                        widget.title!,
+                        style: TextStyle(
+                          color: c.onSurface,
+                          fontSize: fms.text * fms.by(1.3, 1.15),
+                          height: 1.25,
+                          fontWeight: fms.by(fms.heavy, fms.semi),
+                        ),
+                      ),
+                    ),
+            ),
+            if (_before + _after > 1) ...[
+              arrow(
+                Icons.chevron_left_rounded,
+                fms.say('Sebelumnya', 'Back'),
+                _before > 1,
+                -1,
+              ),
+              arrow(
+                Icons.chevron_right_rounded,
+                fms.say('Berikutnya', 'Next'),
+                _after > 1,
+                1,
+              ),
+            ],
+          ],
+        ),
+        SizedBox(
+          height: widget.height,
+          // The edge fades only on the side that has more to show.
+          child: ShaderMask(
+            blendMode: BlendMode.dstIn,
+            shaderCallback: (Rect box) => LinearGradient(
+              colors: [
+                Colors.black.withValues(alpha: 1 - left),
+                Colors.black,
+                Colors.black,
+                Colors.black.withValues(alpha: 1 - right),
+              ],
+              stops: [0, 26 / box.width, 1 - 26 / box.width, 1],
+            ).createShader(box),
+            child: ScrollConfiguration(
+              behavior: ScrollConfiguration.of(context).copyWith(
+                scrollbars: false,
+                dragDevices: PointerDeviceKind.values.toSet(),
+              ),
+              child: NotificationListener<ScrollMetricsNotification>(
+                onNotification: (ScrollMetricsNotification n) {
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (mounted) _measure(n.metrics);
+                  });
+                  return false;
+                },
+                child: ListView.separated(
+                  controller: _scroll,
+                  scrollDirection: Axis.horizontal,
+                  physics: _FmsSnap(widget.width + gap),
+                  itemCount: widget.children.length,
+                  separatorBuilder: (_, int i) => SizedBox(width: gap),
+                  itemBuilder: (BuildContext context, int i) => Transform(
+                    alignment: Alignment.center,
+                    transform: Matrix4.skewX(-_lean * math.pi / 180),
+                    child: SizedBox(
+                      width: widget.width,
+                      child: widget.children[i],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Berhenti pas di tepi kartu terdekat.
+class _FmsSnap extends ScrollPhysics {
+  const _FmsSnap(this.step, {super.parent});
+
+  final double step;
+
+  @override
+  _FmsSnap applyTo(ScrollPhysics? ancestor) =>
+      _FmsSnap(step, parent: buildParent(ancestor));
+
+  @override
+  Simulation? createBallisticSimulation(
+    ScrollMetrics position,
+    double velocity,
+  ) {
+    if (position.outOfRange) {
+      return super.createBallisticSimulation(position, velocity);
+    }
+    final Tolerance near = toleranceFor(position);
+    // Where the throw would end, rounded to a card.
+    final double end = position.pixels + velocity * 0.28;
+    // The faded edge keeps a sliver of the card before it.
+    final double target = (((end + 26) / step).roundToDouble() * step - 26)
+        .clamp(position.minScrollExtent, position.maxScrollExtent);
+    if ((target - position.pixels).abs() < near.distance) return null;
+    return ScrollSpringSimulation(
+      spring,
+      position.pixels,
+      target,
+      velocity,
+      tolerance: near,
+    );
+  }
+}
+
+/// Menu yang bisa dicoba di [FmsHero].
+@immutable
+class FmsHeroItem {
+  const FmsHeroItem(this.name, this.price);
+
+  final String name;
+  final int price;
+}
+
+/// Pembuka halaman depan dengan bon yang tercetak saat menunya diketuk.
+class FmsHero extends StatefulWidget {
+  const FmsHero({
+    super.key,
+    required this.title,
+    required this.message,
+    this.primary,
+    this.onPrimary,
+    this.secondary,
+    this.onSecondary,
+    this.items = const [],
+    this.child,
+  });
+
+  final String title;
+  final String message;
+  final String? primary;
+  final VoidCallback? onPrimary;
+  final String? secondary;
+  final VoidCallback? onSecondary;
+  final List<FmsHeroItem> items;
+
+  /// Pengganti bonnya, misalnya gambar.
+  final Widget? child;
+
+  @override
+  State<FmsHero> createState() => _FmsHeroState();
+}
+
+class _FmsHeroState extends State<FmsHero> {
+  /// Banyaknya per nama menu, urut sesuai yang diketuk.
+  late final Map<String, int> _order = {
+    if (widget.items.isNotEmpty) widget.items.first.name: 2,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final Color back = fms.by(c.primary, c.surface);
+    final Color front = fms.by(c.onPrimary, c.onSurface);
+
+    Widget button(String label, VoidCallback? onTap, {required bool main}) =>
+        FilledButton(
+          onPressed: onTap ?? () {},
+          style: FilledButton.styleFrom(
+            minimumSize: Size(0, fms.buttonHeight + fms.by(4, 0)),
+            padding: EdgeInsets.symmetric(horizontal: fms.buttonPad),
+            backgroundColor: main
+                ? fms.by(c.onPrimary, c.primary)
+                : Colors.transparent,
+            foregroundColor: main ? fms.by(c.primary, c.onPrimary) : front,
+            side: main
+                ? null
+                : BorderSide(
+                    color: fms.by(
+                      front.withValues(alpha: 0.34),
+                      c.outlineVariant,
+                    ),
+                    width: fms.line,
+                  ),
+            textStyle: TextStyle(
+              fontSize: fms.by(fms.text, fms.text - 1),
+              fontWeight: fms.bold,
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(fms.buttonRadius),
+            ),
+          ),
+          child: Text(label),
+        );
+
+    return Container(
+      color: back,
+      width: double.infinity,
+      child: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints box) {
+          final double pad = (box.maxWidth * 0.05).clamp(22, 56);
+          final bool side = box.maxWidth - pad * 3 >= 560;
+          final Widget words = Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(
+                  widget.title,
+                  style: TextStyle(
+                    color: front,
+                    fontSize: fms.text * fms.by(side ? 2.7 : 2.2, 2),
+                    height: fms.by(1.05, 1.15),
+                    letterSpacing: fms.by(-1.2, -0.5),
+                    fontWeight: fms.by(fms.heavy, fms.semi),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                widget.message,
+                style: TextStyle(
+                  color: fms.by(front, c.onSurfaceVariant),
+                  fontSize: fms.text + fms.by(2, 1),
+                  height: 1.5,
+                ),
+              ),
+              const SizedBox(height: 20),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  if (widget.primary != null)
+                    button(widget.primary!, widget.onPrimary, main: true),
+                  if (widget.secondary != null)
+                    button(widget.secondary!, widget.onSecondary, main: false),
+                ],
+              ),
+            ],
+          );
+          final Widget proof = widget.child ?? _try(context, front);
+          return Padding(
+            padding: EdgeInsets.all(pad),
+            child: side
+                ? Row(
+                    spacing: pad,
+                    children: [
+                      Expanded(child: words),
+                      Expanded(child: proof),
+                    ],
+                  )
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 28,
+                    children: [words, proof],
+                  ),
+          );
+        },
+      ),
+    );
+  }
+
+  /// The visitor works the product instead of looking at a picture of it.
+  Widget _try(BuildContext context, Color front) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    String money(int value) => '${fms.say('Rp', 'IDR')} ${fms.number(value)}';
+    final Map<String, int> prices = {
+      for (final FmsHeroItem item in widget.items) item.name: item.price,
+    };
+    final Map<String, int> lines = {
+      for (final MapEntry<String, int> e in _order.entries)
+        if (prices.containsKey(e.key))
+          '${e.value} ${e.key}': prices[e.key]! * e.value,
+    };
+    final int total = lines.values.fold(0, (int sum, int v) => sum + v);
+    final TextStyle ink = TextStyle(
+      color: c.onSurface,
+      fontSize: fms.text - 1,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    Widget line(String name, int value, {bool sum = false}) => SizedBox(
+      height: 26,
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: sum
+                  ? ink.copyWith(
+                      fontSize: fms.text + fms.by(2, 0),
+                      fontWeight: fms.heavy,
+                    )
+                  : ink.copyWith(color: c.onSurfaceVariant),
+            ),
+          ),
+          Text(
+            money(value),
+            style: sum
+                ? ink.copyWith(
+                    fontSize: fms.text + fms.by(2, 0),
+                    fontWeight: fms.heavy,
+                  )
+                : ink,
+          ),
+        ],
+      ),
+    );
+
+    final Widget trial = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          fms.say(
+            'Ketuk menunya, bonnya langsung tercetak',
+            'Tap an item and the receipt prints',
+          ),
+          style: TextStyle(
+            color: front,
+            fontSize: fms.text - 1,
+            fontWeight: fms.semi,
+          ),
+        ),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final FmsHeroItem item in widget.items)
+              Material(
+                color: fms.by(
+                  Color.alphaBlend(front.withValues(alpha: 0.12), c.primary),
+                  c.surface,
+                ),
+                clipBehavior: Clip.antiAlias,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(fms.buttonRadius),
+                  side: fms.corporate
+                      ? BorderSide(color: c.outlineVariant)
+                      : BorderSide.none,
+                ),
+                child: InkWell(
+                  onTap: () => setState(
+                    () => _order[item.name] = (_order[item.name] ?? 0) + 1,
+                  ),
+                  child: Container(
+                    height: fms.by(44, 38),
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    child: Center(
+                      widthFactor: 1,
+                      child: Text(
+                        item.name,
+                        style: TextStyle(
+                          color: front,
+                          fontSize: fms.by(fms.text, fms.text - 1),
+                          fontWeight: fms.by(fms.semi, FontWeight.w400),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        SizedBox(
+          height: 224,
+          child: Stack(
+            children: [
+              Positioned.fill(
+                top: fms.by(7, 3),
+                left: fms.by(18, 12),
+                right: fms.by(18, 12),
+                child: ClipRect(
+                  // The paper hangs from the slot; long orders keep rolling.
+                  child: LayoutBuilder(
+                    builder: (BuildContext context, BoxConstraints box) =>
+                        SingleChildScrollView(
+                          reverse: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(
+                              minHeight: box.maxHeight,
+                            ),
+                            child: Align(
+                              alignment: Alignment.topCenter,
+                              child: Semantics(
+                                liveRegion: true,
+                                child: ClipPath(
+                                  clipper: const _FmsTornEdge(),
+                                  child: AnimatedSize(
+                                    duration: fms.time(320),
+                                    curve: Curves.easeOut,
+                                    alignment: Alignment.bottomCenter,
+                                    child: Container(
+                                      color: c.surface,
+                                      padding: const EdgeInsets.fromLTRB(
+                                        16,
+                                        20,
+                                        16,
+                                        22,
+                                      ),
+                                      child: Column(
+                                        children: [
+                                          for (final MapEntry<String, int> e
+                                              in lines.entries)
+                                            line(e.key, e.value),
+                                          Divider(
+                                            height: 15,
+                                            thickness: fms.line,
+                                            color: c.outlineVariant,
+                                          ),
+                                          line('Total', total, sum: true),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                  ),
+                ),
+              ),
+              Container(
+                height: fms.by(14, 6),
+                decoration: BoxDecoration(
+                  color: fms.by(front, fms.edge(c)),
+                  borderRadius: BorderRadius.circular(9),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+    return fms.corporate
+        ? Container(
+            padding: EdgeInsets.all(fms.boxPad),
+            decoration: BoxDecoration(
+              color: c.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(fms.boxRadius),
+            ),
+            child: trial,
+          )
+        : trial;
+  }
+}
+
+/// Tepi bawah kertas yang disobek.
+class _FmsTornEdge extends CustomClipper<Path> {
+  const _FmsTornEdge();
+
+  @override
+  Path getClip(Size size) {
+    const int teeth = 12;
+    final double step = size.width / teeth;
+    final Path path = Path()
+      ..lineTo(size.width, 0)
+      ..lineTo(size.width, size.height - 7);
+    for (int i = teeth; i > 0; i--) {
+      path
+        ..lineTo((i - 0.5) * step, size.height)
+        ..lineTo((i - 1) * step, size.height - 7);
+    }
+    return path..close();
+  }
+
+  @override
+  bool shouldReclip(_FmsTornEdge old) => false;
+}
+
+/// Satu paket di [FmsPricing].
+@immutable
+class FmsPlan {
+  const FmsPlan({
+    required this.name,
+    required this.month,
+    required this.year,
+    required this.action,
+    this.note,
+    this.features = const [],
+    this.best = false,
+  });
+
+  final String name;
+  final String? note;
+
+  /// Harga per bulan kalau dibayar bulanan. 0 berarti gratis.
+  final int month;
+
+  /// Harga per bulan kalau dibayar setahun.
+  final int year;
+  final List<String> features;
+
+  /// Teks tombolnya.
+  final String action;
+
+  /// Paket yang disarankan. Cukup satu.
+  final bool best;
+}
+
+/// Paket berdampingan dengan pilihan bulanan atau tahunan.
+class FmsPricing extends StatefulWidget {
+  const FmsPricing({super.key, required this.plans, this.onPick});
+
+  final List<FmsPlan> plans;
+
+  /// Paket yang dipilih, dan true kalau dibayar tahunan.
+  final void Function(FmsPlan plan, bool yearly)? onPick;
+
+  @override
+  State<FmsPricing> createState() => _FmsPricingState();
+}
+
+class _FmsPricingState extends State<FmsPricing> {
+  bool _yearly = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+
+    Widget choice(String label, bool yearly) {
+      final bool on = _yearly == yearly;
+      return Semantics(
+        inMutuallyExclusiveGroup: true,
+        checked: on,
+        child: InkWell(
+          onTap: () => setState(() => _yearly = yearly),
+          borderRadius: BorderRadius.circular(fms.buttonRadius),
+          child: AnimatedContainer(
+            duration: fms.time(200),
+            height: fms.buttonHeight - fms.by(6, 8),
+            padding: EdgeInsets.symmetric(horizontal: fms.buttonPad - 5),
+            decoration: BoxDecoration(
+              color: on ? fms.by(c.onSurface, c.surface) : Colors.transparent,
+              borderRadius: BorderRadius.circular(fms.buttonRadius),
+              border: on && fms.corporate
+                  ? Border.all(color: c.outlineVariant)
+                  : null,
+            ),
+            child: Center(
+              widthFactor: 1,
+              child: Text(
+                label,
+                style: TextStyle(
+                  color: on
+                      ? fms.by(c.surface, c.onSurface)
+                      : c.onSurfaceVariant,
+                  fontSize: fms.by(fms.text, fms.text - 1),
+                  fontWeight: on ? fms.semi : fms.by(fms.semi, FontWeight.w400),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 18,
+      children: [
+        Container(
+          padding: EdgeInsets.all(fms.by(4, 3)),
+          decoration: BoxDecoration(
+            color: c.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(fms.buttonRadius + 4),
+          ),
+          child: Wrap(
+            alignment: WrapAlignment.center,
+            children: [
+              choice(fms.say('Bulanan', 'Monthly'), false),
+              choice(
+                fms.say('Tahunan, hemat 2 bulan', 'Yearly, 2 months free'),
+                true,
+              ),
+            ],
+          ),
+        ),
+        LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints box) {
+            final double gap = fms.gap;
+            final int count = widget.plans.length;
+            final bool side = box.maxWidth >= 200 * count + gap * (count - 1);
+            final List<Widget> cards = [
+              for (final FmsPlan plan in widget.plans)
+                _card(context, plan, side),
+            ];
+            return side
+                ? IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: gap,
+                      children: [
+                        for (final Widget card in cards) Expanded(child: card),
+                      ],
+                    ),
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: gap,
+                    children: cards,
+                  );
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _card(BuildContext context, FmsPlan plan, bool side) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final bool loud = plan.best && !fms.corporate;
+    final Color front = loud ? c.onPrimary : c.onSurface;
+    final Color soft = loud ? front : c.onSurfaceVariant;
+    final int value = _yearly ? plan.year : plan.month;
+    String money(int v) => '${fms.say('Rp', 'IDR')} ${fms.number(v)}';
+    final String price = value == 0 ? fms.say('Gratis', 'Free') : money(value);
+    return Container(
+      padding: EdgeInsets.all(fms.boxPad + fms.by(2, 0)),
+      decoration: BoxDecoration(
+        color: loud ? c.primary : fms.by(c.surfaceContainerHighest, c.surface),
+        borderRadius: BorderRadius.circular(fms.boxRadius),
+        border: fms.corporate
+            ? Border.all(
+                color: plan.best ? c.primary : c.outlineVariant,
+                width: plan.best ? 2 : 1,
+              )
+            : null,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            plan.name,
+            style: TextStyle(
+              color: front,
+              fontSize: fms.by(fms.text * 1.3, fms.text + 1),
+              fontWeight: fms.by(fms.heavy, fms.semi),
+            ),
+          ),
+          if (plan.note != null)
+            Text(
+              plan.note!,
+              style: TextStyle(
+                color: soft,
+                fontSize: fms.text - fms.by(1, 2),
+                height: 1.5,
+              ),
+            ),
+          const SizedBox(height: 14),
+          Semantics(
+            label: price,
+            excludeSemantics: true,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: _FmsReels(
+                price,
+                style: TextStyle(
+                  color: front,
+                  fontSize: fms.text * fms.by(1.9, 1.6),
+                  height: 1.25,
+                  letterSpacing: -0.4,
+                  fontWeight: fms.by(fms.heavy, fms.semi),
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ),
+          ),
+          Text(
+            value == 0
+                ? fms.say('Tanpa batas waktu', 'No time limit')
+                : _yearly
+                ? fms.say(
+                    'per bulan, ditagih ${money(value * 12)} setahun',
+                    'per month, ${money(value * 12)} billed yearly',
+                  )
+                : fms.say('per bulan', 'per month'),
+            style: TextStyle(color: soft, fontSize: fms.text - 2, height: 1.5),
+          ),
+          const SizedBox(height: 14),
+          for (final String feature in plan.features)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 7),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 8,
+                children: [
+                  Icon(
+                    Icons.check_rounded,
+                    size: fms.by(20, 17),
+                    color: loud ? front : fms.by(front, c.onPrimaryContainer),
+                  ),
+                  Expanded(
+                    child: Text(
+                      feature,
+                      style: TextStyle(
+                        color: front,
+                        fontSize: fms.by(fms.text, fms.text - 1),
+                        height: 1.35,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          if (side) const Spacer(),
+          const SizedBox(height: 11),
+          FilledButton(
+            onPressed: () => widget.onPick?.call(plan, _yearly),
+            style: FilledButton.styleFrom(
+              minimumSize: Size(0, fms.buttonHeight),
+              backgroundColor: loud
+                  ? c.onPrimary
+                  : plan.best
+                  ? c.primary
+                  : c.surface,
+              foregroundColor: loud
+                  ? c.primary
+                  : plan.best
+                  ? c.onPrimary
+                  : c.onSurface,
+              side: fms.corporate && !plan.best
+                  ? BorderSide(color: c.outlineVariant)
+                  : null,
+              textStyle: TextStyle(
+                fontSize: fms.by(fms.text, fms.text - 1),
+                fontWeight: fms.bold,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(fms.buttonRadius),
+              ),
+            ),
+            child: Text(plan.action, textAlign: TextAlign.center),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Teks yang angkanya berputar satu per satu ke nilai baru.
+class _FmsReels extends StatelessWidget {
+  const _FmsReels(this.text, {required this.style});
+
+  final String text;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final double height =
+        MediaQuery.textScalerOf(context).scale(style.fontSize!) * style.height!;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (int i = 0; i < text.length; i++)
+          if (int.tryParse(text[i]) case final int digit)
+            // Counted from the right, so the ones stay the ones.
+            TweenAnimationBuilder<double>(
+              key: ValueKey<int>(text.length - i),
+              tween: Tween<double>(begin: 0, end: digit.toDouble()),
+              duration: fms.time(
+                560 + (fms.lively ? (text.length - i) * 60 : 0),
+              ),
+              curve: fms.spring,
+              builder: (BuildContext context, double at, Widget? _) {
+                final int low = at.floor();
+                return ClipRect(
+                  child: SizedBox(
+                    height: height,
+                    child: Stack(
+                      children: [
+                        Text(
+                          '0',
+                          style: style.copyWith(color: Colors.transparent),
+                        ),
+                        for (final int n in [low, low + 1])
+                          Transform.translate(
+                            offset: Offset(0, (n - at) * height),
+                            child: Text('${(n + 10) % 10}', style: style),
+                          ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            )
+          else
+            Text(text[i], style: style),
+      ],
+    );
+  }
+}
+
+enum FmsDeviceKind { browser, phone, tablet }
+
+/// Bingkai browser, HP, atau tablet untuk gambar maupun layar asli.
+class FmsDevice extends StatelessWidget {
+  const FmsDevice({
+    super.key,
+    required this.child,
+    this.kind = FmsDeviceKind.phone,
+    this.url = '',
+  });
+
+  final Widget child;
+  final FmsDeviceKind kind;
+
+  /// Alamat di bilah browser.
+  final String url;
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final Widget screen = Material(
+      color: c.surface,
+      child: DefaultTextStyle.merge(
+        style: TextStyle(color: c.onSurface, fontSize: fms.text - 2),
+        child: SizedBox.expand(child: child),
+      ),
+    );
+    return AspectRatio(
+      aspectRatio: switch (kind) {
+        FmsDeviceKind.browser => 16 / 10.5,
+        FmsDeviceKind.phone => 9 / 18.6,
+        FmsDeviceKind.tablet => 4 / 3,
+      },
+      child: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints box) {
+          final double w = box.maxWidth;
+          if (kind == FmsDeviceKind.browser) {
+            final BorderRadius corner = BorderRadius.circular(fms.by(12, 8));
+            return DecoratedBox(
+              decoration: BoxDecoration(
+                color: c.surfaceContainerHighest,
+                borderRadius: corner,
+                border: Border.all(
+                  color: c.outlineVariant,
+                  width: fms.line,
+                  strokeAlign: BorderSide.strokeAlignOutside,
+                ),
+                boxShadow: fms.lift(),
+              ),
+              child: ClipRRect(
+                borderRadius: corner,
+                child: Column(
+                  children: [
+                    SizedBox(
+                      height: 34,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 13),
+                        child: Row(
+                          spacing: 6,
+                          children: [
+                            for (int i = 0; i < 3; i++)
+                              CircleAvatar(
+                                radius: 5,
+                                backgroundColor: fms.edge(c),
+                              ),
+                            const SizedBox(width: 4),
+                            Expanded(
+                              child: Container(
+                                height: 22,
+                                alignment: Alignment.centerLeft,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: c.surface,
+                                  borderRadius: BorderRadius.circular(99),
+                                ),
+                                child: Text(
+                                  url,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: c.onSurfaceVariant,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    Expanded(child: screen),
+                  ],
+                ),
+              ),
+            );
+          }
+          final bool phone = kind == FmsDeviceKind.phone;
+          final double pad = phone ? w * 0.034 : 13;
+          final double corner = phone ? w * 0.14 : 24;
+          return Container(
+            padding: EdgeInsets.all(pad),
+            decoration: BoxDecoration(
+              color: c.onSurface,
+              borderRadius: BorderRadius.circular(corner),
+              boxShadow: fms.lift(),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(corner - pad),
+              child: Stack(
+                alignment: Alignment.topCenter,
+                children: [
+                  screen,
+                  if (phone)
+                    Container(
+                      width: w * 0.34,
+                      height: w * 0.075,
+                      margin: EdgeInsets.only(top: w * 0.03),
+                      decoration: BoxDecoration(
+                        color: c.onSurface,
+                        borderRadius: BorderRadius.circular(99),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Dua bingkai bertumpuk. Ketuk yang di belakang untuk membawanya ke depan.
+class FmsDevicePair extends StatefulWidget {
+  const FmsDevicePair({super.key, required this.back, required this.front});
+
+  /// Bingkai besar, biasanya browser.
+  final FmsDevice back;
+
+  /// Bingkai kecil, biasanya HP.
+  final FmsDevice front;
+
+  @override
+  State<FmsDevicePair> createState() => _FmsDevicePairState();
+}
+
+class _FmsDevicePairState extends State<FmsDevicePair> {
+  bool _swapped = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 560),
+      child: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints box) {
+          final double wide = box.maxWidth * 0.86;
+          final double small = (box.maxWidth * 0.27).clamp(128, 200);
+          // On a narrow screen the phone is the taller one of the two.
+          final double rise =
+              math.max(0, small * 18.6 / 9 - wide * 10.5 / 16 - 30) / 2;
+          Widget device(FmsDevice child, {required bool main}) {
+            final bool behind = main != _swapped;
+            return AnimatedPositioned(
+              key: ValueKey<bool>(main),
+              duration: fms.time(520),
+              curve: fms.spring,
+              left: main ? (_swapped ? 10 : 0) : null,
+              right: main ? null : (_swapped ? 14 : 0),
+              top: main ? (_swapped ? 8 : 0) + rise : null,
+              bottom: main ? null : (_swapped ? 16 : 0),
+              width: main ? wide : small,
+              child: AnimatedScale(
+                duration: fms.time(520),
+                curve: fms.spring,
+                scale: main ? (_swapped ? 1.03 : 1) : (_swapped ? 0.93 : 1),
+                child: AnimatedRotation(
+                  duration: fms.time(520),
+                  curve: fms.spring,
+                  turns: !main && _swapped && fms.lively ? 3 / 360 : 0,
+                  child: Semantics(
+                    button: behind,
+                    hint: behind
+                        ? fms.say('Bawa ke depan', 'Bring to front')
+                        : null,
+                    child: GestureDetector(
+                      onTap: behind
+                          ? () => setState(() => _swapped = !_swapped)
+                          : null,
+                      child: AbsorbPointer(absorbing: behind, child: child),
+                    ),
+                  ),
+                ),
+              ),
+            );
+          }
+
+          final double tall = wide * 10.5 / 16;
+          final Widget big = device(widget.back, main: true);
+          final Widget little = device(widget.front, main: false);
+          return SizedBox(
+            height: math.max(tall + 30, small * 18.6 / 9),
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: _swapped ? [little, big] : [big, little],
+            ),
+          );
+        },
+      ),
+    );
+  }
 }

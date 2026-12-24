@@ -1,0 +1,15 @@
+/* names */
+.fms-bento {
+  --line: var(--fms-line, #dcdee1);
+}
+.fms-bento { --row: 112px; }
+.fms-bento article { --fill: var(--surface); padding: calc(var(--box-pad) - 2px); }
+.fms-bento article::before { box-shadow: inset 0 0 0 1px var(--line); }
+.fms-bento article[data-tone="brand"] { --fill: var(--surface); --front: var(--ink); --soft-front: var(--muted); }
+.fms-bento article[data-tone="ink"] { --fill: var(--subtle); --front: var(--ink); --soft-front: var(--muted); }
+.fms-bento h3 { font-size: calc(var(--text) - 2px); font-weight: 400; }
+.fms-bento b { font-size: min(30px, 27cqh, 100cqw / (var(--long, 8) * .58)); font-weight: var(--semi); letter-spacing: -.01em; }
+.fms-bento p { font-size: calc(var(--text) - 2px); }
+.fms-bento i { border-radius: 3px 3px 0 0; background: var(--brand); }
+.fms-bento svg { width: 16px; stroke-width: 1.9; }
+.fms-bento button { width: 34px; height: 34px; }

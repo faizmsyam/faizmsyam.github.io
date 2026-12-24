@@ -25,6 +25,7 @@
   box-shadow: 0 0 0 var(--line-w) var(--line);
   color: var(--ink);
   overflow: hidden;
+  line-height: 1.5;
 }
 /* Hidden once closed, so the color cannot shine through the rounded corners. */
 .fms-pull-drop { position: absolute; inset: 0; display: grid; place-items: center; align-content: start; background: var(--brand); color: var(--on-brand); visibility: hidden; transition: visibility 0s .4s; }
@@ -39,7 +40,7 @@
 .fms-pull header button { min-height: 44px; padding: 0 10px; border: 0; border-radius: var(--r); background: none; color: var(--tone); font: inherit; font-size: calc(var(--text) - 1px); font-weight: var(--bold); cursor: pointer; }
 .fms-pull header button:focus-visible { outline: var(--fms-ring, 3px) solid var(--tone); outline-offset: -3px; }
 .fms-pull ul { margin: 0; padding: 0 18px; list-style: none; }
-.fms-pull li { display: flex; justify-content: space-between; align-items: center; height: calc(var(--cell-h) + 8px); border-top: 1px solid var(--line); overflow: hidden; }
+.fms-pull li { display: flex; justify-content: space-between; align-items: center; box-sizing: content-box; height: calc(var(--cell-h) + 8px); border-top: 1px solid var(--line); overflow: hidden; }
 .fms-pull li b { font-weight: var(--semi); }
 .fms-pull li span { font-size: calc(var(--text) - 1px); color: var(--muted); }
 .fms-pull li.is-new { animation: fms-pull-new 1.6s ease-out; }

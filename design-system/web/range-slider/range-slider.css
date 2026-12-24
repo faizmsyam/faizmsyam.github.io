@@ -21,6 +21,7 @@
   width: min(100% - 32px, 330px);
   color: var(--ink);
   font-size: var(--text);
+  line-height: 1.5;
 }
 .fms-range > span { font-weight: var(--bold); }
 .fms-range > output { font-weight: var(--semi); font-variant-numeric: tabular-nums; }
@@ -44,5 +45,5 @@
 .fms-range input:focus-visible::-moz-range-thumb { outline: var(--ring) solid var(--tone); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
   .fms-range, .fms-range::before, .fms-range::after,
-  .fms-range *, .fms-range ::before, .fms-range ::after { transition-duration: .01ms !important; animation: none !important; }
+  .fms-range *, .fms-range ::before, .fms-range ::after { transition: none !important; animation: none !important; }
 }

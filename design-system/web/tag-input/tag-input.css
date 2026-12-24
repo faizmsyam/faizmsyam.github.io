@@ -26,6 +26,7 @@
   width: min(100% - 32px, 340px);
   color: var(--ink);
   font-size: var(--text);
+  line-height: 1.5;
 }
 .fms-tags > label:first-child, .fms-tags > span:first-child { font-weight: var(--bold); }
 .fms-tags-box {
@@ -54,5 +55,5 @@
 @keyframes fms-tags-twin { 25%, 75% { background: var(--brand); color: var(--on-brand); } 50% { transform: scale(calc(1 + .08 * var(--motion))); } }
 @media (prefers-reduced-motion: reduce) {
   .fms-tags, .fms-tags::before, .fms-tags::after,
-  .fms-tags *, .fms-tags ::before, .fms-tags ::after { transition-duration: .01ms !important; animation: none !important; }
+  .fms-tags *, .fms-tags ::before, .fms-tags ::after { transition: none !important; animation: none !important; }
 }

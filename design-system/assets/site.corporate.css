@@ -106,6 +106,27 @@
   .icons button:hover svg { transform: none; }
   .install { background: none; }
 
+  /* ---------- utilities ---------- */
+  .u-bar input { height: 40px; border: 1px solid var(--fms-edge); background: var(--fms-surface); font-size: 15px; }
+  .u-bar input:focus { border-color: var(--fms-brand-text); box-shadow: 0 0 0 1px var(--fms-brand-text); }
+  .try { margin-inline: 0; border: var(--thin); border-radius: calc(var(--fms-radius) + 2px); overflow: hidden; }
+  .try-edit { background: var(--fms-subtle); color: var(--fms-ink); border-right: var(--thin); }
+  .try-edit .code-tabs { padding: 5px 6px; background: var(--fms-surface); border-bottom: var(--thin); }
+  .try-code textarea { caret-color: var(--fms-ink); }
+  .try-code:has(:focus-visible) { box-shadow: inset 0 0 0 2px var(--fms-brand-text); }
+  .try-foot { padding-left: 18px; background: var(--fms-surface); border-top: var(--thin); }
+  .try-foot .is-bad { color: var(--fms-danger); }
+  .t-bad { text-decoration-color: var(--fms-danger); }
+  .try-view { padding: 18px; }
+  .try-stage { border-radius: var(--fms-radius); box-shadow: 0 0 0 1px var(--fms-line); }
+  .u-find { margin-inline: 0; padding-inline: 0; }
+  .u-about h4 { font-size: 16px; font-weight: 600; }
+  .u-about p { font-size: 14px; }
+  .u-names button { border-radius: 4px; font-weight: 500; }
+  .u-names button:hover { background: var(--fms-brand-soft); color: var(--fms-brand-text); }
+  .u-eg { border-radius: 4px; }
+  .u-bar-eg { height: 14px; border-radius: 2px; }
+
   .code { background: var(--fms-subtle); color: var(--fms-ink); border: var(--thin); border-radius: calc(var(--fms-radius) + 2px); }
   .code-top { border-bottom: var(--thin); background: var(--fms-surface); padding: 5px 6px; }
   .code-tabs button { min-height: 38px; padding: 0 12px; font-weight: 500; opacity: 1; color: var(--fms-muted); }

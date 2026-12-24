@@ -23,7 +23,7 @@ for (const card of document.querySelectorAll('.fms-card')) {
     button.classList.remove('is-bumped');
     void button.offsetWidth;
     button.classList.add('is-bumped');
-    button.setAttribute('aria-label', `Tambah kopi susu gula aren, sudah ${items}`);
+    button.setAttribute('aria-label', `Tambah mug keramik, sudah ${items}`);
     card.dispatchEvent(new CustomEvent('fms:add', { bubbles: true, detail: items }));
   });
 }

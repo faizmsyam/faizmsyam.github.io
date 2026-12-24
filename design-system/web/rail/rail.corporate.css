@@ -1,0 +1,14 @@
+/* names */
+.fms-rail {
+  --semi: var(--fms-semi, 500);
+  --surface: var(--fms-surface, #ffffff);
+  --line: var(--fms-line, #dcdee1);
+}
+.fms-rail { --wide: 170px; }
+.fms-rail h2 { font-size: calc(var(--text) * 1.15); font-weight: var(--semi); }
+.fms-rail li { height: 122px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); font-size: calc(var(--text) - 2px); }
+.fms-rail li:nth-child(3n + 1) { background: var(--surface); color: var(--muted); }
+.fms-rail li b, .fms-rail li:nth-child(3n + 1) b { color: var(--ink); font-size: calc(var(--text) - 1px); font-weight: var(--semi); }
+.fms-rail li i { position: static; display: block; margin: 0 0 14px; color: var(--tone); font-size: calc(var(--text) + 5px); font-weight: var(--semi); letter-spacing: 0; }
+.fms-rail nav button { width: calc(var(--btn-h) - 6px); height: calc(var(--btn-h) - 6px); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.fms-rail svg { width: 18px; stroke-width: 2; }

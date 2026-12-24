@@ -1,0 +1,3 @@
+.fms-compare > span { padding: 2px 9px; font-size: calc(var(--text) - 2px); font-weight: 400; }
+.fms-compare i { width: 2px; margin-left: -1px; }
+.fms-compare i svg { width: 36px; height: 36px; margin: -18px; padding: 8px; border-radius: var(--r); }

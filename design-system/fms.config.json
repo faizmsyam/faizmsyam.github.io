@@ -2,5 +2,6 @@
   "global": { "palette": "kunyit" },
   "corporate": { "palette": "laut" },
   "components": "all",
+  "utilities": { "syntax": "both", "prefix": "" },
   "flutterImport": "material_ui"
 }

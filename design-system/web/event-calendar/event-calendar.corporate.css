@@ -1,0 +1,18 @@
+/* names */
+.fms-agenda {
+  --rr: var(--fms-radius, 6px);
+}
+.fms-agenda h3 { font-size: calc(var(--text) + 2px); font-weight: var(--semi); }
+.fms-agenda header button { font-weight: var(--semi); }
+.fms-agenda svg { width: 18px; stroke-width: 2; }
+.fms-agenda-grid { border-radius: calc(var(--rr) + 2px); }
+.fms-agenda-grid button { height: 74px; }
+.fms-agenda-grid button > b { min-width: 23px; height: 23px; font-weight: 400; }
+.fms-agenda-grid .is-today > b { font-weight: var(--semi); }
+.fms-agenda-grid i { height: 18px; border-radius: 3px; font-size: calc(var(--text) - 4px); font-weight: var(--semi); line-height: 18px; }
+.fms-agenda-grid i.is-first { border-radius: 3px 0 0 3px; }
+.fms-agenda-grid i.is-last { border-radius: 0 3px 3px 0; }
+.fms-agenda-day h4 { font-size: calc(var(--text) - 1px); font-weight: var(--semi); }
+.fms-agenda-day li { min-height: 30px; font-size: calc(var(--text) - 1px); }
+.fms-agenda-day li::before { width: 3px; height: 17px; }
+.fms-agenda-day b { font-weight: 400; }

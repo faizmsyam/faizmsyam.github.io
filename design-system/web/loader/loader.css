@@ -7,6 +7,7 @@
   grid-template-columns: repeat(5, 1fr);
   gap: 5px;
   width: 96px;
+  line-height: 1.5;
 }
 .fms-load-dots i { aspect-ratio: 1; border-radius: max(2px, min(50%, var(--r) * .5)); background: var(--brand); transform: scale(.28); }
 .fms-load-bars {
@@ -16,6 +17,7 @@
   align-items: center;
   gap: 7px;
   height: 62px;
+  line-height: 1.5;
 }
 .fms-load-bars i { width: 12px; height: 100%; border-radius: min(6px, var(--r)); background: var(--brand); transform: scaleY(.25); animation: fms-load-bar 1s infinite cubic-bezier(.4, 0, .3, 1); }
 .fms-load-bars i:nth-child(2) { animation-delay: .12s; }
@@ -29,6 +31,7 @@
   width: 62px;
   height: 62px;
   animation: fms-load-spin 1.6s infinite cubic-bezier(.6, 0, .3, 1);
+  line-height: 1.5;
 }
 .fms-load-orbit i { position: absolute; inset: 0 auto auto 0; width: 28px; height: 28px; border-radius: max(4px, min(14px, var(--r))); background: var(--brand); animation: fms-load-swap 1.6s infinite cubic-bezier(.6, 0, .3, 1); }
 .fms-load-orbit i + i { inset: auto 0 0 auto; background: var(--ink); }

@@ -1,0 +1,9 @@
+<figure class="fms-code">
+  <figcaption>bayar.js</figcaption>
+  <pre tabindex="0"><code data-lang="js">// Kembalian tidak boleh minus.
+export function kembalian(total, uang) {
+  if (uang &lt; total) throw new Error('Uang kurang');
+- return uang - total;
++ return Math.round(uang - total);
+}</code></pre>
+</figure>

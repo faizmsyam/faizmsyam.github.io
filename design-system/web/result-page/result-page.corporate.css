@@ -1,0 +1,13 @@
+/* names */
+.fms-result {
+  --soft: var(--fms-brand-soft, #e5efff);
+  --semi: var(--fms-semi, 500);
+}
+.fms-result-art { width: min(100%, 210px); stroke-width: 9; stroke: var(--muted); margin-bottom: 10px; }
+.fms-result-art .is-thin { stroke-width: 5; }
+.fms-result-art .is-fill { fill: var(--soft); }
+.fms-result-art .is-ink { fill: var(--muted); }
+.fms-result h2 { font-size: calc(var(--text) + 5px); font-weight: var(--semi); letter-spacing: -.01em; }
+.fms-result p { font-size: calc(var(--text) - 1px); }
+.fms-result footer { margin-top: 16px; }
+.fms-result :is(a, button) { font-weight: var(--semi); }

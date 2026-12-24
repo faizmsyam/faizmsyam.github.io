@@ -1,0 +1,8 @@
+/* names */
+.fms-split {
+  --semi: var(--fms-semi, 500);
+}
+.fms-split svg { width: 16px; }
+.fms-split li button { padding-block: 7px; }
+.fms-split li button::before { width: 7px; height: 12px; border-width: 0 2px 2px 0; }
+.fms-split b { font-weight: var(--semi); }

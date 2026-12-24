@@ -21,6 +21,7 @@
   color: var(--ink);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+  line-height: 1.5;
 }
 .fms-switch span { flex: 1; font-weight: var(--bold); line-height: 1.35; }
 .fms-switch small { display: block; font-size: calc(var(--text) - 2px); font-weight: 500; color: var(--muted); }

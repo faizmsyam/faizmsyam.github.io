@@ -42,6 +42,7 @@
   white-space: nowrap;
   cursor: pointer;
   transition: transform var(--dur) var(--spring), opacity .2s;
+  line-height: 1.5;
 }
 .fms-button[data-size="small"] { min-height: calc(var(--btn-h) - 10px); padding: 0 calc(var(--btn-pad) - 6px); font-size: calc(var(--text) - 2px); }
 .fms-button[data-size="large"] { min-height: calc(var(--btn-h) + 8px); padding: 0 calc(var(--btn-pad) + 6px); font-size: calc(var(--text) + 1px); }

@@ -28,6 +28,7 @@
   font-weight: var(--bold);
   font-variant-numeric: tabular-nums;
   cursor: pointer;
+  line-height: 1.5;
 }
 .fms-like:focus-visible { outline: var(--fms-ring, 3px) solid var(--tone); outline-offset: 3px; }
 .fms-like-heart { position: relative; display: grid; place-items: center; width: 34px; height: 34px; }

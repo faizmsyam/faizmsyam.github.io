@@ -18,6 +18,7 @@
   background: var(--surface);
   color: var(--ink);
   outline-offset: -3px;
+  line-height: 1.5;
 }
 .fms-screen header { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; height: 124px; margin-bottom: -68px; pointer-events: none; }
 .fms-screen header::before { content: ""; position: absolute; inset: 0; height: calc(124px - 68px * var(--p)); background: var(--brand); border-radius: 0 0 calc(var(--r) * 1.5 * (1 - var(--p))) calc(var(--r) * 1.5 * (1 - var(--p))); }

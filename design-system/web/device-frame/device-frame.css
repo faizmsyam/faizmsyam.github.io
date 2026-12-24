@@ -1,0 +1,69 @@
+.fms-device {
+  --brand: var(--fms-brand, #ffb800);
+  --on-brand: var(--fms-on-brand, #2f1c00);
+  --tone: var(--fms-brand-text, #875f00);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --subtle: var(--fms-subtle, #f9f6f0);
+  --surface: var(--fms-surface, #ffffff);
+  --line: var(--fms-line, #e3ddd3);
+  --r: var(--fms-radius, 14px);
+  --text: var(--fms-text, 16px);
+  --heavy: var(--fms-heavy, 800);
+  --bold: var(--fms-bold, 700);
+  --field-edge: var(--fms-edge, #8e8575);
+  --line-w: var(--fms-line-w, 2px);
+  --shadow: var(--fms-shadow, 0 18px 40px rgb(0 0 0 / .16));
+  --ring: var(--fms-ring, 3px);
+  --shell: var(--ink);
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  color: var(--ink);
+  font-size: calc(var(--text) - 2px);
+  text-align: left;
+  line-height: 1.5;
+}
+/* One content box in each frame: text, a picture, a video, or an iframe. --top, --side and --foot are the shell around it. */
+.fms-device > :not(button) { position: absolute; left: var(--side); top: var(--top); display: block; box-sizing: border-box; width: calc(100% - var(--side) * 2); height: calc(100% - var(--top) - var(--foot)); max-width: none; margin: 0; padding: 16px; overflow: auto; background: var(--surface); }
+.fms-device > :is(img, video, iframe) { padding: 0; border: 0; object-fit: cover; object-position: top; }
+.fms-device[data-kind="browser"] { --top: 34px; --side: 0px; --foot: 0px; aspect-ratio: 16 / 10.5; overflow: hidden; border-radius: 12px; background: var(--subtle); box-shadow: 0 0 0 var(--line-w) var(--line), var(--shadow); }
+.fms-device[data-kind="browser"]::before { content: ""; position: absolute; left: 13px; top: 12px; width: 10px; height: 10px; border-radius: 50%; background: var(--field-edge); box-shadow: 16px 0 0 var(--field-edge), 32px 0 0 var(--field-edge); }
+.fms-device[data-kind="browser"]::after { content: attr(data-url); position: absolute; left: 72px; right: 14px; top: 6px; height: 22px; padding: 0 12px; overflow: hidden; border-radius: 99px; background: var(--surface); color: var(--muted); font-size: 12px; line-height: 22px; text-overflow: ellipsis; white-space: nowrap; }
+.fms-device[data-kind="hp"] { --top: 8px; --side: 8px; --foot: 8px; aspect-ratio: 9 / 18.6; max-width: 280px; border-radius: 34px; background: var(--shell); box-shadow: var(--shadow); }
+.fms-device[data-kind="hp"] > :not(button) { border-radius: 26px; padding-top: 38px; }
+.fms-device[data-kind="hp"]::after { content: ""; position: absolute; left: 50%; top: 16px; width: 34%; height: 15px; margin-left: -17%; border-radius: 99px; background: var(--shell); }
+.fms-device[data-kind="tablet"] { --top: 13px; --side: 13px; --foot: 13px; aspect-ratio: 4 / 3; border-radius: 24px; background: var(--shell); box-shadow: var(--shadow); }
+.fms-device[data-kind="tablet"] > :not(button) { border-radius: 12px; }
+.fms-device h3 { margin: 0; font-size: calc(var(--text) + 4px); font-weight: var(--heavy); line-height: 1.25; }
+.fms-device p { margin: 2px 0 12px; color: var(--muted); }
+.fms-device ul { margin: 0; padding: 0; list-style: none; }
+.fms-device li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+.fms-device li b { font-weight: var(--bold); }
+.fms-device strong { display: block; margin-top: 12px; padding: 10px 12px; border-radius: var(--r); background: var(--brand); color: var(--on-brand); font-weight: var(--bold); }
+/* A pair overlaps. Pressing the one behind brings it to the front. */
+.fms-devices { display: grid; box-sizing: border-box; width: min(100%, 560px); margin: 0 auto; padding: 6px 4px; }
+.fms-devices > * { grid-area: 1 / 1; }
+.fms-devices > :first-child { align-self: center; width: 86%; margin-bottom: 26px; }
+.fms-devices > :last-child { place-self: end; width: max(27%, 128px); }
+.fms-device > button { position: absolute; z-index: 1; inset: 0; width: 100%; padding: 0; border: 0; border-radius: inherit; background: none; cursor: pointer; }
+.fms-devices > .is-front { z-index: 1; }
+.fms-devices > * { transition: transform var(--fms-dur, 675ms) var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1)); }
+.fms-devices > :first-child.is-front { transform: translate(2%, 3%) scale(1.03); }
+.fms-devices > :last-child.is-behind { transform: translate(-6%, -7%) rotate(calc(3deg * var(--fms-motion, 1))) scale(.93); }
+.fms-devices > .is-swapping { animation: fms-device-swap .5s; }
+.fms-device > button:focus-visible { outline: var(--ring) solid var(--tone); outline-offset: 3px; }
+.fms-device:has(> button:focus-visible) { overflow: visible; }
+.fms-devices .fms-device[data-kind="hp"] { font-size: 11px; border-radius: 24px; padding: 6px; }
+.fms-devices .fms-device[data-kind="hp"] > :not(button) { padding: 30px 10px 10px; border-radius: 18px; }
+.fms-devices .fms-device[data-kind="hp"]::after { top: 12px; height: 11px; }
+.fms-devices .fms-device[data-kind="hp"] h3 { font-size: 15px; }
+.fms-devices .fms-device[data-kind="hp"] li { padding: 6px 0; }
+.fms-devices .fms-device[data-kind="hp"] strong { padding: 8px; }
+@keyframes fms-device-swap { 45% { translate: calc(var(--away) * 14%) 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .fms-device, .fms-device::before, .fms-device::after,
+  .fms-device *, .fms-device ::before, .fms-device ::after { transition: none !important; animation: none !important; }
+}

@@ -1,7 +1,7 @@
 {
   "name": "fms-design-system",
-  "version": "2.0.0-beta.2",
-  "description": "80 komponen interaktif untuk Web dan Flutter dalam dua gaya, dari FMS Projects.",
+  "version": "2.0.0",
+  "description": "147 komponen interaktif untuk Web dan Flutter dalam dua gaya, dari FMS Projects.",
   "license": "MIT",
   "author": "FMS Projects",
   "style": "dist/fms.css",

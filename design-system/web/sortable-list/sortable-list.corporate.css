@@ -1,0 +1,13 @@
+/* names */
+.fms-sort {
+  --rx: var(--fms-box-radius, calc(var(--fms-radius, 6px) * 1.5));
+}
+.fms-sort { gap: 0; border-radius: var(--rx); box-shadow: 0 0 0 1px var(--line); }
+.fms-sort li { min-height: var(--cell-h); padding: 0 4px 0 12px; border-radius: 0; background: var(--surface); font-size: calc(var(--text) - 1px); font-weight: 400; }
+.fms-sort li:not(:first-of-type) { box-shadow: 0 -1px 0 var(--line); }
+.fms-sort li:first-of-type { border-radius: var(--rx) var(--rx) 0 0; }
+.fms-sort li:last-of-type { border-radius: 0 0 var(--rx) var(--rx); }
+.fms-sort li::before { color: var(--muted); font-weight: 400; }
+.fms-sort li.is-held { border-radius: var(--r); }
+.fms-sort button { width: 38px; height: 38px; }
+.fms-sort svg { width: 19px; }

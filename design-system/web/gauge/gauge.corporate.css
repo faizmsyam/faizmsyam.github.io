@@ -1,0 +1,9 @@
+/* names */
+.fms-gauge {
+  --semi: var(--fms-semi, 500);
+}
+.fms-gauge { width: min(100% - 32px, 230px); }
+.fms-gauge path { stroke-width: 9; stroke-linecap: butt; }
+.fms-gauge b { font-size: calc(var(--text) * 1.8); font-weight: var(--semi); letter-spacing: -.01em; }
+.fms-gauge p { font-size: calc(var(--text) - 1px); }
+.fms-gauge p strong { font-weight: var(--semi); }

@@ -20,6 +20,7 @@
   color: var(--ink);
   user-select: none;
   -webkit-user-select: none;
+  line-height: 1.5;
 }
 .fms-count button { display: grid; place-items: center; width: calc(var(--btn-h) + 8px); height: calc(var(--btn-h) + 8px); padding: 0; border: 0; border-radius: var(--r); background: var(--surface); color: inherit; cursor: pointer; touch-action: manipulation; transition: transform var(--dur) var(--spring), opacity .2s; }
 .fms-count button[data-step="1"] { background: var(--brand); color: var(--on-brand); }

@@ -1,0 +1,9 @@
+/* names */
+.fms-qr {
+  --semi: var(--fms-semi, 500);
+}
+.fms-qr { width: min(100% - 32px, 210px); gap: 6px; }
+.fms-qr output { border-radius: var(--rx); }
+.fms-qr rect { transition: none; }
+.fms-qr label { font-size: calc(var(--text) - 1px); font-weight: var(--semi); }
+.fms-qr button { font-size: calc(var(--text) - 1px); font-weight: var(--semi); }

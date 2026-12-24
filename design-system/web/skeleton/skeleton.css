@@ -16,6 +16,7 @@
   --btn-pad: var(--fms-button-pad, 22px);
   width: min(100% - 32px, 330px);
   color: var(--ink);
+  line-height: 1.5;
 }
 .fms-skel-row { display: flex; align-items: center; gap: 14px; }
 .fms-skel-face { flex: none; display: grid; place-items: center; width: 54px; height: 54px; border-radius: max(8px, min(27px, var(--r) * 1.4)); background: var(--soft); color: var(--tone); font-weight: var(--heavy); }

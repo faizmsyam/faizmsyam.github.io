@@ -21,6 +21,7 @@
   --rx: var(--fms-box-radius, calc(var(--fms-radius, 14px) * 1.5));
   width: min(100% - 48px, 300px);
   color: var(--ink);
+  line-height: 1.5;
 }
 .fms-stack-cards { position: relative; height: 156px; margin-bottom: 38px; }
 .fms-stack article {
@@ -45,7 +46,7 @@
 .fms-stack article.is-thrown { transition: transform .3s ease-in, opacity .3s; opacity: 0; z-index: 10; }
 .fms-stack article::after { content: attr(data-word); position: absolute; right: 18px; top: 18px; padding: 3px 11px; border-radius: 9px; background: var(--c, transparent); color: var(--surface); font-weight: var(--heavy); opacity: var(--o, 0); }
 .fms-stack small { font-size: calc(var(--text) - 1px); font-weight: var(--bold); color: var(--tone); }
-.fms-stack h3 { margin: 4px 0; font-size: calc(var(--text) + 8px); letter-spacing: -.02em; }
+.fms-stack h3 { margin: 4px 0; font-size: calc(var(--text) + 8px); font-weight: 700; line-height: 1.5; letter-spacing: -.02em; }
 .fms-stack p { margin: 0; color: var(--muted); }
 .fms-stack-actions { display: flex; justify-content: center; gap: 18px; }
 .fms-stack button { display: grid; place-items: center; width: calc(var(--btn-h) + 12px); height: calc(var(--btn-h) + 12px); padding: 0; border: 0; border-radius: calc(var(--r) * 1.4); background: var(--bad); color: var(--surface); cursor: pointer; transition: transform var(--dur) var(--spring); }

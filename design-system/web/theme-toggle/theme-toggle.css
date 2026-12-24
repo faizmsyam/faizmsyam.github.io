@@ -1,0 +1,35 @@
+.fms-mode {
+  --tone: var(--fms-brand-text, #875f00);
+  --muted: var(--fms-muted, #695f4e);
+  --subtle: var(--fms-subtle, #f9f6f0);
+  --line: var(--fms-line, #e3ddd3);
+  --r: var(--fms-button-radius, var(--fms-radius, 14px));
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  --btn-h: var(--fms-button-h, 48px);
+  --line-w: var(--fms-line-w, 2px);
+  --pick: var(--fms-pick, var(--fms-brand, #ffb800));
+  --on-pick: var(--fms-on-pick, var(--fms-on-brand, #2f1c00));
+  --motion: var(--fms-motion, 1);
+  --ring: var(--fms-ring, 3px);
+  position: relative;
+  display: inline-flex;
+  width: fit-content;
+  padding: 4px;
+  border-radius: calc(var(--r) + 4px);
+  background: var(--subtle);
+  box-shadow: inset 0 0 0 var(--line-w) var(--line);
+  color: var(--muted);
+  line-height: 1.5;
+}
+.fms-mode::before { content: ""; position: absolute; left: 4px; top: 4px; width: calc(var(--btn-h) - 4px); height: calc(var(--btn-h) - 6px); border-radius: var(--r); background: var(--pick); transform: translateX(calc(100% * var(--at, 0))); transition: transform var(--dur) var(--spring); }
+.fms-mode button { position: relative; display: grid; place-items: center; width: calc(var(--btn-h) - 4px); height: calc(var(--btn-h) - 6px); padding: 0; border: 0; border-radius: var(--r); background: none; color: inherit; cursor: pointer; transition: color .2s; }
+.fms-mode button[aria-checked="true"] { color: var(--on-pick); }
+.fms-mode button:focus-visible { outline: var(--ring) solid var(--tone); outline-offset: 3px; }
+.fms-mode svg { width: 21px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: rotate var(--dur) var(--spring), scale var(--dur) var(--spring); }
+.fms-mode [aria-checked="true"] svg { rotate: calc(360deg * var(--motion)); }
+.fms-mode [value="system"][aria-checked="true"] svg { rotate: none; scale: calc(1 + .08 * var(--motion)); }
+@media (prefers-reduced-motion: reduce) {
+  .fms-mode, .fms-mode::before, .fms-mode::after,
+  .fms-mode *, .fms-mode ::before, .fms-mode ::after { transition: none !important; animation: none !important; }
+}

@@ -1,0 +1,9 @@
+/* names */
+.fms-device {
+  --semi: var(--fms-semi, 500);
+  --soft: var(--fms-brand-soft, #e5efff);
+}
+.fms-device[data-kind="browser"] { border-radius: 8px; }
+.fms-device h3 { font-size: calc(var(--text) + 1px); font-weight: var(--semi); }
+.fms-device li b { font-weight: var(--semi); }
+.fms-device strong { background: var(--soft); color: var(--tone); font-weight: var(--semi); }

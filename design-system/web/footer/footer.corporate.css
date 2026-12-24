@@ -1,0 +1,16 @@
+/* names */
+.fms-footer {
+  --line: var(--fms-line, #dcdee1);
+  --subtle: var(--fms-subtle, #f5f6f8);
+  --semi: var(--fms-semi, 500);
+  --muted: var(--fms-muted, #5d6165);
+  --tone: var(--fms-brand-text, #1b4b91);
+}
+.fms-footer { border-top: 1px solid var(--line); background: var(--subtle); color: var(--ink); }
+.fms-footer b { font-size: calc(var(--text) + 3px); font-weight: var(--semi); letter-spacing: -.01em; }
+.fms-footer b i { color: inherit; }
+.fms-footer h3 { font-size: calc(var(--text) - 1px); font-weight: var(--semi); }
+.fms-footer p, .fms-footer a { color: var(--muted); }
+.fms-footer a:hover { color: var(--ink); }
+.fms-footer a:focus-visible { outline-color: var(--tone); }
+.fms-footer > p { border-top-color: var(--line); }

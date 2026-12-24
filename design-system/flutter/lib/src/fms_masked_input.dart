@@ -145,9 +145,7 @@ class _FmsMaskedFieldState extends State<FmsMaskedField> {
                     Icons.check_circle_rounded,
                     key: const ValueKey<bool>(true),
                     size: 20,
-                    color: c.brightness == Brightness.dark
-                        ? const Color(0xFF5BD08D)
-                        : const Color(0xFF16794A),
+                    color: FmsTone.ok.of(c),
                     semanticLabel: _fms.say('Lengkap', 'Complete'),
                   )
                 : Text(

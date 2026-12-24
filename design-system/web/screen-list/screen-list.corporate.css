@@ -1,0 +1,23 @@
+/* names */
+.fms-people {
+  --field-h: var(--fms-field-h, 40px);
+  --rx: var(--fms-box-radius, calc(var(--fms-radius, 6px) * 1.5));
+}
+.fms-people h1 { font-size: calc(var(--text) * 1.3); font-weight: var(--semi); letter-spacing: -.01em; }
+.fms-people button { font-size: calc(var(--text) - 1px); font-weight: var(--semi); }
+.fms-people [data-add] { min-height: calc(var(--btn-h) - 4px); }
+.fms-people input[type="search"] { height: var(--field-h); font-size: calc(var(--text) - 1px); }
+.fms-people [role="group"] button { min-height: calc(var(--chip-h) - 2px); padding: 0 11px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); font-size: calc(var(--text) - 2px); font-weight: 400; }
+.fms-people [role="group"] [aria-pressed="true"] { background: var(--soft); box-shadow: inset 0 0 0 1px var(--tone); color: var(--tone); font-weight: var(--semi); }
+.fms-people li button { min-height: calc(var(--cell-h) + 12px); padding: 6px 8px; font-weight: 400; }
+.fms-people li b { font-size: calc(var(--text) - 1px); font-weight: var(--semi); }
+.fms-people-face, .fms-people-face[data-n] { width: 36px; height: 36px; background: var(--soft); color: var(--tone); font-size: calc(var(--text) - 2px); font-weight: var(--semi); }
+.fms-people article .fms-people-face { width: 56px; height: 56px; font-size: calc(var(--text) * 1.25); }
+.fms-people h2 { font-size: calc(var(--text) * 1.25); font-weight: var(--semi); }
+.fms-people article > small { font-size: calc(var(--text) - 1px); }
+.fms-people dl { gap: 0; border-radius: var(--rx); box-shadow: inset 0 0 0 1px var(--line); }
+.fms-people dl > div { border-radius: 0; background: none; }
+.fms-people dl > div + div { box-shadow: -1px 0 0 var(--line); }
+.fms-people dd, .fms-people h3 { font-size: calc(var(--text) - 1px); font-weight: var(--semi); }
+.fms-people ol li { padding: 8px 0; font-size: calc(var(--text) - 1px); }
+.fms-people article > a { font-size: calc(var(--text) - 1px); font-weight: var(--semi); }

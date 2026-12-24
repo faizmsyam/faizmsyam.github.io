@@ -1,0 +1,42 @@
+.fms-masonry {
+  --tone: var(--fms-brand-text, #875f00);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --subtle: var(--fms-subtle, #f9f6f0);
+  --r: var(--fms-button-radius, var(--fms-radius, 14px));
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  --text: var(--fms-text, 16px);
+  --bold: var(--fms-bold, 700);
+  --box-pad: var(--fms-box-pad, 18px);
+  --gap: var(--fms-gap, 10px);
+  --rx: var(--fms-box-radius, calc(var(--fms-radius, 14px) * 1.5));
+  --ring: var(--fms-ring, 3px);
+  --min: 210px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  columns: var(--min);
+  column-gap: var(--gap);
+  color: var(--ink);
+  font-size: var(--text);
+  text-align: left;
+  list-style: none;
+  line-height: 1.5;
+}
+.fms-masonry > li { box-sizing: border-box; margin: 0 0 var(--gap); padding: var(--box-pad); break-inside: avoid; border-radius: var(--rx); background: var(--subtle); }
+/* With the script each card goes to the shortest column, so the order still reads left to right. */
+.fms-masonry.is-laid { position: relative; columns: auto; transition: height .3s; }
+.fms-masonry.is-laid > li { position: absolute; left: 0; top: 0; margin: 0; }
+.fms-masonry.is-gliding { overflow-x: clip; }
+.fms-masonry.is-gliding > li { transition: transform calc(var(--dur) * .85) var(--spring); }
+.fms-masonry b { display: block; margin: 0 0 4px; font-weight: var(--bold); }
+.fms-masonry p { margin: 0; color: var(--muted); text-wrap: pretty; }
+.fms-masonry p.is-cut { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
+.fms-masonry button { min-height: 32px; margin: 6px 0 -6px -8px; padding: 0 8px; border: 0; border-radius: var(--r); background: none; color: var(--tone); font: inherit; font-size: calc(var(--text) - 1px); font-weight: var(--bold); cursor: pointer; }
+.fms-masonry button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.fms-masonry button:focus-visible { outline: var(--ring) solid var(--tone); outline-offset: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .fms-masonry, .fms-masonry::before, .fms-masonry::after,
+  .fms-masonry *, .fms-masonry ::before, .fms-masonry ::after { transition: none !important; animation: none !important; }
+}

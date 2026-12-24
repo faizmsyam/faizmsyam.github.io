@@ -24,6 +24,7 @@
   border-radius: calc(var(--r) * 1.4 + 8px);
   background: var(--surface);
   box-shadow: 0 0 0 var(--line-w) var(--line);
+  line-height: 1.5;
 }
 .fms-nav a {
   position: relative;

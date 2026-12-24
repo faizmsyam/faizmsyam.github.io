@@ -18,6 +18,7 @@
   width: 290px;
   height: 460px;
   color: var(--ink);
+  line-height: 1.5;
 }
 .fms-printer { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; height: 84px; padding: 0 18px; border-radius: calc(var(--r) * 1.5); background: var(--ink); }
 .fms-printer::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 9px; height: 7px; border-radius: 4px; background: color-mix(in oklab, var(--surface) 28%, var(--ink)); }
@@ -47,6 +48,7 @@
 .fms-paper dl { margin: 12px 0; padding: 10px 0; border: dashed #b9b2aa; border-width: 1.5px 0; }
 .fms-paper dl + dl { margin-top: -12px; border-top-width: 0; }
 .fms-paper dl div { display: flex; justify-content: space-between; gap: 10px; text-align: left; }
+.fms-paper dt { font-weight: inherit; }
 .fms-paper dd { margin: 0; white-space: nowrap; }
 .fms-paper .fms-receipt-total { margin: 6px 0; font-weight: var(--bold); font-size: var(--text); }
 @keyframes fms-receipt-blink { to { opacity: .2; } }

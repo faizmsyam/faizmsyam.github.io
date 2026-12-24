@@ -1,0 +1,8 @@
+.fms-navbar { padding-left: 16px; border-radius: calc(var(--r) + 2px); }
+.fms-navbar > a:first-child { font-size: calc(var(--text) + 1px); font-weight: var(--semi); }
+.fms-navbar svg { width: 21px; stroke-width: 1.8; }
+.fms-navbar nav > ul > li > :first-child { padding: 0 11px; font-weight: 400; }
+.fms-navbar nav button::after { width: 6px; height: 6px; border-width: 0 1.5px 1.5px 0; }
+.fms-navbar [aria-current="page"], .fms-navbar b { font-weight: var(--semi); }
+.fms-navbar :is(li li, .fms-navbar-panel li) a { padding: 9px 11px; }
+.fms-navbar-burger i { height: 2px; }

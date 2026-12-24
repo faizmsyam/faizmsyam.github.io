@@ -1,0 +1,13 @@
+/* names */
+.fms-donut {
+  --semi: var(--fms-semi, 500);
+}
+.fms-donut { --c2: color-mix(in oklab, var(--brand) 62%, var(--surface)); --c3: color-mix(in oklab, var(--brand) 32%, var(--surface)); --c5: color-mix(in oklab, var(--ink) 75%, var(--surface)); grid-template-columns: 148px minmax(150px, 1fr); }
+.fms-donut-ring { width: 148px; }
+.fms-donut figcaption { font-size: var(--text); font-weight: var(--semi); }
+.fms-donut circle { stroke-width: 11; }
+.fms-donut circle.is-on { stroke-width: calc(11px + 4px * var(--motion)); }
+.fms-donut-ring b { font-size: calc(var(--text) + 8px); font-weight: var(--semi); }
+.fms-donut li button { font-size: calc(var(--text) - 1px); }
+.fms-donut li i { width: 10px; height: 10px; border-radius: 2px; }
+.fms-donut li b { font-weight: var(--semi); }

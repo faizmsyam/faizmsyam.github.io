@@ -1,0 +1,10 @@
+/* names */
+.fms-face {
+  --semi: var(--fms-semi, 500);
+}
+.fms-face { --size: 38px; border-radius: 50%; font-weight: var(--semi); }
+.fms-face[data-size="s"] { --size: 28px; }
+.fms-face[data-size="l"] { --size: 54px; }
+.fms-face[data-status]::after { right: -1px; bottom: -1px; width: max(10px, calc(var(--size) * .22)); height: max(10px, calc(var(--size) * .22)); border-width: 2px; box-shadow: 0 0 0 2px var(--surface); }
+.fms-face-row { gap: 10px; }
+.fms-face-row b { font-weight: var(--fms-semi, 500); }

@@ -1,0 +1,7 @@
+/* names */
+.fms-key {
+  --subtle: var(--fms-subtle, #f5f6f8);
+  --semi: var(--fms-semi, 500);
+}
+.fms-keys { gap: 9px; }
+.fms-key { min-width: 25px; height: 25px; padding: 0 7px; border-radius: max(3px, min(var(--rs), 8px)); background: var(--subtle); font-size: calc(var(--text) - 3px); font-weight: var(--semi); }

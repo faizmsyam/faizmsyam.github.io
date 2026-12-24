@@ -1,0 +1,63 @@
+.fms-crumbs {
+  --tone: var(--fms-brand-text, #875f00);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --subtle: var(--fms-subtle, #f9f6f0);
+  --surface: var(--fms-surface, #ffffff);
+  --line: var(--fms-line, #e3ddd3);
+  --rb: var(--fms-button-radius, var(--fms-radius, 14px));
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  --text: var(--fms-text, 16px);
+  --heavy: var(--fms-heavy, 800);
+  --bold: var(--fms-bold, 700);
+  --semi: var(--fms-semi, 600);
+  --btn-h: var(--fms-button-h, 48px);
+  --line-w: var(--fms-line-w, 2px);
+  --shadow: var(--fms-shadow, 0 18px 40px rgb(0 0 0 / .16));
+  --motion: var(--fms-motion, 1);
+  --rx: var(--fms-box-radius, calc(var(--fms-radius, 14px) * 1.5));
+  --ring: var(--fms-ring, 3px);
+  position: relative;
+  width: min(100% - 24px, 520px);
+  color: var(--ink);
+  font-size: var(--text);
+  line-height: 1.5;
+}
+.fms-crumbs ol { display: flex; align-items: center; margin: 0; padding: 0; list-style: none; }
+.fms-crumbs li { display: flex; align-items: center; flex: none; }
+.fms-crumbs li[hidden] { display: none; }
+.fms-crumbs li:not(:last-child)::after { content: ""; box-sizing: content-box; width: 7px; height: 7px; margin: 0 8px 0 4px; border: solid var(--muted); border-width: 2px 2px 0 0; rotate: 45deg; }
+.fms-crumbs a, .fms-crumbs button { display: inline-flex; align-items: center; min-height: 34px; padding: 0 8px; border: 0; border-radius: var(--rb); background: none; color: var(--muted); font: inherit; font-weight: var(--semi); text-decoration: none; white-space: nowrap; cursor: pointer; transition: background .15s, color .15s; }
+.fms-crumbs a:hover, .fms-crumbs button:hover { background: var(--subtle); color: var(--ink); }
+.fms-crumbs a:focus-visible, .fms-crumbs button:focus-visible { outline: var(--ring) solid var(--tone); outline-offset: 0; }
+.fms-crumbs [aria-current] { flex: 0 1 auto; min-width: 0; padding: 0 8px; font-weight: var(--bold); }
+.fms-crumbs [aria-current] span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fms-crumbs button { letter-spacing: 1px; font-weight: var(--heavy); }
+.fms-crumbs-more { position: relative; }
+.fms-crumbs ul {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 6px);
+  left: 0;
+  box-sizing: border-box;
+  border-radius: var(--rx);
+  background: var(--surface);
+  box-shadow: 0 0 0 var(--line-w) var(--line), var(--shadow);
+  outline: 0;
+  visibility: hidden;
+  opacity: 0;
+  transform: scaleY(calc(1 - .4 * var(--motion))) translateY(-4px);
+  transform-origin: 50% 0;
+  transition: transform .16s ease-in, opacity .14s, visibility 0s .16s;
+}
+.fms-crumbs.is-open ul { visibility: visible; opacity: 1; transform: none; transition: transform var(--dur) var(--spring), opacity .14s; }
+.fms-crumbs.is-up ul { top: auto; bottom: calc(100% + 6px); transform-origin: 50% 100%; }
+.fms-crumbs ul { left: 40px; min-width: 170px; margin: 0; padding: 6px; list-style: none; }
+.fms-crumbs ul li { display: block; }
+.fms-crumbs ul li::after { display: none; }
+.fms-crumbs ul a { display: flex; min-height: calc(var(--btn-h) - 8px); padding: 0 10px; color: var(--ink); }
+@media (prefers-reduced-motion: reduce) {
+  .fms-crumbs, .fms-crumbs::before, .fms-crumbs::after,
+  .fms-crumbs *, .fms-crumbs ::before, .fms-crumbs ::after { transition: none !important; animation: none !important; }
+}

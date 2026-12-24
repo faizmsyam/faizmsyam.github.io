@@ -1,0 +1,99 @@
+.fms-page-form {
+  --brand: var(--fms-brand, #ffb800);
+  --on-brand: var(--fms-on-brand, #2f1c00);
+  --tone: var(--fms-brand-text, #875f00);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --subtle: var(--fms-subtle, #f9f6f0);
+  --surface: var(--fms-surface, #ffffff);
+  --line: var(--fms-line, #e3ddd3);
+  --ok: var(--fms-success, #16794a);
+  --bad: var(--fms-danger, #c8232c);
+  --r: var(--fms-field-radius, var(--fms-radius, 14px));
+  --rb: var(--fms-button-radius, var(--fms-radius, 14px));
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  --text: var(--fms-text, 16px);
+  --heavy: var(--fms-heavy, 800);
+  --bold: var(--fms-bold, 700);
+  --semi: var(--fms-semi, 600);
+  --btn-h: var(--fms-button-h, 48px);
+  --btn-pad: var(--fms-button-pad, 22px);
+  --field-h: var(--fms-field-h, 56px);
+  --field-pad: var(--fms-field-pad, 17px);
+  --bg: var(--fms-field, var(--fms-subtle, #f9f6f0));
+  --edge: var(--fms-field-line, transparent);
+  --focus: var(--fms-focus, var(--fms-ink, #241a07));
+  --check: var(--fms-check, 28px);
+  --line-w: var(--fms-line-w, 2px);
+  --motion: var(--fms-motion, 1);
+  --rx: var(--fms-box-radius, calc(var(--fms-radius, 14px) * 1.5));
+  --ring: var(--fms-ring, 3px);
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--text);
+  text-align: left;
+  container: fms-page-form / inline-size;
+  line-height: 1.5;
+}
+.fms-page-form > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 18px 16px 0; }
+.fms-page-form header, .fms-page-form header p { margin: 0; }
+.fms-page-form header p { color: var(--muted); }
+.fms-page-form h1 { margin: 0 0 4px; font-size: calc(var(--text) * 1.6); font-weight: var(--heavy); line-height: 1.2; letter-spacing: -.02em; }
+.fms-page-form fieldset { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; min-width: 0; margin: 0 0 24px; padding: 0; border: 0; }
+.fms-page-form legend { float: none; width: auto; margin: 0 0 10px; padding: 0; font-size: calc(var(--text) + 2px); font-weight: var(--heavy); line-height: 1.4; }
+.fms-page-form label { font-weight: var(--bold); }
+.fms-page-form :is(input:not(:where([type="checkbox"])), select, textarea) { box-sizing: border-box; width: 100%; height: var(--field-h); margin: 0 0 9px; padding: 0 var(--field-pad); border: 0; border-radius: var(--r); background-color: var(--bg); box-shadow: inset 0 0 0 var(--line-w) var(--edge); color: inherit; font: inherit; outline: 0; appearance: none; transition: box-shadow .15s; }
+.fms-page-form textarea { height: auto; min-height: 84px; padding-block: 12px; resize: vertical; }
+.fms-page-form select { background-image: linear-gradient(45deg, transparent 50%, currentColor 0), linear-gradient(-45deg, transparent 50%, currentColor 0); background-position: calc(100% - 22px) 52%, calc(100% - 16px) 52%; background-size: 6px 6px; background-repeat: no-repeat; }
+.fms-page-form :is(input, textarea)::placeholder { color: var(--muted); opacity: 1; }
+.fms-page-form :is(input:not(:where([type="checkbox"])), select, textarea):focus { box-shadow: inset 0 0 0 2px var(--focus); }
+.fms-page-form [aria-invalid="true"] { box-shadow: inset 0 0 0 2px var(--bad) !important; }
+.fms-page-form [data-front] { position: relative; display: block; }
+.fms-page-form [data-front]::before { content: attr(data-front); position: absolute; left: var(--field-pad); line-height: var(--field-h); color: var(--muted); pointer-events: none; }
+.fms-page-form [data-front] input { padding-left: calc(var(--field-pad) + 30px); font-variant-numeric: tabular-nums; }
+.fms-page-form em { margin: -9px 0 9px; color: var(--bad); font-size: calc(var(--text) - 2px); font-style: normal; animation: fms-page-form-in .25s; }
+.fms-page-form [data-count] { margin: -8px 0 8px; color: var(--muted); font-size: calc(var(--text) - 3px); text-align: right; font-variant-numeric: tabular-nums; }
+.fms-page-form [data-check] { display: flex; align-items: center; gap: 11px; min-height: 40px; font-weight: 400; cursor: pointer; }
+.fms-page-form [type="checkbox"] { flex: none; width: calc(var(--check) - 6px); height: calc(var(--check) - 6px); margin: 0; accent-color: var(--tone); }
+/* A field that gets focus stays clear of the bar at the bottom. */
+.fms-page-form :is(input, select, textarea) { scroll-margin-block: 32px 96px; }
+.fms-page-form :is(button, [type="checkbox"]):focus-visible { outline: var(--ring) solid var(--tone); outline-offset: 2px; }
+/* The customer's side of the form, filled in while typing. */
+.fms-page-form aside > p { margin: 0 0 8px; color: var(--muted); font-size: calc(var(--text) - 1px); }
+.fms-page-form figure { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; gap: 2px 14px; margin: 0; padding: 12px; border-radius: var(--rx); background: var(--subtle); }
+.fms-page-form figure i { grid-row: 1 / 5; position: relative; min-height: 92px; overflow: hidden; border-radius: calc(var(--rx) * .6); background: var(--plate, var(--brand)); transition: background .3s; }
+.fms-page-form figure i::before { content: ""; position: absolute; left: 50%; top: 50%; width: 66px; height: 66px; margin: -33px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 7px rgb(0 0 0 / .07); transform: rotate(var(--spin, 0deg)); }
+.fms-page-form figure i::after { content: ""; position: absolute; left: 50%; top: 50%; width: 36px; height: 36px; margin: -18px; border-radius: 46% 54% 50% 50% / 55% 48% 52% 45%; background: var(--food, #8a5a2b); transform: rotate(var(--spin, 0deg)); transition: transform var(--dur) var(--spring), background .3s; }
+.fms-page-form figure b { font-weight: var(--bold); overflow-wrap: anywhere; }
+.fms-page-form figure span { font-weight: var(--bold); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fms-page-form figure p { grid-column: 2 / -1; margin: 0; color: var(--muted); font-size: calc(var(--text) - 2px); overflow-wrap: anywhere; }
+.fms-page-form figure small { grid-column: 2 / -1; justify-self: start; margin-top: 4px; padding: 1px 8px; border-radius: 5px; background: var(--surface); font-size: calc(var(--text) - 3px); }
+.fms-page-form figure .is-empty { color: var(--muted); font-weight: 400; }
+/* The bar stays within reach and says whether anything still has to be saved. */
+.fms-page-form footer { position: sticky; bottom: 0; display: flex; align-items: center; gap: 8px; margin: 0 -16px; padding: 10px 16px max(10px, env(safe-area-inset-bottom)); background: var(--surface); box-shadow: 0 -1px 0 var(--line); }
+.fms-page-form output { flex: 1; min-width: 0; color: var(--muted); font-size: calc(var(--text) - 2px); line-height: 1.3; }
+.fms-page-form output.is-saved { color: var(--ok); font-weight: var(--semi); }
+.fms-page-form button { min-height: var(--btn-h); padding: 0 calc(var(--btn-pad) - 4px); border: 0; border-radius: var(--rb); background: none; color: var(--ink); font: inherit; font-weight: var(--bold); white-space: nowrap; cursor: pointer; transition: transform var(--dur) var(--spring); }
+.fms-page-form button:active { transform: scale(calc(1 - .05 * var(--motion))); }
+.fms-page-form button[type="submit"] { background: var(--brand); color: var(--on-brand); }
+@keyframes fms-page-form-in { from { opacity: 0; transform: translateY(-4px); } }
+@container fms-page-form (min-width: 660px) {
+  .fms-page-form > div { grid-template-columns: 3fr 2fr; gap: 24px 36px; padding: 28px 32px 0; }
+  .fms-page-form header, .fms-page-form footer { grid-column: 1 / -1; }
+  .fms-page-form aside { position: sticky; top: 24px; align-self: start; }
+  .fms-page-form figure { grid-template-columns: minmax(0, 1fr) auto; }
+  .fms-page-form figure i { grid-area: 1 / 1 / 2 / -1; min-height: 150px; margin-bottom: 8px; }
+  .fms-page-form figure i::before { width: 116px; height: 116px; margin: -58px; }
+  .fms-page-form figure i::after { width: 66px; height: 66px; margin: -33px; }
+  .fms-page-form figure :is(p, small) { grid-column: 1 / -1; }
+  .fms-page-form footer { margin: 0 -32px; padding-inline: 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fms-page-form, .fms-page-form::before, .fms-page-form::after,
+  .fms-page-form *, .fms-page-form ::before, .fms-page-form ::after { transition: none !important; animation: none !important; }
+}

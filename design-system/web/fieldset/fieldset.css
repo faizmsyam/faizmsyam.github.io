@@ -29,9 +29,10 @@
   width: min(100% - 32px, 400px);
   color: var(--ink);
   font-size: var(--text);
+  line-height: 1.5;
 }
 .fms-form fieldset { display: grid; gap: 12px; min-width: 0; margin: 0; padding: 0; border: 0; }
-.fms-form legend { padding: 0 0 10px; font-size: calc(var(--text) + 3px); font-weight: var(--heavy); }
+.fms-form legend { float: none; width: auto; margin: 0; padding: 0 0 10px; font-size: calc(var(--text) + 3px); font-weight: var(--heavy); }
 .fms-form p { display: grid; gap: 6px; margin: 0; }
 .fms-form label { font-weight: var(--semi); }
 .fms-form label.is-optional::after { content: attr(data-optional); margin-left: 6px; color: var(--muted); font-weight: 400; }
@@ -53,5 +54,5 @@
 @keyframes fms-form-in { from { opacity: 0; transform: translateY(-6px); } }
 @media (prefers-reduced-motion: reduce) {
   .fms-form, .fms-form::before, .fms-form::after,
-  .fms-form *, .fms-form ::before, .fms-form ::after { transition-duration: .01ms !important; animation: none !important; }
+  .fms-form *, .fms-form ::before, .fms-form ::after { transition: none !important; animation: none !important; }
 }

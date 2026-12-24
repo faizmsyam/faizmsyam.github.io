@@ -37,5 +37,7 @@ for (const tabs of document.querySelectorAll('.fms-tabs')) {
     next.focus();
     select(next);
   });
-  new ResizeObserver(() => place(items.find(tab => tab.getAttribute('aria-selected') === 'true'))).observe(list);
+  // The names change width too, for example when the font arrives.
+  const watch = new ResizeObserver(() => place(items.find(tab => tab.getAttribute('aria-selected') === 'true')));
+  for (const part of [list, ...items]) watch.observe(part);
 }

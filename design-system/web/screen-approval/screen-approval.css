@@ -32,13 +32,14 @@
   background: var(--brand);
   color: var(--ink);
   overflow: hidden;
+  line-height: 1.5;
 }
 .fms-sign article { position: relative; flex: 1; min-height: 0; padding: 22px 22px 0; border-radius: calc(var(--r) * 1.3); background: var(--surface); overflow: hidden; }
 .fms-sign small { font-size: calc(var(--text) - 1px); font-weight: var(--bold); color: var(--tone); }
 .fms-sign h2 { margin: 3px 0 8px; font-size: calc(var(--text) + 10px); line-height: 1.12; font-weight: var(--heavy); letter-spacing: -.025em; }
 .fms-sign article p { margin: 0; color: var(--muted); font-size: calc(var(--text) - 1px); }
 .fms-sign-line { position: absolute; left: 22px; bottom: 16px; width: 170px; padding-top: 6px; border-top: 0; }
-.fms-sign-line canvas { display: block; width: 170px; height: 62px; border-bottom: 2px solid var(--line); }
+.fms-sign-line canvas { display: block; box-sizing: content-box; width: 170px; height: 62px; border-bottom: 2px solid var(--line); }
 .fms-sign-line span { font-size: calc(var(--text) - 1px); font-weight: var(--bold); }
 .fms-sign-pad { position: relative; flex: none; height: 168px; border-radius: calc(var(--r) * 1.3); background: var(--surface); overflow: hidden; transition: height .35s cubic-bezier(.3, .9, .3, 1), opacity .25s, margin .35s; }
 .fms-sign-pad canvas { display: block; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }

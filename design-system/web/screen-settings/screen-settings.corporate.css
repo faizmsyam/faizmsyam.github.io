@@ -1,0 +1,13 @@
+.fms-prefs h1 { font-size: calc(var(--text) * 1.35); font-weight: var(--semi); letter-spacing: -.01em; }
+.fms-prefs nav a { min-height: calc(var(--btn-h) - 6px); font-size: calc(var(--text) - 1px); font-weight: 400; }
+.fms-prefs nav a[aria-current] { font-weight: var(--semi); }
+.fms-prefs legend { font-size: var(--text); font-weight: var(--semi); }
+.fms-prefs label, .fms-prefs fieldset > div { font-size: calc(var(--text) - 1px); font-weight: 400; }
+.fms-prefs [role="switch"] { width: 40px; height: 24px; }
+.fms-prefs [role="switch"]::before { left: 3px; top: 3px; width: 18px; height: 18px; }
+.fms-prefs [role="switch"]:checked::before { transform: translateX(16px); }
+.fms-prefs label:active [role="switch"]:not(:disabled)::before { width: 18px; }
+.fms-prefs :is(select, input:not(:where([type]))) { font-size: calc(var(--text) - 1px); }
+.fms-prefs button { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); font-size: calc(var(--text) - 1px); font-weight: var(--semi); }
+.fms-prefs button[data-cancel] { background: var(--surface); }
+.fms-prefs button.is-ready { box-shadow: none; }

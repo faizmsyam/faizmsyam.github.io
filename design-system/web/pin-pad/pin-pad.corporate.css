@@ -1,0 +1,15 @@
+/* names */
+.fms-pinpad {
+  --surface: var(--fms-surface, #ffffff);
+  --line: var(--fms-line, #dcdee1);
+  --soft: var(--fms-brand-soft, #e5efff);
+}
+.fms-pinpad { --key: 66px; }
+.fms-pinpad p { font-size: calc(var(--text) + 1px); font-weight: var(--semi); }
+.fms-pinpad-dots { gap: 12px; }
+.fms-pinpad-dots i { width: 13px; height: 13px; border-width: 1.5px; }
+.fms-pinpad button { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); font-size: 21px; font-weight: 400; }
+.fms-pinpad button:hover { background: var(--subtle); }
+.fms-pinpad button:is(:active, .is-down) { background: var(--soft); color: var(--tone); }
+.fms-pinpad button[data-back] { box-shadow: none; }
+.fms-pinpad svg { width: 23px; stroke-width: 1.7; }

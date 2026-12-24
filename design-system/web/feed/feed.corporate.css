@@ -1,0 +1,12 @@
+/* names */
+.fms-feed {
+  --semi: var(--fms-semi, 500);
+}
+.fms-feed h3 { margin-bottom: 10px; font-size: var(--text); font-weight: var(--semi); }
+.fms-feed { font-size: calc(var(--text) - 1px); }
+.fms-feed li { grid-template-columns: 26px minmax(0, 1fr) auto; gap: 0 10px; padding-bottom: 14px; }
+.fms-feed li::before { left: 12.5px; top: 30px; }
+.fms-feed li > svg { width: 26px; height: 26px; padding: 6px; border-radius: 50%; }
+.fms-feed p { padding-top: 2px; }
+.fms-feed time { padding-top: 3px; }
+.fms-feed b { font-weight: var(--semi); }

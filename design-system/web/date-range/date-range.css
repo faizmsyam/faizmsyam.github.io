@@ -37,6 +37,7 @@
   width: min(100% - 32px, 330px);
   color: var(--ink);
   font-size: var(--text);
+  line-height: 1.5;
 }
 .fms-period > label:first-child, .fms-period > span:first-child { font-weight: var(--bold); }
 .fms-period-box {
@@ -104,5 +105,5 @@
 @keyframes fms-period-pop { from { transform: scale(calc(1 - .5 * var(--motion))); } }
 @media (prefers-reduced-motion: reduce) {
   .fms-period, .fms-period::before, .fms-period::after,
-  .fms-period *, .fms-period ::before, .fms-period ::after { transition-duration: .01ms !important; animation: none !important; }
+  .fms-period *, .fms-period ::before, .fms-period ::after { transition: none !important; animation: none !important; }
 }

@@ -373,7 +373,8 @@
   const drawLetters = () => [letterF, letterM, letterS].forEach(l => l.draw());
 
   /* ---------- live previews (each one isolated in a shadow root) ---------- */
-  const HOST = ':host{display:grid;place-items:var(--stage-y,center) center;width:100%;height:100%;font:16px/1.5 var(--fms-font);color:var(--fms-ink)}';
+  const HOST = ':host{display:grid;place-items:var(--stage-y,center) center;place-items:safe var(--stage-y,center) center;width:100%;height:100%;font:16px/1.5 var(--fms-font);color:var(--fms-ink)}';
+  const PAD = ':host{box-sizing:border-box;padding:16px}'; // layouts fill their parent, so the preview gives them the margin
 
   /* Snippets only touch `document`; here it points at their own shadow root. */
   const scoped = shadow => ({
@@ -390,11 +391,14 @@
     const el = document.createElement('div');
     el.style.cssText = 'width:100%;height:100%';
     const shadow = el.attachShadow({ mode: 'open' });
-    shadow.innerHTML = `<style>${HOST}${T.sheetOf(item, FMS.state.style)}${fill ? ':host > :not(style) { height: 100% }' : ''}</style>${item.html}`;
+    // The theme switch paints only its own preview, not the whole site.
+    const themed = item.js && /dataset\.theme/.test(item.js) ? ['light', 'dark'].map(m => `:host([data-theme="${m}"]){color-scheme:${m};${T.declare(FMS.theme[m], '')};background:var(--fms-surface);color:var(--fms-ink)}`).join('') : '';
+    shadow.innerHTML = `<style>${HOST}${item.pad ? PAD : ''}${themed}${T.sheetOf(item, FMS.state.style)}${fill ? ':host > :not(style) { height: 100% }' : ''}</style>${item.html}`;
     for (const part of shadow.children) part.lang = prefs.lang;
     host.replaceChildren(el);
     try {
       item.js?.(scoped(shadow));
+      item.demo?.(scoped(shadow));
     } catch (error) {
       console.error(`FMS preview "${item.id}"`, error);
     }
@@ -530,7 +534,7 @@ ${source(item, prefs.platform).trimEnd()}
   let category = 'all';
 
   /* The gallery opens with the pieces that move the most; the rest follow in catalog order. */
-  const FRONT = 'card-stack receipt date-input select2 bell screen-pos rating button countdown color-picker range-slider wizard image-crop screen-approval swipe-list fab-menu loader date-picker voucher like screen-login bar-chart switch hold-confirm card password app-bar stat chips radio-card sidebar steps empty table bottom-nav accordion rupiah button-async timeline upload progress stepper swipe-confirm toast bottom-sheet alert'.split(' ');
+  const FRONT = 'card-stack receipt data-table bell date-input kanban rating line-chart select2 screen-pos button menu command-palette countdown color-picker chat range-slider donut-chart wizard event-calendar image-crop split-button tree-view screen-approval swipe-list fab-menu loader date-picker voucher like screen-login bar-chart switch hold-confirm card password app-bar stat chips radio-card sidebar steps empty table bottom-nav accordion rupiah button-async timeline upload progress stepper swipe-confirm toast bottom-sheet alert'.split(' ');
   const rank = id => (id === 'carousel' ? 99 : FRONT.includes(id) ? FRONT.indexOf(id) : FRONT.length); // the last cell may become very wide
   const SHOWN = [...CATALOG].sort((a, b) => rank(a.id) - rank(b.id));
 
@@ -827,6 +831,41 @@ ${source(item, prefs.platform).trimEnd()}
     mount($('d-host'), current);
   });
 
+  /* Layouts can be squeezed: pull the edge of the preview, or use the arrow keys. */
+  const edge = $('d-width');
+  const widest = () => $('d-stage').clientWidth;
+  function squeeze(px) {
+    const free = px >= widest() - 12;
+    const wide = free ? widest() : Math.max(280, Math.round(px));
+    $('d-stage').style.setProperty('--wide', free ? '100%' : `${wide}px`);
+    edge.dataset.px = `${wide} px`;
+    edge.setAttribute('aria-valuenow', wide);
+    edge.setAttribute('aria-valuemax', widest());
+    edge.setAttribute('aria-valuetext', `${wide} px`);
+  }
+  edge.addEventListener('pointerdown', e => {
+    if (e.button) return;
+    e.preventDefault();
+    edge.focus({ preventScroll: true });
+    edge.setPointerCapture(e.pointerId);
+    edge.classList.add('is-held');
+  });
+  edge.addEventListener('pointermove', e => {
+    if (!edge.classList.contains('is-held')) return;
+    const box = $('d-stage').getBoundingClientRect();
+    squeeze(Math.abs(e.clientX - box.left - box.width / 2) * 2);
+  });
+  for (const type of ['pointerup', 'pointercancel']) edge.addEventListener(type, () => edge.classList.remove('is-held'));
+  edge.addEventListener('dblclick', () => squeeze(Infinity));
+  edge.addEventListener('keydown', e => {
+    const step = { ArrowLeft: -20, ArrowRight: 20 }[e.key];
+    const to = { Home: 280, End: Infinity }[e.key] ?? (step && $('d-host').clientWidth + step);
+    if (!to) return;
+    e.preventDefault();
+    e.stopPropagation();
+    squeeze(to);
+  });
+
   /* Every component has its own link, for example #komponen-otp. */
   const LINK = 'komponen-';
   function setHash(id) {
@@ -849,7 +888,9 @@ ${source(item, prefs.platform).trimEnd()}
     tone = !corporate() && (item.tone === 'ink' || item.tone === 'bright') ? item.tone : isDark() ? 'ink' : 'auto';
     setTone(tone);
     $('d-lang').hidden = !item.lang;
-    $('d-host').className = `stage ${item.pops ? 'pops top-placed' : ''}`;
+    $('d-host').className = `stage ${item.pops ? 'pops top-placed' : ''} ${item.fluid ? 'is-fluid' : ''} ${item.fluid && !item.pad ? 'is-screen' : ''}`;
+    edge.hidden = !item.fluid;
+    detail.classList.toggle('is-roomy', !!item.fluid);
     $('tab-dart').hidden = !!item.web;
     $('d-stage').className = `d-stage ${tone === 'auto' ? 'tone-light' : `tone-${tone}`}`;
     if (tab === 'html' || tab === 'dart') tab = platformOf(item);
@@ -858,6 +899,7 @@ ${source(item, prefs.platform).trimEnd()}
       detail.showModal();
       root.style.overflow = 'hidden';
     }
+    squeeze(Infinity);
     mount($('d-host'), item);
     detail.scrollTop = 0;
     setHash(id);
@@ -1018,7 +1060,7 @@ ${current.web ? `<section><h3>Di Flutter</h3><p>${esc(current.instead)}</p></sec
     use: ['button', 'text-field', 'chips'],
     html: `<div class="fms-sample"><div class="fms-sample-row"><button class="fms-button" type="button">Simpan</button><button class="fms-button" data-variant="outline" type="button">Batal</button></div>
 <div class="fms-field"><input id="fms-sample-name" placeholder=" " value="Rani Wijaya" autocomplete="off"><label for="fms-sample-name">Nama penerima</label></div>
-<div class="fms-chips" role="group" aria-label="Contoh chip"><button type="button" aria-pressed="true">Kopi</button><button type="button" aria-pressed="false">Teh</button><button type="button" aria-pressed="false">Roti</button></div></div>`,
+<div class="fms-chips" role="group" aria-label="Contoh chip"><button type="button" aria-pressed="true">Mug</button><button type="button" aria-pressed="false">Teh</button><button type="button" aria-pressed="false">Buku</button></div></div>`,
     css: '.fms-sample{display:grid;gap:var(--fms-gap);width:100%;box-sizing:border-box;padding:14px 16px}.fms-sample-row{display:flex;gap:var(--fms-gap)}.fms-sample .fms-field{width:100%;margin:0}.fms-sample .fms-chips{padding:0;justify-content:start;max-width:none}',
   };
   function drawSample() {
@@ -1079,6 +1121,7 @@ ${current.web ? `<section><h3>Di Flutter</h3><p>${esc(current.instead)}</p></sec
     ['success', 'Berhasil', null],
     ['warning', 'Perlu perhatian', null],
     ['danger', 'Bahaya', 'error'],
+    ['info', 'Informasi', null],
   ];
   const TYPE = [
     ['Display', 56, 1, 800, -0.035, 'Rapi sejak layar pertama'],
@@ -1196,13 +1239,14 @@ ${current.web ? `<section><h3>Di Flutter</h3><p>${esc(current.instead)}</p></sec
     return T.bakeWeb(`${T.toCss(t)}\n${CATALOG.map(c => `/* ${c.name} */\n${T.sheetOf(c, style)}`).join('\n\n')}\n`, t);
   };
   const kitJs = () => T.bundleJs(CATALOG.filter(c => c.js).map(c => ({ ...c, js: jsBody(c) })));
-  const kitDart = () => T.bakeDart(T.bundleDart([themeDart(), ...CATALOG.filter(c => c.dart).map(c => c.dart)]), FMS.theme, prefs.materialUi);
-  const kitConfig = () => `${JSON.stringify({ ...JSON.parse(T.toConfig(FMS.themeOf('global'))), ...JSON.parse(T.toConfig(FMS.themeOf('corporate'))), components: 'all', flutterImport: prefs.materialUi ? 'material_ui' : 'flutter' }, null, 2)}\n`;
+  const kitDart = () => T.bakeDart(T.bundleDart([themeDart(), window.FMS_UTIL_DART, ...CATALOG.filter(c => c.dart).map(c => c.dart)]), FMS.theme, prefs.materialUi);
+  const kitConfig = () => `${JSON.stringify({ ...JSON.parse(T.toConfig(FMS.themeOf('global'))), ...JSON.parse(T.toConfig(FMS.themeOf('corporate'))), components: 'all', utilities: { syntax: prefs.syntax ?? 'both', prefix: prefs.prefix ?? '' }, flutterImport: prefs.materialUi ? 'material_ui' : 'flutter' }, null, 2)}\n`;
   window.FMS_KIT = { css: () => kitCss(FMS.state.style), sheet: kitCss, js: kitJs, dart: kitDart, config: kitConfig, source, webFiles, dartFiles, jsBody };
 
   const SAVES = [
     ['fms.css', () => kitCss('global')],
     ['fms-corporate.css', () => kitCss('corporate')],
+    ['fms-utilities.css', () => window.FMS_KIT.utilities()],
     ['fms.js', kitJs],
     ['fms_ui.dart', kitDart],
     ['fms.config.json', kitConfig],
@@ -1210,11 +1254,7 @@ ${current.web ? `<section><h3>Di Flutter</h3><p>${esc(current.instead)}</p></sec
   $('saves').innerHTML = SAVES.map(([name], i) => `<button class="btn" type="button" data-save="${i}">${ICON.svg('download')}${name}</button>`).join('');
   // Asked for once at load, because the answer can take a while. null means a plain browser download.
   const bridge = window.claude?.use ? Promise.resolve(window.claude.use('downloads')).catch(() => null) : null;
-  $('saves').addEventListener('click', async e => {
-    const b = e.target.closest('[data-save]');
-    if (!b) return;
-    const [filename, text] = SAVES[b.dataset.save];
-    const data = text();
+  async function download(filename, data) {
     if (bridge) {
       const downloads = await bridge;
       if (!downloads) return void copy(data, filename);
@@ -1229,6 +1269,12 @@ ${current.web ? `<section><h3>Di Flutter</h3><p>${esc(current.instead)}</p></sec
     const url = URL.createObjectURL(new Blob([data], { type: 'text/plain' }));
     Object.assign(document.createElement('a'), { href: url, download: filename }).click();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+  $('saves').addEventListener('click', e => {
+    const b = e.target.closest('[data-save]');
+    if (!b) return;
+    const [filename, text] = SAVES[b.dataset.save];
+    download(filename, text());
   });
   $('copy-license').onclick = () => copy($('license-text').textContent, 'Teks lisensi');
 
@@ -1291,6 +1337,9 @@ ${current.web ? `<section><h3>Di Flutter</h3><p>${esc(current.instead)}</p></sec
       if (detail.open && tab !== 'guide') renderTab();
     }, 120);
   });
+
+  /* What the utilities section borrows from here. */
+  window.FMS_SITE = { $, esc, copy, radios, codeBlock, download, scoped, prefs, setPref, isDark, bakeDart: code => T.bakeDart(code, FMS.theme, prefs.materialUi) };
 
   /* ---------- start ---------- */
   buildGallery();

@@ -29,6 +29,7 @@
   border-bottom: var(--line-w) solid var(--line);
   color: var(--ink);
   font-size: var(--text);
+  line-height: 1.5;
 }
 .fms-inline > span { grid-column: 1 / -1; color: var(--muted); font-size: calc(var(--text) - 2px); }
 .fms-inline input { min-width: 0; height: calc(var(--btn-h) - 6px); box-sizing: border-box; padding: 0; border: 0; border-radius: var(--rb); background: none; color: inherit; font: inherit; font-size: max(16px, calc(var(--text) + 1px)); font-weight: var(--bold); text-overflow: ellipsis; outline: 0; cursor: pointer; transition: padding .2s ease-out, background .2s, box-shadow .15s; }
@@ -50,5 +51,5 @@
 @keyframes fms-inline-in { from { transform: scale(calc(1 - .5 * var(--motion))); } }
 @media (prefers-reduced-motion: reduce) {
   .fms-inline, .fms-inline::before, .fms-inline::after,
-  .fms-inline *, .fms-inline ::before, .fms-inline ::after { transition-duration: .01ms !important; animation: none !important; }
+  .fms-inline *, .fms-inline ::before, .fms-inline ::after { transition: none !important; animation: none !important; }
 }

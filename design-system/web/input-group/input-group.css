@@ -27,6 +27,7 @@
   gap: 8px;
   color: var(--ink);
   font-size: var(--text);
+  line-height: 1.5;
 }
 .fms-group > label:first-child, .fms-group > span:first-child { font-weight: var(--bold); }
 .fms-group-box {
@@ -58,5 +59,5 @@
 .fms-group-box button:active { transform: scale(calc(1 - .07 * var(--motion))); }
 @media (prefers-reduced-motion: reduce) {
   .fms-group, .fms-group::before, .fms-group::after,
-  .fms-group *, .fms-group ::before, .fms-group ::after { transition-duration: .01ms !important; animation: none !important; }
+  .fms-group *, .fms-group ::before, .fms-group ::after { transition: none !important; animation: none !important; }
 }

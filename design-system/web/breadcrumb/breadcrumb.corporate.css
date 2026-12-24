@@ -1,0 +1,4 @@
+.fms-crumbs { font-size: calc(var(--text) - 1px); }
+.fms-crumbs a, .fms-crumbs button { min-height: 28px; padding: 0 5px; font-weight: 400; }
+.fms-crumbs li:not(:last-child)::after { width: 5px; height: 5px; border-width: 1.5px 1.5px 0 0; }
+.fms-crumbs [aria-current] { padding: 0 5px; font-weight: var(--semi); }

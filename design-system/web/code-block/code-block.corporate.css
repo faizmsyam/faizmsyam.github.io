@@ -1,0 +1,22 @@
+/* names */
+.fms-code {
+  --rr: var(--fms-radius, 6px);
+  --line: var(--fms-line, #dcdee1);
+  --muted: var(--fms-muted, #5d6165);
+  --ok: var(--fms-success, #16794a);
+  --tone: var(--fms-brand-text, #1b4b91);
+  --bad: var(--fms-danger, #c8232c);
+}
+.fms-code { --ground: var(--subtle); --glyph: var(--ink); border-radius: calc(var(--rr) + 2px); box-shadow: 0 0 0 var(--line-w) var(--line); }
+.fms-code figcaption { min-height: 40px; padding-left: 14px; border-bottom-color: var(--line); font-weight: 400; color: var(--muted); }
+.fms-code button { min-height: 30px; padding: 0 10px; color: var(--ink); font-weight: var(--semi); font-size: calc(var(--text) - 3px); }
+.fms-code button:hover { background: color-mix(in oklab, var(--ink) 8%, transparent); }
+.fms-code button.is-copied { background: none; color: var(--ok); }
+.fms-code :is(button, pre):focus-visible { outline-color: var(--tone); }
+.fms-code svg { width: 15px; stroke-width: 1.9; }
+.fms-code code > span::before { color: var(--muted); }
+.fms-code .is-plus { background: color-mix(in oklab, var(--ok) 15%, transparent); }
+.fms-code .is-minus { background: color-mix(in oklab, var(--bad) 13%, transparent); }
+.fms-code b { color: var(--tone); font-weight: var(--semi); }
+.fms-code i { color: var(--muted); }
+.fms-code u { color: var(--ok); }

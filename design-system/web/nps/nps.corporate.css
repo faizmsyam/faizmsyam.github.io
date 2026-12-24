@@ -1,0 +1,15 @@
+/* names */
+.fms-nps {
+  --semi: var(--fms-semi, 500);
+  --line: var(--fms-line, #dcdee1);
+}
+.fms-nps { gap: 12px; }
+.fms-nps legend { font-size: var(--text); font-weight: var(--semi); }
+.fms-nps-face { display: none; }
+.fms-nps-row { margin: 12px 0 6px; background: none; gap: 4px; }
+.fms-nps-row label { height: 38px; box-shadow: inset 0 0 0 1px var(--line); font-size: calc(var(--text) - 1px); font-weight: 400; }
+.fms-nps-row label:hover { background: var(--subtle); }
+.fms-nps-row label:has(:checked) { background: var(--brand); box-shadow: none; color: var(--on-brand); font-weight: var(--semi); }
+.fms-nps > label { gap: 6px; font-size: calc(var(--text) - 1px); font-weight: var(--semi); }
+.fms-nps > button { font-size: calc(var(--text) - 1px); font-weight: var(--semi); }
+.fms-nps > strong { font-weight: var(--semi); }

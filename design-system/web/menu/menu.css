@@ -1,0 +1,73 @@
+.fms-menu {
+  --tone: var(--fms-brand-text, #875f00);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --subtle: var(--fms-subtle, #f9f6f0);
+  --surface: var(--fms-surface, #ffffff);
+  --line: var(--fms-line, #e3ddd3);
+  --bad: var(--fms-danger, #c8232c);
+  --r: var(--fms-button-radius, var(--fms-radius, 14px));
+  --rb: var(--fms-button-radius, var(--fms-radius, 14px));
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  --text: var(--fms-text, 16px);
+  --bold: var(--fms-bold, 700);
+  --semi: var(--fms-semi, 600);
+  --btn-h: var(--fms-button-h, 48px);
+  --btn-pad: var(--fms-button-pad, 22px);
+  --line-w: var(--fms-line-w, 2px);
+  --shadow: var(--fms-shadow, 0 18px 40px rgb(0 0 0 / .16));
+  --motion: var(--fms-motion, 1);
+  --rx: var(--fms-box-radius, calc(var(--fms-radius, 14px) * 1.5));
+  --ring: var(--fms-ring, 3px);
+  position: relative;
+  width: fit-content;
+  color: var(--ink);
+  font-size: var(--text);
+  line-height: 1.5;
+}
+.fms-menu > button { display: inline-flex; align-items: center; gap: 9px; min-height: var(--btn-h); padding: 0 calc(var(--btn-pad) - 6px) 0 calc(var(--btn-pad) - 2px); border: 0; border-radius: var(--r); background: var(--surface); box-shadow: inset 0 0 0 var(--line-w) var(--line); color: inherit; font: inherit; font-weight: var(--bold); cursor: pointer; transition: background .15s, transform var(--dur) var(--spring); }
+.fms-menu > button:hover { background: var(--subtle); }
+.fms-menu > button:active { transform: scale(calc(1 - .04 * var(--motion))); }
+.fms-menu button:focus-visible { outline: var(--ring) solid var(--tone); outline-offset: 2px; }
+.fms-menu svg { flex: none; width: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.fms-menu > button svg { stroke-width: 2.4; transition: rotate var(--dur) var(--spring); }
+.fms-menu.is-open > button svg { rotate: 180deg; }
+.fms-menu-pop {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 6px);
+  left: 0;
+  box-sizing: border-box;
+  border-radius: var(--rx);
+  background: var(--surface);
+  box-shadow: 0 0 0 var(--line-w) var(--line), var(--shadow);
+  outline: 0;
+  visibility: hidden;
+  opacity: 0;
+  transform: scaleY(calc(1 - .4 * var(--motion))) translateY(-4px);
+  transform-origin: 50% 0;
+  transition: transform .16s ease-in, opacity .14s, visibility 0s .16s;
+}
+.fms-menu.is-open .fms-menu-pop { visibility: visible; opacity: 1; transform: none; transition: transform var(--dur) var(--spring), opacity .14s; }
+.fms-menu.is-up .fms-menu-pop { top: auto; bottom: calc(100% + 6px); transform-origin: 50% 100%; }
+.fms-menu-pop { width: 236px; overflow: hidden; }
+/* The panel changes height when it moves to a list inside a list. */
+.fms-menu.is-moving .fms-menu-pop { transition: height .3s cubic-bezier(.3, 1.2, .4, 1); }
+.fms-menu ul { position: relative; box-sizing: border-box; width: 100%; margin: 0; padding: 6px; list-style: none; }
+.fms-menu ul[hidden] { display: none; }
+.fms-menu li button { position: relative; display: flex; align-items: center; gap: 11px; width: 100%; min-height: calc(var(--btn-h) - 6px); padding: 0 10px; border: 0; border-radius: var(--rb); background: none; color: inherit; font: inherit; font-weight: var(--semi); text-align: left; cursor: pointer; }
+.fms-menu li button:focus-visible { outline: 0; }
+.fms-menu li [data-danger] { color: var(--bad); }
+.fms-menu li hr { height: var(--line-w); margin: 6px -6px; border: 0; background: var(--line); }
+.fms-menu kbd { margin-left: auto; color: var(--muted); font: inherit; font-size: calc(var(--text) - 3px); font-weight: 400; }
+.fms-menu .fms-menu-in { margin-left: auto; width: 17px; stroke-width: 2.4; }
+.fms-menu .fms-menu-back { color: var(--muted); font-size: calc(var(--text) - 2px); }
+/* One highlight glides between the rows. */
+.fms-menu-glow { position: absolute; z-index: 0; left: 6px; right: 6px; border-radius: var(--rb); background: var(--subtle); opacity: 0; transition: transform calc(.26s * var(--motion) + .001s) cubic-bezier(.3, 1.3, .4, 1), height .2s, background .2s, opacity .12s; }
+.fms-menu-glow.is-on { opacity: 1; }
+.fms-menu-glow.is-danger { background: color-mix(in oklab, var(--bad) 11%, var(--surface)); }
+@media (prefers-reduced-motion: reduce) {
+  .fms-menu, .fms-menu::before, .fms-menu::after,
+  .fms-menu *, .fms-menu ::before, .fms-menu ::after { transition: none !important; animation: none !important; }
+}

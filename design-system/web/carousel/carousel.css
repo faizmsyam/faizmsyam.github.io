@@ -16,6 +16,7 @@
   max-width: 460px;
   contain: inline-size; /* the long track must not widen the page */
   color: var(--ink);
+  line-height: 1.5;
 }
 .fms-slides-track { display: flex; gap: 12px; padding: 4px 30px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; outline-offset: -3px; }
 .fms-slides-track::-webkit-scrollbar { display: none; }

@@ -1,0 +1,9 @@
+/* names */
+.fms-mode {
+  --surface: var(--fms-surface, #ffffff);
+  --ink: var(--fms-ink, #191c21);
+}
+.fms-mode { padding: 3px; border-radius: calc(var(--r) + 3px); }
+.fms-mode::before { left: 3px; top: 3px; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgb(0 0 0 / .08); }
+.fms-mode button[aria-checked="true"] { color: var(--ink); }
+.fms-mode svg { width: 17px; stroke-width: 1.8; }

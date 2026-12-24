@@ -1,0 +1,23 @@
+/* names */
+.fms-shell {
+  --soft: var(--fms-brand-soft, #e5efff);
+}
+.fms-shell { --side: 208px; background: var(--surface); }
+.fms-shell header { min-height: 50px; }
+.fms-shell header b { font-size: calc(var(--text) + 1px); }
+.fms-shell main { border-radius: 0; box-shadow: 0 -1px 0 var(--line); }
+.fms-shell h2 { font-size: calc(var(--text) * 1.35); font-weight: var(--semi); }
+.fms-shell main p { font-size: calc(var(--text) - 1px); }
+.fms-shell svg { width: 20px; stroke-width: 1.8; }
+.fms-shell nav a { font-weight: 400; }
+.fms-shell nav a[aria-current] { color: var(--tone); font-weight: var(--semi); }
+.fms-shell nav i { background: var(--soft); }
+@container fms-shell (min-width: 560px) {
+  .fms-shell > div { background: linear-gradient(90deg, var(--subtle) var(--side), transparent 0); transition: none; }
+  .fms-shell > div.is-folded { grid-template-columns: 62px minmax(0, 1fr); background: linear-gradient(90deg, var(--subtle) 62px, transparent 0); }
+  .fms-shell main { margin: 0; padding: 20px 24px; box-shadow: -1px 0 0 var(--line); }
+  .fms-shell nav { gap: 2px; padding: 4px 8px; }
+  .fms-shell nav a { min-height: calc(var(--btn-h) - 4px); font-size: calc(var(--text) - 1px); }
+  .fms-shell header { padding: 0 11px 0 20px; }
+  .fms-shell .is-folded header { padding-left: 11px; }
+}

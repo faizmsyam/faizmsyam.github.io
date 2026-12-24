@@ -1,0 +1,39 @@
+.fms-desc {
+  --tone: var(--fms-brand-text, #875f00);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --subtle: var(--fms-subtle, #f9f6f0);
+  --line: var(--fms-line, #e3ddd3);
+  --ok: var(--fms-success, #16794a);
+  --rb: var(--fms-button-radius, var(--fms-radius, 14px));
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  --text: var(--fms-text, 16px);
+  --bold: var(--fms-bold, 700);
+  --line-w: var(--fms-line-w, 2px);
+  --ring: var(--fms-ring, 3px);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 0 26px;
+  box-sizing: border-box;
+  width: min(100% - 32px, 500px);
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--text);
+  line-height: 1.5;
+}
+.fms-desc > div { padding: 12px 0; border-top: var(--line-w) solid var(--line); }
+.fms-desc > [data-wide] { grid-column: 1 / -1; }
+.fms-desc dt { color: var(--muted); font-size: calc(var(--text) - 2px); font-weight: 400; }
+.fms-desc dd { display: flex; align-items: center; gap: 4px; margin: 1px 0 0; font-weight: var(--bold); line-height: 1.4; overflow-wrap: anywhere; }
+.fms-desc button { flex: none; display: grid; place-items: center; width: 32px; height: 32px; margin: -5px 0; padding: 0; border: 0; border-radius: var(--rb); background: none; color: var(--muted); cursor: pointer; }
+.fms-desc button:hover { background: var(--subtle); color: var(--ink); }
+.fms-desc button:focus-visible { outline: var(--ring) solid var(--tone); }
+.fms-desc svg { grid-area: 1 / 1; width: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: scale var(--dur) var(--spring), opacity .12s; }
+.fms-desc svg:last-of-type { color: var(--ok); stroke-width: 2.8; scale: .3; opacity: 0; }
+.fms-desc .is-copied svg:first-of-type { scale: .3; opacity: 0; }
+.fms-desc .is-copied svg:last-of-type { scale: 1; opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .fms-desc, .fms-desc::before, .fms-desc::after,
+  .fms-desc *, .fms-desc ::before, .fms-desc ::after { transition: none !important; animation: none !important; }
+}

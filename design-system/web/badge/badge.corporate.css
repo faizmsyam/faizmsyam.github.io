@@ -1,0 +1,10 @@
+/* names */
+.fms-badge {
+  --semi: var(--fms-semi, 500);
+}
+.fms-badges { gap: 8px; }
+.fms-badge { min-height: 23px; padding: 0 8px; gap: 6px; border-radius: max(3px, min(var(--rs), 12px)); font-size: calc(var(--text) - 3px); font-weight: var(--semi); }
+.fms-badge[data-dot]::before { width: 7px; height: 7px; }
+.fms-badge[data-tone]:not([data-dot], [data-tone="muted"])::before { width: 10px; height: 10px; }
+button.fms-badge { min-height: 30px; padding-left: 11px; font-size: calc(var(--text) - 2px); }
+.fms-badge b { min-width: 19px; height: 19px; padding: 0 5px; line-height: 19px; }
