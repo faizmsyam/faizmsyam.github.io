@@ -1,0 +1,11 @@
+/* names */
+.fms-fab {
+  --line-w: var(--fms-line-w, 1px);
+  --line: var(--fms-line, #dcdee1);
+  --shadow: var(--fms-shadow, 0 11px 24px rgb(0 0 0 / 12%));
+}
+.fms-fab { --reach: 84px; }
+.fms-fab-main { width: calc(var(--btn-h) + 8px); height: calc(var(--btn-h) + 8px); }
+.fms-fab-main svg { width: 24px; stroke-width: 2; }
+.fms-fab-item { width: var(--btn-h); height: var(--btn-h); background: var(--surface); box-shadow: 0 0 0 var(--line-w) var(--line), var(--shadow); color: var(--ink); }
+.fms-fab-item svg { width: 20px; }

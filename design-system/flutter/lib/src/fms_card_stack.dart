@@ -1,6 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+
+import 'fms_theme.dart';
+
 import 'package:flutter/services.dart';
 
 class FmsStackItem {
@@ -18,20 +21,22 @@ class FmsCardStack extends StatefulWidget {
     required this.items,
     required this.onAnswer,
     this.height = 156,
-    this.radius = 14,
+    this.radius,
   });
 
   final List<FmsStackItem> items;
   final void Function(FmsStackItem item, bool approved) onAnswer;
   final double height;
-  final double radius;
+  final double? radius;
 
   @override
   State<FmsCardStack> createState() => _FmsCardStackState();
 }
 
 class _FmsCardStackState extends State<FmsCardStack> {
-  static const Curve _spring = Cubic(0.34, 1.55, 0.64, 1);
+  FmsTokens get _fms => FmsTokens.of(context);
+  double get _radius => widget.radius ?? _fms.radius;
+
   static const Color _success = Color(0xFF16794A);
 
   late final List<FmsStackItem> _pile = [...widget.items];
@@ -47,7 +52,7 @@ class _FmsCardStackState extends State<FmsCardStack> {
       _thrown = true;
       _x = approved ? 480 : -480;
     });
-    await Future<void>.delayed(const Duration(milliseconds: 280));
+    await Future<void>.delayed(_fms.time(280));
     if (!mounted) return;
     final FmsStackItem item = _pile.first;
     setState(() {
@@ -74,11 +79,11 @@ class _FmsCardStackState extends State<FmsCardStack> {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(22),
+      padding: EdgeInsets.all(_fms.by(22, 18)),
       decoration: BoxDecoration(
         color: c.surface,
-        borderRadius: BorderRadius.circular(widget.radius * 1.6),
-        border: Border.all(color: c.outlineVariant, width: 2),
+        borderRadius: BorderRadius.circular(_radius * 1.6),
+        border: Border.all(color: c.outlineVariant, width: _fms.line),
       ),
       child: Stack(
         children: [
@@ -89,8 +94,8 @@ class _FmsCardStackState extends State<FmsCardStack> {
                 item.kind,
                 style: TextStyle(
                   color: c.onPrimaryContainer,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
+                  fontSize: _fms.font(15),
+                  fontWeight: _fms.bold,
                 ),
               ),
               const SizedBox(height: 4),
@@ -100,8 +105,8 @@ class _FmsCardStackState extends State<FmsCardStack> {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: c.onSurface,
-                  fontSize: 24,
-                  fontWeight: FontWeight.w800,
+                  fontSize: _fms.font(24),
+                  fontWeight: _fms.heavy,
                 ),
               ),
               const SizedBox(height: 4),
@@ -109,7 +114,10 @@ class _FmsCardStackState extends State<FmsCardStack> {
                 item.detail,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: c.onSurfaceVariant, fontSize: 16),
+                style: TextStyle(
+                  color: c.onSurfaceVariant,
+                  fontSize: _fms.text,
+                ),
               ),
             ],
           ),
@@ -130,9 +138,9 @@ class _FmsCardStackState extends State<FmsCardStack> {
                   ),
                   child: Text(
                     yes ? 'Setuju' : 'Tolak',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: Colors.white,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: _fms.heavy,
                     ),
                   ),
                 ),
@@ -149,15 +157,15 @@ class _FmsCardStackState extends State<FmsCardStack> {
       label: approve ? 'Setujui' : 'Tolak',
       child: Material(
         color: approve ? _success : c.error,
-        borderRadius: BorderRadius.circular(widget.radius * 1.4),
+        borderRadius: BorderRadius.circular(_radius * 1.4),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: () => _answer(approve),
           child: SizedBox.square(
-            dimension: 60,
+            dimension: _fms.by(60, 44),
             child: Icon(
               approve ? Icons.check_rounded : Icons.close_rounded,
-              size: 30,
+              size: _fms.by(30, 20),
               color: approve ? Colors.white : c.onError,
             ),
           ),
@@ -184,7 +192,10 @@ class _FmsCardStackState extends State<FmsCardStack> {
               ? Center(
                   child: Text(
                     'Semua sudah diproses',
-                    style: TextStyle(color: c.onSurfaceVariant, fontSize: 16),
+                    style: TextStyle(
+                      color: c.onSurfaceVariant,
+                      fontSize: _fms.text,
+                    ),
                   ),
                 )
               : Stack(
@@ -195,7 +206,7 @@ class _FmsCardStackState extends State<FmsCardStack> {
                       AnimatedPositioned(
                         key: ObjectKey(_pile[depth]),
                         duration: time,
-                        curve: _thrown ? Curves.easeIn : _spring,
+                        curve: _thrown ? Curves.easeIn : _fms.spring,
                         left: depth == 0 ? _x : 0,
                         right: depth == 0 ? -_x : 0,
                         top: depth * 13.0,
@@ -204,7 +215,7 @@ class _FmsCardStackState extends State<FmsCardStack> {
                           scale: 1 - depth * 0.06,
                           alignment: Alignment.bottomCenter,
                           duration: time,
-                          curve: _spring,
+                          curve: _fms.spring,
                           child: AnimatedRotation(
                             turns: depth == 0 ? _x / 5760 : 0,
                             duration: time,

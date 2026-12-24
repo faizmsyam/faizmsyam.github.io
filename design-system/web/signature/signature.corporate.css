@@ -1,0 +1,9 @@
+/* names */
+.fms-signature {
+  --semi: var(--fms-semi, 500);
+}
+.fms-signature { gap: 6px; }
+.fms-signature > span { font-size: calc(var(--text) - 1px); font-weight: var(--semi); }
+.fms-signature-pad { height: 150px; }
+.fms-signature-pad path { stroke-width: 2.2; }
+.fms-signature-row button { padding: 0 10px; font-weight: var(--semi); }

@@ -1,0 +1,13 @@
+/* names */
+.fms-pull {
+  --rx: var(--fms-box-radius, calc(var(--fms-radius, 6px) * 1.5));
+  --subtle: var(--fms-subtle, #f5f6f8);
+}
+.fms-pull { border-radius: var(--rx); }
+.fms-pull header { height: 50px; padding: 0 8px 0 16px; font-size: var(--text); }
+.fms-pull header button { font-size: calc(var(--text) - 2px); }
+.fms-pull-drop { background: var(--subtle); color: var(--muted); }
+.fms-pull-drop svg { width: 22px; }
+.fms-pull ul { padding: 0 16px; }
+.fms-pull li { height: var(--cell-h); font-size: calc(var(--text) - 1px); }
+.fms-pull li span { font-size: calc(var(--text) - 2px); }

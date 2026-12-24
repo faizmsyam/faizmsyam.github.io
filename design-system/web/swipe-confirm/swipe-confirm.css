@@ -1,0 +1,82 @@
+.fms-swipe {
+  --brand: var(--fms-brand, #ffb800);
+  --on-brand: var(--fms-on-brand, #2f1c00);
+  --soft: var(--fms-brand-soft, #feecce);
+  --tone: var(--fms-brand-text, #875f00);
+  --ok: var(--fms-success, #16794a);
+  --surface: var(--fms-surface, #ffffff);
+  --r: var(--fms-button-radius, var(--fms-radius, 14px));
+  --size: calc(var(--btn-h) + 20px);
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  --x: 0px;
+  --p: 0;
+  --bold: var(--fms-bold, 700);
+  --btn-h: var(--fms-button-h, 48px);
+  --motion: var(--fms-motion, 1);
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: min(100% - 32px, 340px);
+  height: var(--size);
+  border-radius: calc(var(--r) + 6px);
+  background: var(--soft);
+  color: var(--tone);
+  overflow: hidden;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: color .3s;
+}
+.fms-swipe::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--x) + var(--size));
+  border-radius: inherit;
+  background: var(--brand);
+  transition: background .3s;
+}
+.fms-swipe-label {
+  position: relative;
+  padding-left: calc(var(--size) - 12px);
+  font-weight: var(--bold);
+  opacity: calc(1 - var(--p) * 1.7);
+  -webkit-mask: linear-gradient(100deg, #000 35%, rgb(0 0 0 / calc(1 - .62 * var(--motion))) 50%, #000 65%) 0 / 300%;
+  mask: linear-gradient(100deg, #000 35%, rgb(0 0 0 / calc(1 - .62 * var(--motion))) 50%, #000 65%) 0 / 300%;
+  animation: fms-swipe-shine 2.6s linear infinite;
+}
+.fms-swipe-thumb {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  display: grid;
+  place-items: center;
+  width: calc(var(--size) - 12px);
+  height: calc(var(--size) - 12px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--r);
+  background: var(--surface);
+  color: var(--tone);
+  transform: translateX(var(--x));
+  cursor: grab;
+  touch-action: pan-y;
+}
+.fms-swipe-thumb:focus-visible { outline: var(--fms-ring, 3px) solid var(--tone); outline-offset: -6px; }
+.fms-swipe svg { width: 26px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.fms-swipe .fms-swipe-check { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.fms-swipe:not(.is-dragging)::before { transition: width var(--dur) var(--spring), background .3s; }
+.fms-swipe:not(.is-dragging) .fms-swipe-thumb { transition: transform var(--dur) var(--spring); }
+.fms-swipe[data-state="done"] { color: var(--surface); }
+.fms-swipe[data-state="done"]::before { background: var(--ok); }
+.fms-swipe[data-state="done"] .fms-swipe-label { padding: 0 calc(var(--size) - 8px) 0 0; opacity: 1; mask: none; -webkit-mask: none; animation: none; }
+.fms-swipe[data-state="done"] .fms-swipe-thumb { color: var(--ok); }
+.fms-swipe[data-state="done"] .fms-swipe-arrow { opacity: 0; }
+.fms-swipe[data-state="done"] .fms-swipe-check { stroke-dashoffset: 0; transition: stroke-dashoffset .4s .1s; }
+@keyframes fms-swipe-shine { from { mask-position: 100%; -webkit-mask-position: 100%; } to { mask-position: 0; -webkit-mask-position: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .fms-swipe, .fms-swipe::before, .fms-swipe::after,
+  .fms-swipe *, .fms-swipe ::before, .fms-swipe ::after { transition-duration: .01ms !important; animation: none !important; }
+}

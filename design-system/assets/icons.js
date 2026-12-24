@@ -1,4 +1,4 @@
-/*! FMS Design System v1.0.0 | MIT License | (c) 2026 FMS Projects */
+/*! FMS Design System v1.1.0 | MIT License | (c) 2026 FMS Projects */
 /* Original icon set: 24px grid, 1.75px stroke, round caps. [id, svg body, Flutter icon] */
 (function () {
   'use strict';

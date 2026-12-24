@@ -1,0 +1,9 @@
+/* names */
+.fms-tips {
+
+}
+.fms-tips { padding: 3px; border-radius: calc(var(--r) + 3px); }
+.fms-tips button { width: calc(var(--btn-h) - 4px); height: calc(var(--btn-h) - 4px); }
+.fms-tips svg { width: 19px; }
+.fms-tip { bottom: calc(100% + 9px); height: 28px; border-radius: 5px; font-size: calc(var(--text) - 3px); font-weight: var(--semi); line-height: 28px; transform: translate(calc(var(--x) - 50%), 4px); }
+.fms-tip::after { bottom: -3px; width: 8px; height: 8px; margin-left: -4px; border-radius: 1px; }

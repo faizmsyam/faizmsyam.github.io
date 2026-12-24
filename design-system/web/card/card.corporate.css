@@ -1,0 +1,9 @@
+/* names */
+.fms-card {
+  --bold: var(--fms-bold, 600);
+}
+.fms-card { width: 244px; }
+.fms-card h3 { font-size: var(--text); font-weight: var(--bold); }
+.fms-card p { font-size: calc(var(--text) - 1px); font-weight: 400; }
+.fms-card button { right: 12px; top: calc(var(--btn-h) / -2); width: var(--btn-h); height: var(--btn-h); border-width: 3px; font-size: var(--text); }
+.fms-card button svg { width: 20px; }

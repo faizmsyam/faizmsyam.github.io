@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'fms_theme.dart';
+
 class FmsTab {
   const FmsTab(this.label, {required this.child, this.badge});
 
@@ -15,19 +17,22 @@ class FmsTabs extends StatefulWidget {
     required this.tabs,
     this.initial = 0,
     this.onChanged,
-    this.radius = 14,
+    this.radius,
   });
 
   final List<FmsTab> tabs;
   final int initial;
   final ValueChanged<int>? onChanged;
-  final double radius;
+  final double? radius;
 
   @override
   State<FmsTabs> createState() => _FmsTabsState();
 }
 
 class _FmsTabsState extends State<FmsTabs> {
+  FmsTokens get _fms => FmsTokens.of(context);
+  double get _radius => widget.radius ?? _fms.radius;
+
   static const Duration _fast = Duration(milliseconds: 260);
   static const Duration _slow = Duration(milliseconds: 480);
 
@@ -56,17 +61,17 @@ class _FmsTabsState extends State<FmsTabs> {
           behavior: HitTestBehavior.opaque,
           onTap: () => _select(i),
           child: SizedBox(
-            height: 52,
+            height: _fms.by(52, 42),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Flexible(
                   child: AnimatedDefaultTextStyle(
-                    duration: const Duration(milliseconds: 200),
+                    duration: _fms.time(200),
                     style: TextStyle(
                       color: on ? c.onSurface : c.onSurfaceVariant,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
+                      fontSize: _fms.by(_fms.text, _fms.text - 1),
+                      fontWeight: _fms.by(_fms.bold, _fms.semi),
                     ),
                     child: Text(
                       tab.label,
@@ -83,17 +88,23 @@ class _FmsTabsState extends State<FmsTabs> {
                       vertical: 2,
                     ),
                     decoration: BoxDecoration(
-                      color: c.primaryContainer,
+                      color: _fms.by(
+                        c.primaryContainer,
+                        c.surfaceContainerHighest,
+                      ),
                       borderRadius: BorderRadius.circular(
-                        (widget.radius * 0.8).clamp(5.0, 11.0),
+                        _fms.by((_radius * 0.8).clamp(5.0, 11.0), 99),
                       ),
                     ),
                     child: Text(
                       badge,
                       style: TextStyle(
-                        color: c.onPrimaryContainer,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
+                        color: _fms.by(
+                          c.onPrimaryContainer,
+                          c.onSurfaceVariant,
+                        ),
+                        fontSize: _fms.font(13),
+                        fontWeight: _fms.bold,
                       ),
                     ),
                   ),
@@ -122,7 +133,7 @@ class _FmsTabsState extends State<FmsTabs> {
             left: start,
             width: end - start,
             bottom: 0,
-            height: 5,
+            height: _fms.by(5, 2),
             child: DecoratedBox(
               decoration: BoxDecoration(
                 color: c.primary,
@@ -152,7 +163,7 @@ class _FmsTabsState extends State<FmsTabs> {
                 left: 0,
                 right: 0,
                 bottom: 0,
-                height: 2,
+                height: _fms.line,
                 child: ColoredBox(color: c.outlineVariant),
               ),
               Row(
@@ -164,12 +175,12 @@ class _FmsTabsState extends State<FmsTabs> {
             ],
           ),
         ),
-        const SizedBox(height: 18),
+        SizedBox(height: _fms.by(18, 14)),
         // The page enters from the side the underline is heading to.
         TweenAnimationBuilder<double>(
           key: ValueKey<int>(_index),
           tween: Tween<double>(begin: 1, end: 0),
-          duration: const Duration(milliseconds: 380),
+          duration: _fms.time(380),
           curve: Curves.easeOutCubic,
           builder: (BuildContext context, double t, Widget? child) => Opacity(
             opacity: 1 - t,

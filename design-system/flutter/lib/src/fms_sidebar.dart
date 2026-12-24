@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'fms_theme.dart';
+
 class FmsSideItem {
   const FmsSideItem(this.icon, this.label, {this.badge});
 
@@ -15,21 +17,23 @@ class FmsSidebar extends StatefulWidget {
     required this.items,
     required this.index,
     required this.onChanged,
-    this.radius = 14,
+    this.radius,
   });
 
   final List<FmsSideItem> items;
   final int index;
   final ValueChanged<int> onChanged;
-  final double radius;
+  final double? radius;
 
   @override
   State<FmsSidebar> createState() => _FmsSidebarState();
 }
 
 class _FmsSidebarState extends State<FmsSidebar> {
-  static const Curve _spring = Cubic(0.34, 1.55, 0.64, 1);
-  static const double _row = 50;
+  FmsTokens get _fms => FmsTokens.of(context);
+  double get _radius => widget.radius ?? _fms.radius;
+
+  double get _row => _fms.by(50, 40);
   static const double _gap = 4;
   bool _small = false;
 
@@ -37,7 +41,7 @@ class _FmsSidebarState extends State<FmsSidebar> {
     final FmsSideItem item = widget.items[i];
     final bool on = i == widget.index;
     final String? badge = item.badge;
-    final Color ink = on ? c.onPrimary : c.onSurfaceVariant;
+    final Color ink = on ? _fms.onPick(c) : c.onSurfaceVariant;
 
     return Tooltip(
       message: _small ? item.label : '',
@@ -48,23 +52,23 @@ class _FmsSidebarState extends State<FmsSidebar> {
         excludeSemantics: true,
         onTap: () => widget.onChanged(i),
         child: InkWell(
-          borderRadius: BorderRadius.circular(widget.radius),
+          borderRadius: BorderRadius.circular(_radius),
           onTap: () => widget.onChanged(i),
           child: SizedBox(
             height: _row,
             child: Row(
               children: [
-                const SizedBox(width: 13),
-                Icon(item.icon, size: 25, color: ink),
-                const SizedBox(width: 13),
+                SizedBox(width: _fms.by(13, 10)),
+                Icon(item.icon, size: _fms.by(25, 20), color: ink),
+                SizedBox(width: _fms.by(13, 10)),
                 Expanded(
                   child: Text(
                     item.label,
                     maxLines: 1,
                     style: TextStyle(
                       color: ink,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
+                      fontSize: _fms.by(_fms.text, _fms.text - 1),
+                      fontWeight: _fms.by(_fms.bold, _fms.semi),
                     ),
                   ),
                 ),
@@ -83,8 +87,8 @@ class _FmsSidebarState extends State<FmsSidebar> {
                       badge,
                       style: TextStyle(
                         color: c.onPrimaryContainer,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
+                        fontSize: _fms.font(13),
+                        fontWeight: _fms.bold,
                       ),
                     ),
                   ),
@@ -106,15 +110,15 @@ class _FmsSidebarState extends State<FmsSidebar> {
       widthFactor: 1,
       heightFactor: 1,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 420),
+        duration: _fms.time(420),
         curve: Curves.easeOutQuint,
-        width: _small ? 75 : 250,
-        padding: const EdgeInsets.all(10),
+        width: _small ? _fms.by(75, 58) : _fms.by(250, 220),
+        padding: EdgeInsets.all(_fms.by(10, 8)),
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           color: c.surface,
-          borderRadius: BorderRadius.circular(widget.radius + 10),
-          border: Border.all(color: c.outlineVariant, width: 2),
+          borderRadius: BorderRadius.circular(_radius + _fms.by(10, 4)),
+          border: Border.all(color: c.outlineVariant, width: _fms.line),
         ),
         child: Material(
           type: MaterialType.transparency,
@@ -127,8 +131,8 @@ class _FmsSidebarState extends State<FmsSidebar> {
                 onPressed: () => setState(() => _small = !_small),
                 icon: AnimatedRotation(
                   turns: _small ? 0.5 : 0,
-                  duration: const Duration(milliseconds: 420),
-                  curve: _spring,
+                  duration: _fms.time(420),
+                  curve: _fms.spring,
                   child: Icon(Icons.arrow_back_rounded, color: c.onSurface),
                 ),
               ),
@@ -139,23 +143,21 @@ class _FmsSidebarState extends State<FmsSidebar> {
                   // Rows keep their full width: labels are cut, not squeezed.
                   child: OverflowBox(
                     alignment: Alignment.topLeft,
-                    minWidth: 226,
-                    maxWidth: 226,
+                    minWidth: _fms.by(226, 202),
+                    maxWidth: _fms.by(226, 202),
                     child: Stack(
                       children: [
                         AnimatedPositioned(
-                          duration: const Duration(milliseconds: 420),
-                          curve: _spring,
+                          duration: _fms.time(420),
+                          curve: _fms.spring,
                           top: widget.index * (_row + _gap),
                           left: 0,
-                          width: _small ? 51 : 226,
+                          width: _small ? _fms.by(51, 40) : _fms.by(226, 202),
                           height: _row,
                           child: DecoratedBox(
                             decoration: BoxDecoration(
-                              color: c.primary,
-                              borderRadius: BorderRadius.circular(
-                                widget.radius,
-                              ),
+                              color: _fms.pick(c),
+                              borderRadius: BorderRadius.circular(_radius),
                             ),
                           ),
                         ),

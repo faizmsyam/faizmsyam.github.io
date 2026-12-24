@@ -1,0 +1,13 @@
+/* names */
+.fms-count {
+  --line-w: var(--fms-line-w, 1px);
+  --edge: var(--fms-field-line, var(--fms-edge, #83868b));
+  --line: var(--fms-line, #dcdee1);
+  --semi: var(--fms-semi, 500);
+}
+.fms-count { padding: 0; border-radius: var(--r); background: var(--surface); box-shadow: inset 0 0 0 var(--line-w) var(--edge); }
+.fms-count button, .fms-count button[data-step="1"] { width: var(--btn-h); height: var(--btn-h); background: none; color: var(--ink); }
+.fms-count button:hover { background: var(--subtle); }
+.fms-count svg { width: 18px; stroke-width: 2; }
+.fms-count output { min-width: 48px; height: var(--btn-h); box-shadow: inset 1px 0 var(--line), inset -1px 0 var(--line); font-size: var(--text); font-weight: var(--semi); }
+.fms-count b { font-weight: inherit; }

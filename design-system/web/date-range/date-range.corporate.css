@@ -1,0 +1,7 @@
+.fms-period { gap: 6px; }
+.fms-period > span:first-child { font-size: calc(var(--text) - 1px); font-weight: var(--semi); }
+.fms-period-open b { font-weight: 400; }
+.fms-period-open small { background: var(--subtle); color: var(--muted); font-weight: var(--semi); }
+.fms-period svg { width: 18px; stroke-width: 1.9; }
+.fms-period-quick button { font-weight: 400; }
+.fms-period-days button { font-weight: 400; }

@@ -1,4 +1,4 @@
-/*! FMS Design System v1.0.0 | MIT License | (c) 2026 FMS Projects */
+/*! FMS Design System | MIT License | (c) 2026 FMS Projects */
 (function () {
   'use strict';
 
@@ -13,6 +13,7 @@
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const lerp = (a, b, t) => a + (b - a) * t;
   const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+  const corporate = () => FMS.state.style === 'corporate';
   const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches);
 
   const store = {
@@ -31,7 +32,7 @@
       }
     },
   };
-  const prefs = { platform: 'html', materialUi: true, withMain: false, markupOnly: false, ...store.get('fms-prefs', {}) };
+  const prefs = { platform: 'html', file: 'html', dartFile: 'dart', materialUi: true, lang: 'id', ...store.get('fms-prefs', {}) };
   const setPref = patch => store.set('fms-prefs', Object.assign(prefs, patch));
 
   /* ---------- feedback + clipboard ---------- */
@@ -90,6 +91,16 @@
     };
   }
 
+  /* The letter's own shapes. Corporate draws them as outlines: the same shapes again on top, in the page color. */
+  let layers = 0;
+  function layer(svg) {
+    const id = `shape-${++layers}`;
+    const g = make('g', { id }, svg);
+    make('use', { href: `#${id}`, class: 'shape-in' }, svg);
+    return g;
+  }
+  const grip = t => Math.max(corporate() ? 22 : 26, t * 0.64);
+
   const point = (svg, e) => {
     const box = svg.getBoundingClientRect();
     return { x: e.clientX - box.left, y: e.clientY - box.top };
@@ -125,7 +136,8 @@
 
   const letterF = (() => {
     const svg = $('letter-f');
-    const bars = [0, 1, 2].map(() => make('rect', { class: 'ink' }, svg));
+    const shape = layer(svg);
+    const bars = [0, 1, 2].map(() => make('rect', { class: 'ink' }, shape));
     const groove = make('path', { class: 'groove' }, svg);
     const k = knob(svg, 'Form: radius sudut', 0, 28);
     let rail = [0, 1];
@@ -137,8 +149,8 @@
       const rx = (t / 2) * f;
       put(bars[0], { x: 0, y: 0, width: t, height: h, rx });
       put(bars[1], { x: 0, y: 0, width: w, height: t, rx });
-      put(bars[2], { x: 0, y: 2 * t, width: w * 0.74, height: t, rx });
-      const size = Math.max(26, t * 0.64);
+      put(bars[2], { x: t * 0.5, y: 2 * t, width: w * 0.74 - t * 0.5, height: t, rx });
+      const size = grip(t);
       rail = [t * 0.5, w - t * 0.5];
       put(groove, { d: `M${rail[0]} ${t / 2}H${rail[1]}`, 'stroke-width': Math.max(3, t * 0.09) });
       k.place(lerp(rail[0], rail[1], f), t / 2, size, f);
@@ -152,10 +164,13 @@
 
   const letterM = (() => {
     const svg = $('letter-m');
-    const stems = [0, 1].map(() => make('rect', { class: 'ink' }, svg));
-    const string = make('path', { class: 'ink-line' }, svg);
+    const shape = layer(svg);
+    const stems = [0, 1].map(() => make('rect', { class: 'ink' }, shape));
+    const string = make('path', { class: 'ink-line' }, shape);
     const k = knob(svg, 'Motion: pantulan pegas', 0, 70);
     const MAX = 0.7;
+    // Calm motion has no bounce, so there the string rests at the top. Pulling it down turns full motion on.
+    const bounce = () => (FMS.state.motion === 'calm' ? 0 : FMS.state.bounce);
     const pos = { x: null, y: null, vx: 0, vy: 0 };
     let held = false;
     let frame = 0;
@@ -164,7 +179,7 @@
       const h = svg.clientHeight;
       return { w, h, t: h / 5, top: h * 0.42, bottom: h * 0.86 };
     };
-    const rest = g => ({ x: g.w / 2, y: lerp(g.top, g.bottom, FMS.state.bounce / MAX) });
+    const rest = g => ({ x: g.w / 2, y: lerp(g.top, g.bottom, bounce() / MAX) });
     function draw() {
       const g = geo();
       const { w, h, t } = g;
@@ -177,11 +192,12 @@
       put(stems[0], { x: 0, y: 0, width: t, height: h, rx });
       put(stems[1], { x: w - t, y: 0, width: t, height: h, rx });
       const y0 = thick / 2 + rx * 0.35;
-      put(string, { d: `M${t * 0.5} ${y0}L${pos.x} ${pos.y}L${w - t * 0.5} ${y0}`, 'stroke-width': thick, 'stroke-linejoin': f > 0.2 ? 'round' : 'miter', 'stroke-linecap': 'butt' });
-      k.place(pos.x, pos.y, Math.max(26, t * 0.64), f);
-      const pct = Math.round(FMS.state.bounce * 100);
+      put(string, { d: `M${t * 0.5} ${y0}L${pos.x} ${pos.y}L${w - t * 0.5} ${y0}`, 'stroke-linejoin': f > 0.2 ? 'round' : 'miter', 'stroke-linecap': 'butt' });
+      string.style.setProperty('--thick', thick);
+      k.place(pos.x, pos.y, grip(t), f);
+      const pct = Math.round(bounce() * 100);
       put(k.g, { 'aria-valuenow': pct, 'aria-valuetext': `${pct} persen` });
-      $('out-m').textContent = `pantulan ${pct}%`;
+      $('out-m').textContent = FMS.state.motion === 'calm' ? 'tenang' : `pantulan ${pct}%`;
     }
     function release() {
       cancelAnimationFrame(frame);
@@ -191,7 +207,7 @@
         return;
       }
       const w0 = (2 * Math.PI) / (FMS.state.duration / 1000);
-      const damping = 2 * w0 * Math.max(0.08, 1 - FMS.state.bounce);
+      const damping = 2 * w0 * Math.max(0.08, 1 - bounce());
       let last = performance.now();
       const step = now => {
         const home = rest(geo());
@@ -209,7 +225,10 @@
       };
       frame = requestAnimationFrame(step);
     }
-    const set = b => FMS.set({ bounce: clamp(Math.round(b * 20) / 20, 0, MAX) });
+    const set = value => {
+      const b = clamp(Math.round(value * 20) / 20, 0, MAX);
+      FMS.set(b ? { bounce: b, motion: 'full' } : corporate() ? { motion: 'calm' } : { bounce: 0 });
+    };
     draggable(svg, k, {
       move(p, drag) {
         const g = geo();
@@ -228,7 +247,7 @@
         release();
       },
       key(d) {
-        set(FMS.state.bounce + d * 0.05);
+        set(bounce() + d * 0.05);
         pos.y -= 24;
         release();
       },
@@ -243,8 +262,9 @@
 
   const letterS = (() => {
     const svg = $('letter-s');
-    const body = make('path', { class: 'ink-line' }, svg);
-    const caps = [0, 1].map(() => make('rect', { class: 'ink' }, svg));
+    const shape = layer(svg);
+    const body = make('path', { class: 'ink-line' }, shape);
+    const caps = [0, 1].map(() => make('rect', { class: 'ink' }, shape));
     const channel = make('path', { class: 'channel', 'stroke-linecap': 'round' }, svg);
     const bands = T.PALETTES.map(p => make('path', { fill: 'none', stroke: p.bright }, svg));
     const tips = [0, 1].map(() => make('circle', {}, svg));
@@ -268,7 +288,8 @@
       const t = h / 5;
       const f = FMS.state.radius / 28;
       const rx = (t / 2) * f;
-      put(body, { d: snake(w, h, rx), 'stroke-width': t });
+      put(body, { d: snake(w, h, rx) });
+      body.style.setProperty('--thick', t);
       put(caps[0], { x: w - t, y: 0, width: t, height: t, rx });
       put(caps[1], { x: 0, y: h - t, width: t, height: t, rx });
       const d = snake(w, h, t * 0.5);
@@ -284,7 +305,7 @@
       if (at === null || (!held && !frame)) at = centre(i);
       else if (before !== length && before > 1) at = (at / before) * length;
       const p = channel.getPointAtLength(clamp(at, 0, length));
-      k.place(p.x, p.y, Math.max(26, t * 0.64), f);
+      k.place(p.x, p.y, grip(t), f);
       k.core.style.fill = FMS.theme.palette.brand;
       put(k.g, { 'aria-valuenow': i + 1, 'aria-valuetext': FMS.theme.palette.name });
       $('out-s').textContent = FMS.theme.palette.id === 'custom' ? FMS.theme.palette.brand : FMS.theme.palette.name;
@@ -305,7 +326,7 @@
       cancelAnimationFrame(frame);
       const from = at;
       const to = centre(Math.max(0, index()));
-      const s = T.spring(FMS.state.bounce, FMS.state.duration);
+      const s = T.spring(FMS.state.motion === 'calm' ? 0 : FMS.state.bounce, FMS.state.duration);
       if (calm.matches) {
         at = to;
         frame = 0;
@@ -369,7 +390,8 @@
     const el = document.createElement('div');
     el.style.cssText = 'width:100%;height:100%';
     const shadow = el.attachShadow({ mode: 'open' });
-    shadow.innerHTML = `<style>${HOST}${item.css}${fill ? ':host > :not(style) { height: 100% }' : ''}</style>${item.html}`;
+    shadow.innerHTML = `<style>${HOST}${T.sheetOf(item, FMS.state.style)}${fill ? ':host > :not(style) { height: 100% }' : ''}</style>${item.html}`;
+    for (const part of shadow.children) part.lang = prefs.lang;
     host.replaceChildren(el);
     try {
       item.js?.(scoped(shadow));
@@ -384,7 +406,8 @@
     const text = item.js.toString();
     return text.slice(text.indexOf('{') + 1, text.lastIndexOf('}')).replace(/^\n+|\s+$/g, '');
   };
-  // A whole main.dart: the widget, a page around it and the colors of the active theme.
+  const themeDart = () => `${T.toFlutter(FMS.themeOf('global'), FMS.themeOf('corporate'))}\n${window.FMS_SHARED}`;
+  // main() for the all-in-one file: a page around the widget, in the active style.
   function runnable(item) {
     const fixed = item.usage.startsWith('const ');
     const usage = item.usage.replace(/^const /, '');
@@ -397,7 +420,7 @@
       : `Scaffold(
       body: SafeArea(
         child: Center(
-          child: Padding(
+          child: ${item.scroll ? 'SingleChildScrollView' : 'Padding'}(
             padding: ${fixed ? '' : 'const '}EdgeInsets.all(24),
             child: ${indent(usage, 12)},
           ),
@@ -408,40 +431,54 @@
 void main() => runApp(
   MaterialApp(
     debugShowCheckedModeBanner: false,
-    theme: ThemeData(colorScheme: colors),
+    theme: FmsTheme.${corporate() ? 'corporate' : 'light'}(),
+    darkTheme: FmsTheme.${corporate() ? 'corporate(Brightness.dark)' : 'dark()'},
     home: ${fixed ? 'const ' : ''}${body},
   ),
 );
-${item.state ? `\n${item.state}\n` : ''}
-/// Warna tema FMS yang sedang aktif.
-const ColorScheme colors = ${T.toScheme(FMS.theme.light, 'light', '')};
-`;
+${item.state ? `\n${item.state}\n` : ''}`;
   }
 
+  /* The files of one component, exactly as they are named in web/<id>/. */
+  const webFiles = item => [
+    { id: 'html', name: `${item.id}.html`, lang: 'html', label: `HTML ${item.name}`, text: () => `${item.html}\n` },
+    { id: 'css', name: `${item.id}.css`, lang: 'css', label: `CSS ${item.name}`, text: () => `/* ${item.name}, gaya ${corporate() ? 'Corporate' : 'Global'} | ${T.NOTICE} */\n${T.bakeWeb(T.sheetOf(item, FMS.state.style), FMS.theme)}\n` },
+    ...(item.js ? [{ id: 'js', name: `${item.id}.js`, lang: 'js', label: `JavaScript ${item.name}`, text: () => `/* ${item.name} | ${T.NOTICE} */\n(() => {\n${jsBody(item)}\n})();\n` }] : []),
+    { id: 'all', name: 'Satu berkas', lang: 'html', label: item.name, text: () => source(item, 'html') },
+  ];
+
+  const dartFiles = item => {
+    const bake = code => T.bakeDart(code, FMS.theme, prefs.materialUi);
+    return [
+      { id: 'dart', name: `fms_${item.id.replace(/-/g, '_')}.dart`, lang: 'dart', label: `${item.name} (Flutter)`, text: () => bake(`${T.DART_HEAD}\n${item.dart}`) },
+      { id: 'theme', name: 'fms_theme.dart', lang: 'dart', label: 'Tema Flutter', text: () => bake(themeDart()) },
+      { id: 'main', name: 'Satu berkas', lang: 'dart', label: `${item.name} lengkap (Flutter)`, text: () => bake(T.bundleDart([themeDart(), item.dart, runnable(item)])) },
+    ];
+  };
+
+  /* A few parts only make sense on the web; for those the Flutter choice falls back to HTML. */
+  const platformOf = item => (item.web ? 'html' : prefs.platform);
+
   function source(item, lang) {
-    if (lang === 'dart') {
-      const code = `${T.DART_HEAD}\n${item.dart}${prefs.withMain ? runnable(item) : ''}`;
-      return T.bakeDart(code, FMS.theme, prefs.materialUi);
-    }
-    if (prefs.markupOnly) return item.html + '\n';
+    if (lang === 'dart') return dartFiles(item)[0].text();
     const js = jsBody(item);
-    const code = `<!-- ${item.name} | FMS Design System v1.0.0 | MIT License | (c) 2026 FMS Projects -->
+    const code = `<!-- ${item.name} | ${T.NOTICE} -->
 ${item.html}
 
 <style>
-${item.css}
+${T.sheetOf(item, FMS.state.style)}
 </style>
 ${js ? `\n<script>\n(() => {\n${js}\n})();\n<\/script>\n` : ''}`;
     return T.bakeWeb(code, FMS.theme);
   }
 
   function prompt(item) {
-    const flutter = prefs.platform === 'dart';
-    return `Pasang komponen "${item.name}" dari FMS Design System ke project ini.
+    const flutter = platformOf(item) === 'dart';
+    return `Pasang komponen "${item.name}" dari FMS Design System (gaya ${corporate() ? 'Corporate' : 'Global'}) ke project ini.
 
 Aturan:
 - Ikuti struktur folder, penamaan, dan gaya kode yang sudah ada di project.
-- Pertahankan animasi, status fokus, dan atribut aksesibilitasnya.
+${flutter ? '' : '- Pisahkan HTML, CSS, dan JavaScript-nya ke berkas masing-masing kalau project ini memisahkannya.\n'}- Pertahankan animasi, status fokus, dan atribut aksesibilitasnya.
 - ${flutter ? 'Ambil warna dari Theme.of(context).colorScheme' : 'Pakai token --fms-* yang sudah ada'}, jangan menulis warna baru.
 - Sambungkan ke data nyata lewat: ${(flutter ? item.params : item.attrs).map(x => x[0]).join('; ') || 'isi teksnya'}.
 - Jangan menambah package atau dependency.
@@ -493,41 +530,79 @@ ${source(item, prefs.platform).trimEnd()}
   let category = 'all';
 
   /* The gallery opens with the pieces that move the most; the rest follow in catalog order. */
-  const FRONT = 'card-stack receipt bell screen-pos rating button countdown screen-approval swipe-list fab-menu loader date-picker voucher like screen-login bar-chart switch hold-confirm card password app-bar stat chips radio-card sidebar steps empty table bottom-nav accordion rupiah button-async timeline upload progress stepper swipe-confirm toast bottom-sheet alert'.split(' ');
+  const FRONT = 'card-stack receipt date-input select2 bell screen-pos rating button countdown color-picker range-slider wizard image-crop screen-approval swipe-list fab-menu loader date-picker voucher like screen-login bar-chart switch hold-confirm card password app-bar stat chips radio-card sidebar steps empty table bottom-nav accordion rupiah button-async timeline upload progress stepper swipe-confirm toast bottom-sheet alert'.split(' ');
   const rank = id => (id === 'carousel' ? 99 : FRONT.includes(id) ? FRONT.indexOf(id) : FRONT.length); // the last cell may become very wide
   const SHOWN = [...CATALOG].sort((a, b) => rank(a.id) - rank(b.id));
 
+  const show = cell => {
+    const item = CATALOG.find(c => c.id === cell.dataset.id);
+    mount(cell.querySelector('.stage'), item, item.cat === 'layar');
+  };
   const seen = new IntersectionObserver(
     entries => {
       for (const e of entries) {
         if (!e.isIntersecting) continue;
         seen.unobserve(e.target);
-        const item = CATALOG.find(c => c.id === e.target.dataset.id);
-        mount(e.target.querySelector('.stage'), item, item.cat === 'layar');
+        show(e.target);
       }
     },
     { rootMargin: '500px 0px' }
   );
 
   function buildGallery() {
-    quilt.innerHTML = SHOWN.map(
-      c => `<article class="cell ${c.size || ''} tone-${c.tone || 'plain'}" data-id="${c.id}" data-tone="${c.tone || 'plain'}">
+    for (const c of SHOWN) {
+      const cell = Object.assign(document.createElement('article'), {
+        innerHTML: `
   <div class="stage ${c.place === 'top' ? 'top-placed' : ''}"></div>
   <footer>
     <button class="name" type="button" data-open aria-haspopup="dialog">${esc(c.name)}<span>${esc(c.hint)}</span></button>
     <button class="copy" type="button" data-copy>${ICON.svg('copy')}<b></b><span class="sr">${esc(c.name)}</span></button>
-  </footer>
-</article>`
-    ).join('');
-    for (const cell of quilt.children) cells.set(cell.dataset.id, cell);
-    pack();
-    for (const cell of quilt.children) seen.observe(cell);
-    new ResizeObserver(pack).observe(quilt);
+  </footer>`,
+      });
+      cell.dataset.id = c.id;
+      cell.dataset.tone = c.tone || 'plain';
+      cells.set(c.id, cell);
+    }
     const count = id => CATALOG.filter(c => c.cat === id).length;
     $('cats').innerHTML = [['all', 'Semua', CATALOG.length], ...CATEGORIES.map(([id, name]) => [id, name, count(id)])]
       .map(([id, name, n]) => `<button type="button" data-cat="${id}" aria-pressed="${id === 'all'}">${name}<small>${n}</small></button>`)
       .join('');
+    $('index').innerHTML = CATEGORIES.map(([id, name]) => `<section data-cat="${id}"><h3>${name}<small>${count(id)}</small></h3><ul>${CATALOG.filter(c => c.cat === id).map(c => `<li data-id="${c.id}"><a href="#komponen-${c.id}">${esc(c.name)}</a></li>`).join('')}</ul></section>`).join('');
     document.querySelectorAll('[data-count="all"]').forEach(el => (el.textContent = CATALOG.length));
+    arrange();
+    new ResizeObserver(layout).observe(quilt);
+  }
+
+  /* Global is one quilt of color fields. Corporate is a plain grid per category, in catalog order. */
+  let boards = [];
+  function arrange() {
+    for (const [id, cell] of cells) {
+      const item = CATALOG.find(c => c.id === id);
+      cell.className = `cell ${item.size || ''} tone-${corporate() ? 'plain' : cell.dataset.tone} ${item.pops ? 'pops' : ''}`;
+    }
+    if (corporate()) {
+      boards = CATEGORIES.map(([id, name]) => {
+        const group = Object.assign(document.createElement('section'), { className: 'group', innerHTML: `<h3>${name}</h3><div class="board"></div>` });
+        return { group, box: group.lastElementChild, list: CATALOG.filter(c => c.cat === id).map(c => cells.get(c.id)), min: 300 };
+      });
+      for (const { box, list } of boards) box.append(...list);
+      quilt.replaceChildren(...boards.map(b => b.group));
+    } else {
+      boards = [{ box: quilt, list: SHOWN.map(c => cells.get(c.id)), min: 330 }];
+      quilt.replaceChildren(...boards[0].list);
+    }
+    quilt.style.gridTemplateColumns = '';
+    layout();
+    for (const cell of cells.values()) {
+      cell.querySelector('.stage').replaceChildren();
+      seen.observe(cell);
+    }
+  }
+  function layout() {
+    for (const board of boards) {
+      if (board.group) board.group.hidden = board.list.every(cell => cell.hidden);
+      pack(board);
+    }
   }
 
   const plain = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -537,9 +612,11 @@ ${source(item, prefs.platform).trimEnd()}
   };
 
   /* Fills the gallery slot by slot, then stretches neighbours until no gap is left. */
-  function pack() {
-    const rest = SHOWN.map(c => cells.get(c.id)).filter(cell => !cell.hidden);
-    const cols = Math.max(1, Math.floor(quilt.clientWidth / 330));
+  function pack({ box: host, list, min }) {
+    const rest = list.filter(cell => !cell.hidden);
+    if (!rest.length) return;
+    const flat = corporate();
+    const cols = Math.max(1, Math.floor(host.clientWidth / min));
     const grid = [];
     const at = (r, c) => (r < 0 ? undefined : (grid[r] ??= [])[c]);
     const free = (r, c, w, h) => {
@@ -569,7 +646,7 @@ ${source(item, prefs.platform).trimEnd()}
         .filter(box => free(r, c, box.w, box.h));
       // Skip ahead a little when two strong colors would touch.
       const strong = box => box.tone === 'ink' || box.tone === 'bright';
-      const box = fits.slice(0, 12).find(x => !strong(x) || !around(x).some(y => y.tone === x.tone)) || fits[0] || { r, c, w: 1, h: 1 };
+      const box = (flat ? null : fits.slice(0, 12).find(x => !strong(x) || !around(x).some(y => y.tone === x.tone))) || fits[0] || { r, c, w: 1, h: 1 };
       claim(box);
       if (!box.cell) continue;
       rest.splice(rest.indexOf(box.cell), 1);
@@ -584,11 +661,11 @@ ${source(item, prefs.platform).trimEnd()}
         else if (right?.cell && free(right.r, c, 1, right.h)) claim(Object.assign(right, { c, w: right.w + 1 }));
       }
     }
-    quilt.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+    host.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
     boxes.sort((a, b) => a.r - b.r || a.c - b.c);
     for (const box of boxes) {
       box.cell.style.gridArea = `${box.r + 1} / ${box.c + 1} / span ${box.h} / span ${box.w}`;
-      if (box.tone === 'ink' || box.tone === 'bright') continue;
+      if (flat || box.tone === 'ink' || box.tone === 'bright') continue;
       // White and pale trade places, so two equal cells never touch.
       const pale = around(box).reduce((sum, x) => sum + (x.light === 'pale') - (x.light === 'plain'), 0);
       box.light = pale ? (pale > 0 ? 'plain' : 'pale') : box.tone;
@@ -597,7 +674,7 @@ ${source(item, prefs.platform).trimEnd()}
     }
     // Keyboard order follows what is on screen.
     const order = boxes.map(box => box.cell);
-    if (order.some((cell, i) => cell !== quilt.children[i])) quilt.prepend(...order);
+    if (order.some((cell, i) => cell !== host.children[i])) host.prepend(...order);
   }
 
   const inView = box => box.bottom > -200 && box.top < innerHeight + 200;
@@ -620,11 +697,13 @@ ${source(item, prefs.platform).trimEnd()}
     const before = places();
     let n = 0;
     for (const c of CATALOG) {
-      const show = (category === 'all' || c.cat === category) && (!q || matches(c, q));
-      cells.get(c.id).hidden = !show;
-      n += show;
+      const wanted = (category === 'all' || c.cat === category) && (!q || matches(c, q));
+      cells.get(c.id).hidden = !wanted;
+      $('index').querySelector(`[data-id="${c.id}"]`).hidden = !wanted;
+      n += wanted;
     }
-    pack();
+    for (const part of $('index').children) part.hidden = !part.querySelector('li:not([hidden])');
+    layout();
     $('none').hidden = n > 0;
     $('none-q').textContent = q;
     $('found').textContent = `${n} komponen`;
@@ -653,8 +732,17 @@ ${source(item, prefs.platform).trimEnd()}
     const item = CATALOG.find(c => c.id === cell.dataset.id);
     if (e.target.closest('[data-open]')) open(item.id);
     const b = e.target.closest('[data-copy]');
-    if (b) copy(source(item, prefs.platform), `${item.name} (${prefs.platform === 'dart' ? 'Flutter' : 'HTML'})`);
+    if (b) copy(source(item, platformOf(item)), platformOf(item) === 'dart' ? `${item.name} (Flutter, butuh fms_theme.dart)` : `${item.name} (HTML, CSS, JS)`);
   });
+  /* A component with a panel comes to the front, so its neighbours do not cover it. */
+  quilt.addEventListener(
+    'pointerdown',
+    e => {
+      for (const cell of quilt.querySelectorAll('.is-front')) cell.classList.remove('is-front');
+      e.target.closest('.cell.pops')?.classList.add('is-front');
+    },
+    true
+  );
 
   /* Radio groups share one behavior: click or arrow keys, one checked item. */
   function radios(group, value, onPick) {
@@ -689,8 +777,7 @@ ${source(item, prefs.platform).trimEnd()}
 
   const syncPlatform = () => {
     setPlatform(prefs.platform);
-    const label = prefs.platform === 'dart' ? 'Salin Flutter' : 'Salin HTML';
-    for (const b of quilt.querySelectorAll('.copy b')) b.textContent = label;
+    for (const [id, cell] of cells) cell.querySelector('.copy b').textContent = platformOf(CATALOG.find(c => c.id === id)) === 'dart' ? 'Salin Flutter' : 'Salin HTML';
     renderFoundation();
   };
   const setPlatform = radios($('platform'), prefs.platform, v => {
@@ -700,13 +787,22 @@ ${source(item, prefs.platform).trimEnd()}
 
   /* ---------- code block ---------- */
   function codeBlock(host, tabs, active, onTab) {
-    const tab = tabs.find(t => t.id === active) || tabs[0];
-    const text = tab.text();
-    host.innerHTML = `<div class="code-top"><div class="code-tabs" role="tablist">${tabs.map(t => `<button type="button" role="tab" data-t="${t.id}" aria-selected="${t === tab}">${t.name}</button>`).join('')}</div><button class="code-copy" type="button">${ICON.svg('copy')}Salin</button></div><pre tabindex="0"><code>${highlight(text, tab.lang)}</code></pre>`;
-    host.querySelector('.code-copy').onclick = () => copy(tab.text(), tab.label || tab.name);
-    host.querySelector('.code-tabs').onclick = e => {
+    const now = tabs.find(t => t.id === active) || tabs[0];
+    const held = host.querySelector('.code-tabs')?.contains(document.activeElement);
+    host.innerHTML = `<div class="code-top"><div class="code-tabs" role="tablist" aria-label="Berkas">${tabs.map(t => `<button type="button" role="tab" data-t="${t.id}" aria-selected="${t === now}" tabindex="${t === now ? 0 : -1}">${t.name}</button>`).join('')}</div><button class="code-copy" type="button">${ICON.svg('copy')}Salin</button></div><pre tabindex="0"><code>${highlight(now.text(), now.lang)}</code></pre>`;
+    const list = host.querySelector('.code-tabs');
+    if (held) list.querySelector('[aria-selected="true"]').focus();
+    host.querySelector('.code-copy').onclick = () => copy(now.text(), now.label || now.name);
+    list.onclick = e => {
       const b = e.target.closest('[data-t]');
       if (b) onTab(b.dataset.t);
+    };
+    list.onkeydown = e => {
+      const dir = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (!dir) return;
+      e.preventDefault();
+      e.stopPropagation();
+      onTab(tabs[(tabs.indexOf(now) + dir + tabs.length) % tabs.length].id);
     };
   }
 
@@ -724,6 +820,11 @@ ${source(item, prefs.platform).trimEnd()}
   const setTone = radios($('d-tone'), tone, v => {
     tone = v;
     $('d-stage').className = `d-stage ${v === 'auto' ? 'tone-light' : `tone-${v}`}`;
+  });
+  /* Month names, numbers and built-in messages follow lang. */
+  radios($('d-lang'), prefs.lang, v => {
+    setPref({ lang: v });
+    mount($('d-host'), current);
   });
 
   /* Every component has its own link, for example #komponen-otp. */
@@ -745,10 +846,13 @@ ${source(item, prefs.platform).trimEnd()}
     current = item;
     $('d-name').textContent = item.name;
     $('d-about').textContent = item.about;
-    tone = item.tone === 'ink' || item.tone === 'bright' ? item.tone : isDark() ? 'ink' : 'auto';
+    tone = !corporate() && (item.tone === 'ink' || item.tone === 'bright') ? item.tone : isDark() ? 'ink' : 'auto';
     setTone(tone);
+    $('d-lang').hidden = !item.lang;
+    $('d-host').className = `stage ${item.pops ? 'pops top-placed' : ''}`;
+    $('tab-dart').hidden = !!item.web;
     $('d-stage').className = `d-stage ${tone === 'auto' ? 'tone-light' : `tone-${tone}`}`;
-    if (tab === 'html' || tab === 'dart') tab = prefs.platform;
+    if (tab === 'html' || tab === 'dart') tab = platformOf(item);
     renderTab();
     if (!detail.open) {
       detail.showModal();
@@ -773,21 +877,28 @@ ${source(item, prefs.platform).trimEnd()}
       body.innerHTML = `<div class="guide">
 <section><h3>Kapan dipakai</h3><ul>${current.when.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>
 <section><h3>Web: atribut dan event</h3><dl>${rows(current.attrs)}</dl></section>
-<section><h3>Flutter: parameter</h3><dl>${rows(current.params)}</dl></section>
+${current.web ? `<section><h3>Di Flutter</h3><p>${esc(current.instead)}</p></section>` : `<section><h3>Flutter: parameter</h3><dl>${rows(current.params)}</dl></section>`}
 <section><h3>Aksesibilitas</h3><p>${esc(current.a11y)}</p></section>
 </div>`;
       return;
     }
     const options = {
-      html: `<label><input type="checkbox" data-pref="markupOnly" ${prefs.markupOnly ? 'checked' : ''}>Markup saja</label><p>${prefs.markupOnly ? 'Untuk project yang sudah memuat fms.css dan fms.js.' : 'Lengkap dengan CSS dan JavaScript. Tempel di halaman mana pun, langsung jalan.'}</p>`,
-      dart: `<div class="seg" id="import" role="radiogroup" aria-label="Import Flutter"><button type="button" role="radio" data-import="true">material_ui</button><button type="button" role="radio" data-import="false">flutter/material</button></div><label><input type="checkbox" data-pref="withMain" ${prefs.withMain ? 'checked' : ''}>Sertakan main()</label><p>${prefs.materialUi ? 'Untuk Flutter 3.47 ke atas. Project lama? Pilih flutter/material, samakan dengan import di main.dart.' : 'Untuk Flutter 3.27 sampai 3.46. Mulai 3.50 import ini deprecated, pakai material_ui.'}</p>`,
+      html: `<p>${{ html: 'Markup saja. Gaya dan perilakunya ada di dua berkas sebelahnya.', css: `Sudah berisi gaya ${corporate() ? 'Corporate' : 'Global'} dan setelan yang sedang aktif. Tidak perlu berkas lain.`, js: 'Sama untuk Global dan Corporate. Muat dengan <code>defer</code> atau di akhir halaman.', all: 'HTML, CSS, dan JavaScript jadi satu. Tempel di halaman mana pun, langsung jalan.' }[webFiles(current).some(f => f.id === prefs.file) ? prefs.file : 'html']}</p>`,
+      dart: `<div class="seg" id="import" role="radiogroup" aria-label="Import Flutter"><button type="button" role="radio" data-import="true">material_ui</button><button type="button" role="radio" data-import="false">flutter/material</button></div><p>${{ dart: 'Widget-nya saja. Simpan di samping <code>fms_theme.dart</code>, yang cukup disalin sekali untuk semua widget.', theme: `Token dan warna untuk kedua gaya. Pakai <code>FmsTheme.${corporate() ? 'corporate' : 'light'}()</code> di MaterialApp.`, main: 'Tema, widget, dan <code>main()</code> jadi satu, langsung jalan sebagai main.dart.' }[prefs.dartFile]} ${prefs.materialUi ? 'Untuk Flutter 3.47 ke atas. Project lama? Pilih flutter/material, samakan dengan import di main.dart.' : 'Untuk Flutter 3.27 sampai 3.46. Mulai 3.50 import ini deprecated, pakai material_ui.'}</p>`,
       prompt: '<p>Tempel di Claude Code, Cursor, atau asisten kode lain. Platformnya mengikuti pilihan HTML atau Flutter.</p>',
     };
     body.innerHTML = `<div class="opts">${options[tab]}</div><div class="code"></div>`;
-    const lang = tab === 'prompt' ? prefs.platform : tab;
-    const text = () => (tab === 'prompt' ? prompt(current) : source(current, tab));
-    const name = tab === 'prompt' ? 'Prompt' : lang === 'dart' ? `fms_${current.id.replace(/-/g, '_')}.dart` : `${current.id}.html`;
-    codeBlock(body.querySelector('.code'), [{ id: tab, name, lang, text, label: tab === 'prompt' ? 'Prompt' : `${current.name} (${lang === 'dart' ? 'Flutter' : 'HTML'})` }], tab, () => {});
+    const files = {
+      html: () => webFiles(current),
+      dart: () => dartFiles(current),
+      prompt: () => [{ id: 'prompt', name: 'Prompt', lang: platformOf(current), label: 'Prompt', text: () => prompt(current) }],
+    }[tab]();
+    codeBlock(body.querySelector('.code'), files, tab === 'dart' ? prefs.dartFile : prefs.file, id => {
+      setPref(tab === 'dart' ? { dartFile: id } : { file: id });
+      const at = body.querySelector('.code-tabs').contains(document.activeElement);
+      renderTab();
+      if (at) body.querySelector('.code-tabs [aria-selected="true"]').focus();
+    });
     const imports = body.querySelector('#import');
     if (imports)
       radios(imports, prefs.materialUi, v => {
@@ -797,13 +908,6 @@ ${source(item, prefs.platform).trimEnd()}
       });
   }
 
-  $('d-body').addEventListener('change', e => {
-    const key = e.target.dataset.pref;
-    if (!key) return;
-    setPref({ [key]: e.target.checked });
-    renderTab();
-    $('d-body').querySelector(`[data-pref="${key}"]`).focus();
-  });
   $('d-tabs').addEventListener('click', e => {
     const b = e.target.closest('[data-tab]');
     if (!b) return;
@@ -818,15 +922,16 @@ ${source(item, prefs.platform).trimEnd()}
     const dir = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
     if (!dir) return;
     e.stopPropagation();
-    const items = [...$('d-tabs').children];
+    const items = [...$('d-tabs').children].filter(b => !b.hidden);
     const next = items[(items.indexOf(e.target) + dir + items.length) % items.length];
     next.focus();
     next.click();
   });
 
   const visible = () => {
-    const list = SHOWN.filter(c => !cells.get(c.id).hidden);
-    return list.includes(current) ? list : SHOWN;
+    const all = corporate() ? CATEGORIES.flatMap(([id]) => CATALOG.filter(c => c.cat === id)) : SHOWN;
+    const list = all.filter(c => !cells.get(c.id).hidden);
+    return list.includes(current) ? list : all;
   };
   const go = dir => {
     const list = visible();
@@ -861,23 +966,76 @@ ${source(item, prefs.platform).trimEnd()}
     }
   });
 
-  /* ---------- theme panel ---------- */
+  /* ---------- settings panel ---------- */
   const panel = $('panel');
   $('swatches').setAttribute('role', 'radiogroup');
   $('swatches').setAttribute('aria-label', 'Palet');
   $('swatches').innerHTML = T.PALETTES.map(p => `<button type="button" role="radio" data-id="${p.id}" style="background:${p.bright}" aria-label="${p.name}" title="${p.name}"></button>`).join('');
   const setSwatch = radios($('swatches'), FMS.state.palette, v => FMS.set({ palette: v, brand: null }));
+  const setStyle = [$('style'), $('p-style')].map(group => radios(group, FMS.state.style, v => FMS.set({ style: v })));
+
+  const GROUPS = [
+    ['button', 'Tombol', []],
+    ['field', 'Kolom isian', [['field', 'Tampilan', [['filled', 'Terisi'], ['outlined', 'Bergaris']]], ['label', 'Label', [['inside', 'Di dalam'], ['top', 'Di atas']]]]],
+    ['box', 'Kartu dan dialog', []],
+    ['cell', 'Tabel dan daftar', []],
+    ['small', 'Checkbox, badge, chip', []],
+    ['base', 'Umum', []],
+    ['motion', 'Gerak', [['motion', 'Gaya gerak', [['full', 'Penuh'], ['calm', 'Tenang']]]]],
+  ];
+  const ROWS = [
+    ...T.SETTINGS.map(x => ({ ...x, unit: 'px', step: 1 })),
+    { key: 'shadow', css: 'shadow', group: 'box', name: 'Bayangan', min: 0, max: 200, step: 10, unit: '%' },
+    { key: 'bounce', css: 'spring', group: 'motion', name: 'Pantulan', min: 0, max: 0.7, step: 0.05, unit: '%', show: v => Math.round(v * 100) },
+    { key: 'duration', css: 'dur', group: 'motion', name: 'Durasi', min: 200, max: 900, step: 50, unit: 'ms' },
+  ];
+  const valueOf = row => FMS.state[row.key] ?? row.from(FMS.state);
+  const print = (row, v) => `${(row.show ?? (x => x))(v)}${row.unit === '%' ? '%' : ` ${row.unit}`}`;
+  $('knobs').innerHTML = GROUPS.map(
+    ([id, name, choices]) => `<details name="setelan" data-group="${id}"${id === 'button' ? ' open' : ''}><summary><b>${name}</b><output></output></summary><div>${choices
+      .map(([key, label, options]) => `<div class="pick"><span>${label}</span><div class="seg" role="radiogroup" aria-label="${name}: ${label}" data-choice="${key}">${options.map(([v, text]) => `<button type="button" role="radio" data-v="${v}">${text}</button>`).join('')}</div></div>`)
+      .join('')}${ROWS.filter(x => x.group === id)
+      .map(x => `<div class="range" data-key="${x.key}"><label for="r-${x.key}">${x.name}</label><button type="button" class="undo" aria-label="Kembalikan ${x.name.toLowerCase()} ${name.toLowerCase()}">${ICON.svg('refresh')}</button><output for="r-${x.key}"></output><input type="range" id="r-${x.key}" min="${x.min}" max="${x.max}" step="${x.step}"></div>`)
+      .join('')}</div></details>`
+  ).join('');
+  const knobs = [...$('knobs').querySelectorAll('[data-key]')].map(el => ({ el, row: ROWS.find(x => x.key === el.dataset.key), input: el.querySelector('input'), out: el.querySelector('output'), undo: el.querySelector('.undo') }));
+  const choices = [...$('knobs').querySelectorAll('[data-choice]')].map(el => ({ key: el.dataset.choice, set: radios(el, FMS.state[el.dataset.choice], v => FMS.set({ [el.dataset.choice]: v })) }));
+  $('knobs').addEventListener('input', e => {
+    const key = e.target.closest('[data-key]')?.dataset.key;
+    if (key) FMS.set({ [key]: +e.target.value });
+  });
+  $('knobs').addEventListener('click', e => {
+    const box = e.target.closest('.undo')?.parentElement;
+    if (!box) return;
+    FMS.set({ [box.dataset.key]: T.STYLES[FMS.state.style][box.dataset.key] });
+    box.querySelector('input').focus();
+  });
+  const densityNow = () => Object.keys(T.DENSITY).find(id => Object.entries(T.density(FMS.state.style, id)).every(([k, v]) => FMS.state[k] === v));
+  const setDensity = radios($('density'), densityNow(), v => FMS.set(T.density(FMS.state.style, v)));
+
+  /* A few real components inside the panel, because on a phone the panel covers the page. */
+  const SAMPLE = {
+    use: ['button', 'text-field', 'chips'],
+    html: `<div class="fms-sample"><div class="fms-sample-row"><button class="fms-button" type="button">Simpan</button><button class="fms-button" data-variant="outline" type="button">Batal</button></div>
+<div class="fms-field"><input id="fms-sample-name" placeholder=" " value="Rani Wijaya" autocomplete="off"><label for="fms-sample-name">Nama penerima</label></div>
+<div class="fms-chips" role="group" aria-label="Contoh chip"><button type="button" aria-pressed="true">Kopi</button><button type="button" aria-pressed="false">Teh</button><button type="button" aria-pressed="false">Roti</button></div></div>`,
+    css: '.fms-sample{display:grid;gap:var(--fms-gap);width:100%;box-sizing:border-box;padding:14px 16px}.fms-sample-row{display:flex;gap:var(--fms-gap)}.fms-sample .fms-field{width:100%;margin:0}.fms-sample .fms-chips{padding:0;justify-content:start;max-width:none}',
+  };
+  function drawSample() {
+    const used = SAMPLE.use.map(id => CATALOG.find(c => c.id === id));
+    mount($('p-sample'), { id: 'contoh', html: SAMPLE.html, css: `${used.map(c => T.sheetOf(c, FMS.state.style)).join('\n')}${SAMPLE.css}`, js: doc => used.forEach(c => c.js?.(doc)) });
+  }
 
   for (const b of document.querySelectorAll('[data-panel]'))
     b.addEventListener('click', () => {
-      if (panel.open) panel.close();
-      else panel.show();
+      if (panel.open) return panel.close();
+      panel.show();
+      drawSample();
     });
   $('p-close').onclick = () => panel.close();
   panel.addEventListener('keydown', e => e.key === 'Escape' && panel.close());
   panel.addEventListener('close', () => panel.contains($('snack')) && document.body.append($('snack')));
 
-  for (const key of ['radius', 'bounce', 'duration']) $(`r-${key}`).addEventListener('input', e => FMS.set({ [key]: +e.target.value }));
   $('brand-pick').addEventListener('input', e => FMS.set({ brand: e.target.value }));
   $('brand-hex').addEventListener('input', e => {
     const ok = T.parseHex(e.target.value);
@@ -885,19 +1043,20 @@ ${source(item, prefs.platform).trimEnd()}
     if (ok) FMS.set({ brand: T.toHex(ok) });
     else $('brand-note').textContent = 'Tulis 6 digit hex, misalnya #3f3fd4.';
   });
-  $('theme-reset').onclick = () => FMS.set({ ...T.DEFAULTS });
+  $('theme-reset').onclick = () => FMS.reset();
 
   const EXPORTS = {
+    changes: { name: 'Yang berubah', label: 'Setelan yang berubah', lang: 'css', text: () => T.toChanges(FMS.theme) },
     css: { name: 'CSS', label: 'Tema CSS', lang: 'css', text: () => T.toCss(FMS.theme) },
     tailwind: { name: 'Tailwind v4', label: 'Tema Tailwind', lang: 'css', text: () => T.toTailwind(FMS.theme) },
-    flutter: { name: 'Flutter', label: 'Tema Flutter', lang: 'dart', text: () => T.bakeDart(T.toFlutter(FMS.theme), FMS.theme, prefs.materialUi) },
-    json: { name: 'JSON', label: 'Token JSON', lang: 'json', text: () => T.toJson(FMS.theme) },
+    flutter: { name: 'Flutter', label: 'Tema Flutter', lang: 'dart', text: () => T.bakeDart(themeDart(), FMS.theme, prefs.materialUi) },
+    config: { name: 'fms.config.json', label: 'fms.config.json', lang: 'json', text: () => T.toConfig(FMS.theme) },
+    json: { name: 'Token JSON', label: 'Token JSON', lang: 'json', text: () => T.toJson(FMS.theme) },
   };
   panel.addEventListener('click', e => {
     const id = e.target.closest('[data-export]')?.dataset.export;
     if (id) copy(EXPORTS[id].text(), EXPORTS[id].label);
   });
-
   let themeTab = 'css';
   const renderThemeCode = () =>
     codeBlock($('theme-code'), Object.entries(EXPORTS).map(([id, x]) => ({ id, ...x })), themeTab, id => {
@@ -916,6 +1075,7 @@ ${source(item, prefs.platform).trimEnd()}
     ['surface', 'Permukaan', 'surface'],
     ['subtle', 'Permukaan redup', 'surfaceContainerHighest'],
     ['line', 'Garis pemisah', 'outlineVariant'],
+    ['edge', 'Garis kolom isian', null],
     ['success', 'Berhasil', null],
     ['warning', 'Perlu perhatian', null],
     ['danger', 'Bahaya', 'error'],
@@ -955,7 +1115,7 @@ ${source(item, prefs.platform).trimEnd()}
       .map(s => `<button type="button" style="background:${s.hex};color:${shade(s.hex, t.palette.deep)}" ${act(fl ? T.dart(s.hex) : s.hex, `Brand ${s.step}`)}>${s.step}<small>${s.hex}</small></button>`)
       .join('');
     $('roles').innerHTML = ROLES.map(([key, name, role]) => {
-      const code = fl ? (role ? `colorScheme.${role}` : `FmsTheme.${key}`) : `var(--fms-${key})`;
+      const code = fl ? (role ? `colorScheme.${role}` : `FmsTokens.of(context).${key}`) : `var(--fms-${key})`;
       return `<button type="button" ${act(code, name)}><i style="background:${set[key]}"></i><span><b>${name}</b><code>${code}</code></span></button>`;
     }).join('');
     $('type').innerHTML = TYPE.map(([name, size, lh, w, ls, text]) => {
@@ -964,6 +1124,14 @@ ${source(item, prefs.platform).trimEnd()}
       const dart = `TextStyle(fontSize: ${size}, height: ${lh}, fontWeight: FontWeight.w${flutterWeight}${ls ? `, letterSpacing: ${+(ls * size).toFixed(2)}` : ''})`;
       return `<button type="button" ${act(fl ? dart : css, name)}><span>${name}, ${size} px</span><b style="font:${w} clamp(${Math.min(size, 30)}px, ${size / 11}vw, ${size}px)/${lh} var(--fms-font);letter-spacing:${ls}em">${text}</b></button>`;
     }).join('');
+    $('sizes').innerHTML = GROUPS.filter(([id]) => id !== 'motion')
+      .map(([id, name]) => `<tbody><tr><th colspan="4" scope="rowgroup">${name}</th></tr>${ROWS.filter(x => x.group === id && x.key !== 'shadow')
+        .map(x => {
+          const code = fl ? `FmsTokens.of(context).${x.key}` : `--fms-${x.css}`;
+          return `<tr><td>${x.name}</td><td><button type="button" ${act(code, `${name}, ${x.name.toLowerCase()}`)}><code>${code}</code></button></td><td><code>${x.key}</code></td><td>${valueOf(x)} px</td></tr>`;
+        })
+        .join('')}</tbody>`)
+      .join('');
     $('space').innerHTML = [4, 8, 12, 16, 24, 32, 48, 64].map(v => `<button type="button" ${act(fl ? `SizedBox(height: ${v})` : `${v}px`, `Spasi ${v}`)}>${v} px<i style="width:${(v / 64) * 100}%"></i></button>`).join('');
     const r = t.radius;
     $('radii').innerHTML = [['Kecil', Math.round(r / 2)], ['Dasar', r], ['Besar', Math.round(r * 1.6)], ['Penuh', 999]]
@@ -987,11 +1155,11 @@ ${source(item, prefs.platform).trimEnd()}
   /* ---------- motion lab ---------- */
   const curve = $('curve');
   const curveParts = {
-    one: make('path', { stroke: '#fff', 'stroke-opacity': 0.35, 'stroke-dasharray': '3 7', 'stroke-width': 2, fill: 'none' }, curve),
-    base: make('path', { stroke: '#fff', 'stroke-opacity': 0.35, 'stroke-width': 2, fill: 'none' }, curve),
-    line: make('path', { fill: 'none', 'stroke-width': 7, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, curve),
-    a: make('text', { fill: '#fff', 'font-size': 14 }, curve),
-    b: make('text', { fill: '#fff', 'font-size': 14, 'text-anchor': 'end' }, curve),
+    one: make('path', { stroke: 'currentColor', 'stroke-opacity': 0.35, 'stroke-dasharray': '3 7', 'stroke-width': 2, fill: 'none' }, curve),
+    base: make('path', { stroke: 'currentColor', 'stroke-opacity': 0.35, 'stroke-width': 2, fill: 'none' }, curve),
+    line: make('path', { class: 'curve-line' }, curve),
+    a: make('text', { fill: 'currentColor', 'font-size': 14 }, curve),
+    b: make('text', { fill: 'currentColor', 'font-size': 14, 'text-anchor': 'end' }, curve),
   };
   function drawCurve() {
     const w = curve.clientWidth;
@@ -1003,12 +1171,12 @@ ${source(item, prefs.platform).trimEnd()}
     const pts = Array.from({ length: 121 }, (_, i) => `${((i / 120) * w).toFixed(1)} ${y(m.at((i / 120) * span)).toFixed(1)}`);
     put(curveParts.one, { d: `M0 ${y(1)}H${w}` });
     put(curveParts.base, { d: `M0 ${y(0)}H${w}` });
-    put(curveParts.line, { d: `M${pts.join('L')}`, stroke: FMS.theme.palette.bright });
+    put(curveParts.line, { d: `M${pts.join('L')}` });
     put(curveParts.a, { x: 0, y: h - 8 });
     put(curveParts.b, { x: w, y: h - 8 });
     curveParts.a.textContent = '0 ms';
     curveParts.b.textContent = `${Math.round(span * 1000)} ms`;
-    $('motion-note').textContent = `Durasi ${FMS.state.duration} ms, pantulan ${Math.round(FMS.state.bounce * 100)}%, tenang setelah ${m.settle} ms. Di Web memakai linear(), di Flutter SpringDescription.withDurationAndBounce atau Cubic.`;
+    $('motion-note').textContent = FMS.state.motion === 'calm' ? `Gerak tenang: perubahan tetap terlihat, selesai dalam ${m.settle} ms, tanpa pantulan, riak, atau hiasan.` : `Durasi ${FMS.state.duration} ms, pantulan ${Math.round(FMS.state.bounce * 100)}%, tenang setelah ${m.settle} ms. Di Web memakai linear(), di Flutter SpringDescription.withDurationAndBounce atau Cubic.`;
   }
   function race() {
     const ball = $('ball');
@@ -1018,20 +1186,26 @@ ${source(item, prefs.platform).trimEnd()}
   }
   $('replay').onclick = race;
   const setFeel = radios($('feel'), FMS.state.bounce, v => {
-    FMS.set({ bounce: +v });
+    FMS.set(+v || !corporate() ? { bounce: +v, motion: 'full' } : { motion: 'calm' });
     race();
   });
 
   /* ---------- downloads ---------- */
-  const kitCss = () => `${T.toCss(FMS.theme)}\n${CATALOG.map(c => `/* ${c.name} */\n${c.css}`).join('\n\n')}\n`;
-  const kitJs = () => `${T.HEAD}\n${CATALOG.filter(c => c.js).map(c => `\n/* ${c.name} */\n(() => {\n${jsBody(c)}\n})();`).join('\n')}\n`;
-  const kitDart = () => T.bakeDart(T.bundleDart([T.toFlutter(FMS.theme), ...CATALOG.map(c => c.dart)]), FMS.theme, prefs.materialUi);
-  window.FMS_KIT = { css: kitCss, js: kitJs, dart: kitDart, source, jsBody, runnable };
+  const kitCss = style => {
+    const t = FMS.themeOf(style);
+    return T.bakeWeb(`${T.toCss(t)}\n${CATALOG.map(c => `/* ${c.name} */\n${T.sheetOf(c, style)}`).join('\n\n')}\n`, t);
+  };
+  const kitJs = () => T.bundleJs(CATALOG.filter(c => c.js).map(c => ({ ...c, js: jsBody(c) })));
+  const kitDart = () => T.bakeDart(T.bundleDart([themeDart(), ...CATALOG.filter(c => c.dart).map(c => c.dart)]), FMS.theme, prefs.materialUi);
+  const kitConfig = () => `${JSON.stringify({ ...JSON.parse(T.toConfig(FMS.themeOf('global'))), ...JSON.parse(T.toConfig(FMS.themeOf('corporate'))), components: 'all', flutterImport: prefs.materialUi ? 'material_ui' : 'flutter' }, null, 2)}\n`;
+  window.FMS_KIT = { css: () => kitCss(FMS.state.style), sheet: kitCss, js: kitJs, dart: kitDart, config: kitConfig, source, webFiles, dartFiles, jsBody };
 
   const SAVES = [
-    ['fms.css', kitCss],
+    ['fms.css', () => kitCss('global')],
+    ['fms-corporate.css', () => kitCss('corporate')],
     ['fms.js', kitJs],
     ['fms_ui.dart', kitDart],
+    ['fms.config.json', kitConfig],
   ];
   $('saves').innerHTML = SAVES.map(([name], i) => `<button class="btn" type="button" data-save="${i}">${ICON.svg('download')}${name}</button>`).join('');
   // Asked for once at load, because the answer can take a while. null means a plain browser download.
@@ -1073,7 +1247,9 @@ ${source(item, prefs.platform).trimEnd()}
   /* ---------- keep everything in step with the theme ---------- */
   function syncPanel() {
     const { state, theme } = FMS;
+    const base = T.STYLES[state.style];
     setSwatch(state.brand ? 'custom' : state.palette);
+    for (const set of setStyle) set(state.style);
     $('brand-pick').value = theme.palette.brand;
     if (document.activeElement !== $('brand-hex')) {
       $('brand-hex').value = theme.palette.brand;
@@ -1081,16 +1257,30 @@ ${source(item, prefs.platform).trimEnd()}
     }
     const ratio = T.contrast(theme.light['on-brand'], theme.light.brand);
     $('brand-note').textContent = `Teks di atasnya ${theme.light['on-brand'] === '#ffffff' ? 'putih' : 'gelap'}, kontras ${ratio.toFixed(1).replace('.', ',')} : 1`;
-    $('r-radius').value = state.radius;
-    $('r-bounce').value = state.bounce;
-    $('r-duration').value = state.duration;
-    $('o-radius').textContent = `${state.radius} px`;
-    $('o-bounce').textContent = `${Math.round(state.bounce * 100)}%`;
-    $('o-duration').textContent = `${state.duration} ms`;
-    setFeel(state.bounce);
+    for (const { el, row, input, out, undo } of knobs) {
+      const v = valueOf(row);
+      input.value = v;
+      out.textContent = print(row, v);
+      undo.hidden = state[row.key] === base[row.key];
+      el.hidden = row.key === 'bounce' && state.motion === 'calm';
+    }
+    for (const { key, set } of choices) set(state[key]);
+    setDensity(densityNow());
+    for (const box of $('knobs').children) {
+      const id = box.dataset.group;
+      box.querySelector('summary output').textContent = id === 'motion' ? (state.motion === 'calm' ? 'Tenang' : `Penuh, ${Math.round(state.bounce * 100)}%`) : ROWS.filter(x => x.group === id && x.unit === 'px').slice(0, 4).map(valueOf).join(' / ');
+    }
+    for (const el of document.querySelectorAll('[data-css-name]')) el.textContent = state.style === 'corporate' ? 'fms-corporate.css' : 'fms.css';
+    setFeel(state.motion === 'calm' ? 0 : state.bounce);
   }
   let late;
-  addEventListener('fms:theme', () => {
+  addEventListener('fms:theme', e => {
+    if (e.detail.restyled) {
+      arrange();
+      if (detail.open) open(current.id);
+      if (panel.open) drawSample();
+      race();
+    }
     drawLetters();
     syncPanel();
     drawCurve();
@@ -1116,5 +1306,5 @@ ${source(item, prefs.platform).trimEnd()}
   watch.observe(curve);
   drawLetters();
   fromHash();
-  if (!calm.matches) setTimeout(letterM.pluck, 700);
+  if (!calm.matches && FMS.state.motion === 'full') setTimeout(letterM.pluck, 700);
 })();

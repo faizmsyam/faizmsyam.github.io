@@ -1,0 +1,9 @@
+/* names */
+.fms-dialog {
+  --shadow: var(--fms-shadow, 0 11px 24px rgb(0 0 0 / 12%));
+}
+.fms-dialog { width: min(100% - 32px, 420px); padding: calc(var(--box-pad) + 4px); box-shadow: var(--shadow); transform: scale(.97); }
+.fms-dialog::backdrop { background: rgb(0 0 0 / .4); }
+@starting-style { .fms-dialog[open] { opacity: 0; transform: scale(.97); } }
+.fms-dialog h2 { margin-bottom: 6px; font-size: calc(var(--text) + 3px); font-weight: var(--bold); letter-spacing: -.01em; }
+.fms-dialog p { margin-bottom: 18px; font-size: calc(var(--text) - 1px); }

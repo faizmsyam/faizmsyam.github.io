@@ -1,0 +1,278 @@
+{
+  "$description": "FMS Design System v2.0.0-beta.2 | MIT License | (c) 2026 FMS Projects",
+  "style": {
+    "$type": "string",
+    "$value": "corporate"
+  },
+  "palette": {
+    "50": {
+      "$type": "color",
+      "$value": "#f4f8ff"
+    },
+    "100": {
+      "$type": "color",
+      "$value": "#e5efff"
+    },
+    "200": {
+      "$type": "color",
+      "$value": "#cbe0ff"
+    },
+    "300": {
+      "$type": "color",
+      "$value": "#abcdff"
+    },
+    "400": {
+      "$type": "color",
+      "$value": "#83b4fe"
+    },
+    "500": {
+      "$type": "color",
+      "$value": "#679ae7"
+    },
+    "600": {
+      "$type": "color",
+      "$value": "#4e80cb"
+    },
+    "700": {
+      "$type": "color",
+      "$value": "#3b66a6"
+    },
+    "800": {
+      "$type": "color",
+      "$value": "#2b4d7f"
+    },
+    "900": {
+      "$type": "color",
+      "$value": "#1d3559"
+    },
+    "950": {
+      "$type": "color",
+      "$value": "#0f1f37"
+    }
+  },
+  "light": {
+    "brand": {
+      "$type": "color",
+      "$value": "#1b4b91"
+    },
+    "on-brand": {
+      "$type": "color",
+      "$value": "#ffffff"
+    },
+    "brand-soft": {
+      "$type": "color",
+      "$value": "#e5efff"
+    },
+    "brand-text": {
+      "$type": "color",
+      "$value": "#1b4b91"
+    },
+    "ink": {
+      "$type": "color",
+      "$value": "#191c21"
+    },
+    "muted": {
+      "$type": "color",
+      "$value": "#5d6165"
+    },
+    "surface": {
+      "$type": "color",
+      "$value": "#ffffff"
+    },
+    "subtle": {
+      "$type": "color",
+      "$value": "#f5f6f8"
+    },
+    "line": {
+      "$type": "color",
+      "$value": "#dcdee1"
+    },
+    "edge": {
+      "$type": "color",
+      "$value": "#83868b"
+    },
+    "success": {
+      "$type": "color",
+      "$value": "#16794a"
+    },
+    "warning": {
+      "$type": "color",
+      "$value": "#9a5700"
+    },
+    "danger": {
+      "$type": "color",
+      "$value": "#c8232c"
+    }
+  },
+  "dark": {
+    "brand": {
+      "$type": "color",
+      "$value": "#8bb8f5"
+    },
+    "on-brand": {
+      "$type": "color",
+      "$value": "#0b2145"
+    },
+    "brand-soft": {
+      "$type": "color",
+      "$value": "#27374f"
+    },
+    "brand-text": {
+      "$type": "color",
+      "$value": "#8bb8f5"
+    },
+    "ink": {
+      "$type": "color",
+      "$value": "#f2f3f5"
+    },
+    "muted": {
+      "$type": "color",
+      "$value": "#aeb1b6"
+    },
+    "surface": {
+      "$type": "color",
+      "$value": "#171a1d"
+    },
+    "subtle": {
+      "$type": "color",
+      "$value": "#23252a"
+    },
+    "line": {
+      "$type": "color",
+      "$value": "#3c4045"
+    },
+    "edge": {
+      "$type": "color",
+      "$value": "#7d8086"
+    },
+    "success": {
+      "$type": "color",
+      "$value": "#5fd697"
+    },
+    "warning": {
+      "$type": "color",
+      "$value": "#ffc65c"
+    },
+    "danger": {
+      "$type": "color",
+      "$value": "#ff8f87"
+    }
+  },
+  "size": {
+    "button-h": {
+      "$type": "dimension",
+      "$value": "40px"
+    },
+    "button-pad": {
+      "$type": "dimension",
+      "$value": "16px"
+    },
+    "button-radius": {
+      "$type": "dimension",
+      "$value": "6px"
+    },
+    "field-h": {
+      "$type": "dimension",
+      "$value": "40px"
+    },
+    "field-pad": {
+      "$type": "dimension",
+      "$value": "12px"
+    },
+    "field-radius": {
+      "$type": "dimension",
+      "$value": "6px"
+    },
+    "box-pad": {
+      "$type": "dimension",
+      "$value": "16px"
+    },
+    "box-radius": {
+      "$type": "dimension",
+      "$value": "9px"
+    },
+    "cell-h": {
+      "$type": "dimension",
+      "$value": "40px"
+    },
+    "cell-pad": {
+      "$type": "dimension",
+      "$value": "12px"
+    },
+    "check": {
+      "$type": "dimension",
+      "$value": "18px"
+    },
+    "chip-h": {
+      "$type": "dimension",
+      "$value": "32px"
+    },
+    "small-radius": {
+      "$type": "dimension",
+      "$value": "4px"
+    },
+    "text": {
+      "$type": "dimension",
+      "$value": "15px"
+    },
+    "gap": {
+      "$type": "dimension",
+      "$value": "8px"
+    },
+    "line-w": {
+      "$type": "dimension",
+      "$value": "1px"
+    },
+    "radius": {
+      "$type": "dimension",
+      "$value": "6px"
+    }
+  },
+  "weight": {
+    "heavy": {
+      "$type": "fontWeight",
+      "$value": 600
+    },
+    "bold": {
+      "$type": "fontWeight",
+      "$value": 600
+    },
+    "semi": {
+      "$type": "fontWeight",
+      "$value": 500
+    }
+  },
+  "motion": {
+    "style": {
+      "$type": "string",
+      "$value": "calm"
+    },
+    "duration": {
+      "$type": "duration",
+      "$value": "450ms"
+    },
+    "bounce": {
+      "$type": "number",
+      "$value": 0.4
+    },
+    "curve": {
+      "$type": "cubicBezier",
+      "$value": [
+        0.2,
+        0,
+        0,
+        1
+      ]
+    }
+  },
+  "font": {
+    "sans": {
+      "$type": "fontFamily",
+      "$value": [
+        "Plus Jakarta Sans",
+        "system-ui",
+        "sans-serif"
+      ]
+    }
+  }
+}

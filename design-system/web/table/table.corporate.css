@@ -1,0 +1,10 @@
+/* names */
+.fms-table {
+  --semi: var(--fms-semi, 500);
+}
+.fms-table table { font-size: calc(var(--text) - 1px); }
+.fms-table thead { background: var(--subtle); }
+.fms-table th button { font-size: calc(var(--text) - 2px); font-weight: var(--semi); }
+.fms-table th button::after { width: 5px; height: 5px; border-width: 0 1.5px 1.5px 0; }
+.fms-table td span { font-weight: var(--semi); }
+.fms-table td span::before { width: 7px; height: 7px; }

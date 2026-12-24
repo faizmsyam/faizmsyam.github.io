@@ -1,0 +1,11 @@
+/* names */
+.fms-fold {
+  --line-w: var(--fms-line-w, 1px);
+  --semi: var(--fms-semi, 500);
+  --text: var(--fms-text, 15px);
+}
+.fms-fold { gap: 0; border-top: var(--line-w) solid var(--line); }
+.fms-fold details { border-bottom: var(--line-w) solid var(--line); border-radius: 0; background: none; }
+.fms-fold summary { min-height: calc(var(--btn-h) + 4px); padding: 0 36px 0 2px; font-weight: var(--semi); }
+.fms-fold summary::before, .fms-fold summary::after { right: 6px; width: 12px; height: 1.5px; margin-top: -.75px; background: var(--muted); }
+.fms-fold p { padding: 0 2px 14px; font-size: calc(var(--text) - 1px); }

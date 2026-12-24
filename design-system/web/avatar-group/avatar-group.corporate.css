@@ -1,0 +1,15 @@
+/* names */
+.fms-crew {
+  --bold: var(--fms-bold, 600);
+  --subtle: var(--fms-subtle, #f5f6f8);
+  --line: var(--fms-line, #dcdee1);
+}
+.fms-crew { --size: 40px; padding: 8px 8px 8px 18px; }
+.fms-crew :is(span, button) { margin-left: -10px; border-width: 2px; border-radius: 50%; font-size: calc(var(--text) - 2px); font-weight: var(--bold); }
+.fms-crew span:nth-of-type(4n + 1) { background: var(--soft); color: var(--tone); }
+.fms-crew span:nth-of-type(4n + 2) { background: var(--subtle); color: var(--ink); }
+.fms-crew span:nth-of-type(4n + 3) { background: var(--tone); color: var(--surface); }
+.fms-crew span:nth-of-type(4n) { background: var(--line); color: var(--ink); }
+.fms-crew span:hover { transform: translateY(-3px); }
+.fms-crew span:has(+ span:hover), .fms-crew span:hover + span { transform: none; }
+.fms-crew.is-open .fms-crew-more { border-width: 2px; }

@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'fms_theme.dart';
+
 class FmsSheetAction {
   const FmsSheetAction(this.icon, this.label);
 
@@ -13,16 +15,20 @@ Future<int?> showFmsSheet(
   BuildContext context, {
   required String title,
   required List<FmsSheetAction> actions,
-  double radius = 14,
+  double? radius,
 }) {
+  final FmsTokens fms = FmsTokens.of(context);
   return showModalBottomSheet<int>(
     context: context,
     showDragHandle: true,
     isScrollControlled: true,
     constraints: const BoxConstraints(maxWidth: 460),
     backgroundColor: Theme.of(context).colorScheme.surface,
+    barrierColor: Colors.black.withValues(alpha: fms.by(0.55, 0.4)),
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(radius * 1.8)),
+      borderRadius: BorderRadius.vertical(
+        top: Radius.circular(radius ?? fms.radius * fms.by(1.8, 2)),
+      ),
     ),
     builder: (BuildContext context) {
       final ColorScheme c = Theme.of(context).colorScheme;
@@ -40,8 +46,8 @@ Future<int?> showFmsSheet(
                   title,
                   style: TextStyle(
                     color: c.onSurface,
-                    fontSize: 22,
-                    fontWeight: FontWeight.w800,
+                    fontSize: fms.font(22),
+                    fontWeight: fms.by(fms.heavy, fms.bold),
                   ),
                 ),
               ),
@@ -49,7 +55,6 @@ Future<int?> showFmsSheet(
                 _SheetRow(
                   action: action,
                   index: i,
-                  radius: radius,
                   onTap: () => Navigator.pop(context, i),
                 ),
             ],
@@ -64,48 +69,47 @@ class _SheetRow extends StatelessWidget {
   const _SheetRow({
     required this.action,
     required this.index,
-    required this.radius,
     required this.onTap,
   });
 
   final FmsSheetAction action;
   final int index;
-  final double radius;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
     final ColorScheme c = Theme.of(context).colorScheme;
 
     // Rows arrive one after another while the sheet slides up.
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(begin: 0, end: 1),
-      duration: Duration(milliseconds: 320 + index * 70),
+      duration: fms.time(320 + index * 70),
       curve: Curves.easeOutCubic,
       builder: (BuildContext context, double t, Widget? child) => Opacity(
         opacity: t,
         child: Transform.translate(
-          offset: Offset(0, 26 * (1 - t)),
+          offset: Offset(0, fms.by(26, 6) * (1 - t)),
           child: child,
         ),
       ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(radius),
+        borderRadius: BorderRadius.circular(fms.radius),
         onTap: onTap,
         child: SizedBox(
-          height: 56,
+          height: fms.buttonHeight + fms.by(8, 6),
           child: Row(
             children: [
               const SizedBox(width: 12),
-              Icon(action.icon, size: 25, color: c.onSurface),
+              Icon(action.icon, size: fms.by(25, 20), color: c.onSurface),
               const SizedBox(width: 14),
               Expanded(
                 child: Text(
                   action.label,
                   style: TextStyle(
                     color: c.onSurface,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
+                    fontSize: fms.text,
+                    fontWeight: fms.semi,
                   ),
                 ),
               ),

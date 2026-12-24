@@ -1,0 +1,31 @@
+.fms-screen {
+  --brand: var(--fms-brand, #ffb800);
+  --on-brand: var(--fms-on-brand, #2f1c00);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --surface: var(--fms-surface, #ffffff);
+  --line: var(--fms-line, #e3ddd3);
+  --tone: var(--fms-brand-text, #875f00);
+  --r: var(--fms-radius, 14px);
+  --p: 0;
+  --text: var(--fms-text, 16px);
+  --heavy: var(--fms-heavy, 800);
+  width: min(100%, 390px);
+  height: 480px;
+  max-height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--surface);
+  color: var(--ink);
+  outline-offset: -3px;
+}
+.fms-screen header { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; height: 124px; margin-bottom: -68px; pointer-events: none; }
+.fms-screen header::before { content: ""; position: absolute; inset: 0; height: calc(124px - 68px * var(--p)); background: var(--brand); border-radius: 0 0 calc(var(--r) * 1.5 * (1 - var(--p))) calc(var(--r) * 1.5 * (1 - var(--p))); }
+.fms-screen header button { position: relative; display: grid; place-items: center; width: 56px; height: 56px; padding: 0; border: 0; background: none; color: var(--on-brand); cursor: pointer; pointer-events: auto; }
+.fms-screen svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* The title travels from the big spot under the icons to the small spot between them. */
+.fms-screen h2 { position: absolute; left: 20px; top: 62px; margin: 0; font-size: calc(var(--text) + 20px); line-height: 44px; font-weight: var(--heavy); letter-spacing: -.03em; color: var(--on-brand); transform-origin: 0 50%; transform: translate(calc(38px * min(1, var(--p) * 1.8)), calc(-56px * var(--p))) scale(calc(1 - .47 * var(--p))); }
+.fms-screen ul { margin: 0; padding: 76px 20px 16px; list-style: none; }
+.fms-screen li { padding: 13px 0; border-bottom: 1px solid var(--line); }
+.fms-screen li b, .fms-screen li span { display: block; }
+.fms-screen li span { font-size: calc(var(--text) - 1px); color: var(--muted); }

@@ -1,24 +1,23 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'fms_theme.dart';
+
 /// Month calendar in Indonesian. Weeks start on Monday.
 class FmsCalendar extends StatefulWidget {
-  const FmsCalendar({
-    super.key,
-    this.selected,
-    this.onChanged,
-    this.radius = 14,
-  });
+  const FmsCalendar({super.key, this.selected, this.onChanged, this.radius});
 
   final DateTime? selected;
   final ValueChanged<DateTime>? onChanged;
-  final double radius;
+  final double? radius;
 
   @override
   State<FmsCalendar> createState() => _FmsCalendarState();
 }
 
 class _FmsCalendarState extends State<FmsCalendar> {
-  static const Curve _spring = Cubic(0.34, 1.55, 0.64, 1);
+  FmsTokens get _fms => FmsTokens.of(context);
+  double get _radius => widget.radius ?? _fms.radius;
+
   static const List<String> _days = [
     'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min', //
   ];
@@ -60,15 +59,15 @@ class _FmsCalendarState extends State<FmsCalendar> {
         child: TweenAnimationBuilder<double>(
           key: ValueKey<bool>(on),
           tween: Tween<double>(begin: on ? 0.5 : 1, end: 1),
-          duration: const Duration(milliseconds: 450),
-          curve: _spring,
+          duration: _fms.duration,
+          curve: _fms.spring,
           builder: (BuildContext context, double t, Widget? child) =>
               Transform.scale(scale: t, child: child),
           child: Container(
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: on ? c.primary : null,
-              borderRadius: BorderRadius.circular(widget.radius),
+              borderRadius: BorderRadius.circular(_radius),
               border: date == _today
                   ? Border.all(color: c.primary, width: 2)
                   : null,
@@ -77,8 +76,8 @@ class _FmsCalendarState extends State<FmsCalendar> {
               '$number',
               style: TextStyle(
                 color: on ? c.onPrimary : c.onSurface,
-                fontSize: 15,
-                fontWeight: on ? FontWeight.w800 : FontWeight.w600,
+                fontSize: _fms.font(15),
+                fontWeight: on ? _fms.heavy : _fms.semi,
               ),
             ),
           ),
@@ -109,12 +108,12 @@ class _FmsCalendarState extends State<FmsCalendar> {
     final ColorScheme c = Theme.of(context).colorScheme;
 
     return Container(
-      width: 344,
+      width: _fms.by(344, 296),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: c.surface,
-        borderRadius: BorderRadius.circular(widget.radius + 10),
-        border: Border.all(color: c.outlineVariant, width: 2),
+        borderRadius: BorderRadius.circular(_radius + 10),
+        border: Border.all(color: c.outlineVariant, width: _fms.line),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -132,8 +131,8 @@ class _FmsCalendarState extends State<FmsCalendar> {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: c.onSurface,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
+                    fontSize: _fms.font(17),
+                    fontWeight: _fms.heavy,
                   ),
                 ),
               ),
@@ -154,17 +153,20 @@ class _FmsCalendarState extends State<FmsCalendar> {
                     textAlign: TextAlign.center,
                     textScaler: MediaQuery.textScalerOf(context)
                         .clamp(maxScaleFactor: 1.2),
-                    style: TextStyle(color: c.onSurfaceVariant, fontSize: 13),
+                    style: TextStyle(
+                      color: c.onSurfaceVariant,
+                      fontSize: _fms.font(13),
+                    ),
                   ),
                 ),
             ],
           ),
           const SizedBox(height: 6),
           SizedBox(
-            height: 240,
+            height: _fms.by(240, 206),
             child: ClipRect(
               child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 340),
+                duration: _fms.time(340),
                 switchInCurve: Curves.easeOutCubic,
                 switchOutCurve: Curves.easeInCubic,
                 transitionBuilder: (Widget child, Animation<double> a) {

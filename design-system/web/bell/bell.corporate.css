@@ -1,0 +1,4 @@
+.fms-bell { gap: 16px; }
+.fms-bell-main { width: calc(var(--btn-h) + 4px); height: calc(var(--btn-h) + 4px); border-radius: var(--r); }
+.fms-bell svg { width: 26px; fill: none; stroke-width: 3.4; }
+.fms-bell b { right: -6px; top: -6px; min-width: 19px; height: 19px; padding: 0 5px; border-width: 0; box-shadow: 0 0 0 2px var(--surface); font-size: 11px; font-weight: 600; }

@@ -1,0 +1,34 @@
+.fms-rate {
+  --brand: var(--fms-brand, #ffb800);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --line: var(--fms-line, #e3ddd3);
+  --tone: var(--fms-brand-text, #875f00);
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  --text: var(--fms-text, 16px);
+  --heavy: var(--fms-heavy, 800);
+  --bold: var(--fms-bold, 700);
+  --check: var(--fms-check, 28px);
+  --motion: var(--fms-motion, 1);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  text-align: center;
+  color: var(--ink);
+}
+.fms-rate legend { width: 100%; padding: 0 0 6px; font-size: calc(var(--text) + 2px); font-weight: var(--heavy); }
+.fms-rate-stars { display: inline-flex; }
+.fms-rate label { padding: 6px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.fms-rate input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.fms-rate svg { display: block; width: calc(var(--check) + 16px); fill: var(--line); stroke: var(--line); stroke-width: 1.4; stroke-linejoin: round; transition: fill .15s, stroke .15s, transform var(--dur) var(--spring); }
+.fms-rate label:hover svg { transform: scale(calc(1 + .18 * var(--motion))) rotate(calc(-8deg * var(--motion))); }
+.fms-rate .is-on svg { fill: var(--brand); stroke: var(--tone); }
+.fms-rate.is-picked .is-on svg { animation: fms-rate-pop var(--dur) var(--spring) backwards; animation-delay: calc(var(--i) * 60ms); }
+.fms-rate input:focus-visible ~ svg { outline: var(--fms-ring, 3px) solid var(--tone); outline-offset: 2px; border-radius: 8px; }
+.fms-rate p { margin: 4px 0 0; font-weight: var(--bold); color: var(--muted); }
+@keyframes fms-rate-pop { from { transform: scale(calc(1 - .8 * var(--motion))) rotate(calc(-70deg * var(--motion))); } }
+@media (prefers-reduced-motion: reduce) {
+  .fms-rate, .fms-rate::before, .fms-rate::after,
+  .fms-rate *, .fms-rate ::before, .fms-rate ::after { transition-duration: .01ms !important; animation: none !important; }
+}

@@ -1,0 +1,7 @@
+.fms-month { gap: 6px; }
+.fms-month > label:first-child { font-size: calc(var(--text) - 1px); font-weight: var(--semi); }
+.fms-month-open b { font-weight: 400; }
+.fms-month svg { width: 18px; stroke-width: 1.9; }
+.fms-month-year output { font-size: var(--text); }
+.fms-month-grid button { min-height: calc(var(--btn-h) - 4px); font-size: calc(var(--text) - 1px); font-weight: 400; }
+.fms-month-grid [aria-pressed="true"] { font-weight: var(--semi); }

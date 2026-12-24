@@ -1,0 +1,4 @@
+.fms-mask { gap: 6px; }
+.fms-mask > label:first-child { font-size: calc(var(--text) - 1px); font-weight: var(--semi); }
+.fms-mask-text input, .fms-mask-text span { font-weight: 400; }
+.fms-mask-box svg { width: 18px; stroke-width: 2.4; }

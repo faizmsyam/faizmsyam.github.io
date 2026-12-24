@@ -1,0 +1,4 @@
+.fms-inline { padding: 6px 0; }
+.fms-inline input { font-size: var(--text); font-weight: 400; }
+.fms-inline svg { width: 16px; stroke-width: 1.9; }
+.fms-inline button { width: calc(var(--btn-h) - 8px); height: calc(var(--btn-h) - 8px); }

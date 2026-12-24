@@ -1,0 +1,53 @@
+.fms-rupiah {
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --soft: var(--fms-brand-soft, #feecce);
+  --tone: var(--fms-brand-text, #875f00);
+  --line: var(--fms-line, #e3ddd3);
+  --r: var(--fms-button-radius, var(--fms-radius, 14px));
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  --text: var(--fms-text, 16px);
+  --heavy: var(--fms-heavy, 800);
+  --bold: var(--fms-bold, 700);
+  --btn-h: var(--fms-button-h, 48px);
+  --btn-pad: var(--fms-button-pad, 22px);
+  --motion: var(--fms-motion, 1);
+  display: grid;
+  gap: 10px;
+  width: min(100% - 32px, 340px);
+  color: var(--ink);
+}
+.fms-rupiah label { font-weight: var(--bold); }
+.fms-rupiah-box { position: relative; display: flex; min-width: 0; align-items: baseline; gap: 10px; border-bottom: 3px solid var(--line); transition: border-color .2s; }
+.fms-rupiah-box:focus-within { border-color: var(--ink); }
+.fms-rupiah-box > span:first-child { font-size: calc(var(--text) + 4px); font-weight: var(--bold); color: var(--muted); }
+.fms-rupiah input {
+  flex: 1;
+  min-width: 0;
+  padding: 0 0 6px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: calc(var(--text) + 26px);
+  line-height: 1.2;
+  font-weight: var(--heavy);
+  letter-spacing: -.03em;
+  font-variant-numeric: tabular-nums;
+  outline: 0;
+  transform-origin: 0 80%;
+}
+.fms-rupiah input::placeholder { color: var(--line); opacity: 1; }
+.fms-rupiah input.is-bumped { animation: fms-rupiah-bump var(--dur) var(--spring); }
+.fms-rupiah-fly { position: absolute; right: 0; bottom: 14px; font-weight: var(--heavy); color: var(--tone); pointer-events: none; animation: fms-rupiah-fly .8s cubic-bezier(.2, .8, .3, 1) forwards; }
+.fms-rupiah-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.fms-rupiah button { min-height: calc(var(--btn-h) - 4px); padding: 0 calc(var(--btn-pad) - 7px); border: 0; border-radius: var(--r); background: var(--soft); color: var(--tone); font: inherit; font-size: calc(var(--text) - 1px); font-weight: var(--bold); cursor: pointer; transition: transform var(--dur) var(--spring); }
+.fms-rupiah button:active { transform: scale(calc(1 - .1 * var(--motion))); transition-duration: 80ms; }
+.fms-rupiah button:focus-visible { outline: var(--fms-ring, 3px) solid var(--tone); outline-offset: 2px; }
+@keyframes fms-rupiah-bump { from { transform: scale(calc(1 + .09 * var(--motion))); } }
+@keyframes fms-rupiah-fly { from { transform: translateY(20px); opacity: 0; } 40% { opacity: 1; } to { transform: translateY(-34px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .fms-rupiah, .fms-rupiah::before, .fms-rupiah::after,
+  .fms-rupiah *, .fms-rupiah ::before, .fms-rupiah ::after { transition-duration: .01ms !important; animation: none !important; }
+}

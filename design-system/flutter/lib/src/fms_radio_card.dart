@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'fms_theme.dart';
+
 class FmsOption {
   const FmsOption(this.title, {this.caption, this.trailing});
 
@@ -15,23 +17,21 @@ class FmsRadioCards extends StatelessWidget {
     required this.options,
     required this.selected,
     required this.onChanged,
-    this.radius = 14,
+    this.radius,
   });
 
   final List<FmsOption> options;
   final int selected;
   final ValueChanged<int> onChanged;
-  final double radius;
-
-  static const Curve _spring = Cubic(0.34, 1.55, 0.64, 1);
+  final double? radius;
   static const double _gap = 8;
 
-  Widget _card(int i, double height, ColorScheme c) {
+  Widget _card(int i, double height, ColorScheme c, FmsTokens fms) {
     final FmsOption option = options[i];
     final bool on = i == selected;
     final String? caption = option.caption;
     final String? trailing = option.trailing;
-    final Color ink = on ? c.onPrimary : c.onSurface;
+    final Color ink = on ? fms.by(c.onPrimary, c.onSurface) : c.onSurface;
 
     return Semantics(
       inMutuallyExclusiveGroup: true,
@@ -41,12 +41,14 @@ class FmsRadioCards extends StatelessWidget {
         onTap: () => onChanged(i),
         child: Container(
           height: height,
-          padding: const EdgeInsets.symmetric(horizontal: 17),
+          padding: EdgeInsets.symmetric(horizontal: fms.by(17, 14)),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(radius),
+            borderRadius: BorderRadius.circular((radius ?? fms.fieldRadius)),
             border: Border.all(
-              color: on ? Colors.transparent : c.outlineVariant,
-              width: 2,
+              color: on
+                  ? fms.by(Colors.transparent, c.primary)
+                  : c.outlineVariant,
+              width: fms.line,
             ),
           ),
           child: Row(
@@ -63,8 +65,8 @@ class FmsRadioCards extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: ink,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
+                        fontSize: fms.text,
+                        fontWeight: fms.bold,
                       ),
                     ),
                     if (caption != null)
@@ -73,8 +75,10 @@ class FmsRadioCards extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          color: on ? ink : c.onSurfaceVariant,
-                          fontSize: 14,
+                          color: on && !fms.corporate
+                              ? ink
+                              : c.onSurfaceVariant,
+                          fontSize: fms.font(14),
                         ),
                       ),
                   ],
@@ -86,8 +90,8 @@ class FmsRadioCards extends StatelessWidget {
                   trailing,
                   style: TextStyle(
                     color: ink,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
+                    fontSize: fms.font(15),
+                    fontWeight: fms.bold,
                   ),
                 ),
               ],
@@ -100,22 +104,25 @@ class FmsRadioCards extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final double radius = this.radius ?? fms.fieldRadius;
     final ColorScheme c = Theme.of(context).colorScheme;
-    final double height = MediaQuery.textScalerOf(context).scale(66);
+    final double height = MediaQuery.textScalerOf(context)
+        .scale(fms.by(66, 56));
 
     return Stack(
       clipBehavior: Clip.none,
       children: [
         AnimatedPositioned(
-          duration: const Duration(milliseconds: 450),
-          curve: _spring,
+          duration: fms.duration,
+          curve: fms.spring,
           top: selected * (height + _gap),
           left: 0,
           right: 0,
           height: height,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: c.primary,
+              color: fms.pick(c),
               borderRadius: BorderRadius.circular(radius),
             ),
           ),
@@ -125,7 +132,7 @@ class FmsRadioCards extends StatelessWidget {
           children: [
             for (int i = 0; i < options.length; i++) ...[
               if (i > 0) const SizedBox(height: _gap),
-              _card(i, height, c),
+              _card(i, height, c, fms),
             ],
           ],
         ),

@@ -1,0 +1,11 @@
+/* names */
+.fms-voucher {
+  --soft: var(--fms-brand-soft, #e5efff);
+}
+.fms-voucher { --notch: 9px; min-height: 108px; color: var(--tone); }
+.fms-voucher > * { background: var(--soft); }
+.fms-voucher strong { font-size: calc(var(--text) + 9px); letter-spacing: -.015em; }
+.fms-voucher-main { padding: 12px 18px; }
+.fms-voucher-main span { font-size: calc(var(--text) - 1px); font-weight: var(--semi); }
+.fms-voucher small { font-size: calc(var(--text) - 2px); }
+.fms-voucher-stub { width: 92px; border-left: 1.5px dashed color-mix(in oklab, var(--tone) 45%, transparent); font-size: var(--text); }

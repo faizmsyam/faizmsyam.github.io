@@ -3,24 +3,29 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'fms_theme.dart';
+
 /// Countdown on flip boards, like the departure board at a station.
 class FmsCountdown extends StatefulWidget {
   const FmsCountdown({
     super.key,
     required this.duration,
     this.onFinished,
-    this.radius = 14,
+    this.radius,
   });
 
   final Duration duration;
   final VoidCallback? onFinished;
-  final double radius;
+  final double? radius;
 
   @override
   State<FmsCountdown> createState() => _FmsCountdownState();
 }
 
 class _FmsCountdownState extends State<FmsCountdown> {
+  FmsTokens get _fms => FmsTokens.of(context);
+  double get _radius => widget.radius ?? _fms.radius;
+
   late final DateTime _end;
   late Duration _left = widget.duration;
   late final Timer _timer;
@@ -52,17 +57,21 @@ class _FmsCountdownState extends State<FmsCountdown> {
       children: [
         _FlipPanel(
           text: value.toString().padLeft(2, '0'),
-          radius: widget.radius,
-          fill: _left == Duration.zero ? c.primary : c.onSurface,
-          ink: _left == Duration.zero ? c.onPrimary : c.surface,
+          radius: _radius,
+          fill: _left == Duration.zero
+              ? c.primary
+              : _fms.by(c.onSurface, c.surfaceContainerHighest),
+          ink: _left == Duration.zero
+              ? c.onPrimary
+              : _fms.by(c.surface, c.onSurface),
         ),
         const SizedBox(height: 8),
         Text(
           label,
           style: TextStyle(
             color: c.onSurface,
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
+            fontSize: _fms.font(15),
+            fontWeight: _fms.semi,
           ),
         ),
       ],
@@ -84,9 +93,9 @@ class _FmsCountdownState extends State<FmsCountdown> {
           mainAxisSize: MainAxisSize.min,
           children: [
             _panel('Jam', seconds ~/ 3600, c),
-            const SizedBox(width: 14),
+            SizedBox(width: _fms.by(14, 10)),
             _panel('Menit', seconds ~/ 60 % 60, c),
-            const SizedBox(width: 14),
+            SizedBox(width: _fms.by(14, 10)),
             _panel('Detik', seconds % 60, c),
           ],
         ),
@@ -114,8 +123,10 @@ class _FlipPanel extends StatefulWidget {
 
 class _FlipPanelState extends State<_FlipPanel>
     with SingleTickerProviderStateMixin {
-  static const double _width = 94;
-  static const double _height = 92;
+  FmsTokens get _fms => FmsTokens.of(context);
+
+  double get _width => _fms.by(94, 64);
+  double get _height => _fms.by(92, 60);
 
   late final AnimationController _flip = AnimationController(
     vsync: this,
@@ -159,9 +170,9 @@ class _FlipPanelState extends State<_FlipPanel>
             textScaler: TextScaler.noScaling,
             style: TextStyle(
               color: widget.ink,
-              fontSize: 58,
+              fontSize: _fms.font(58),
               height: 1,
-              fontWeight: FontWeight.w800,
+              fontWeight: _fms.heavy,
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),

@@ -1,0 +1,5 @@
+.fms-color { gap: 6px; }
+.fms-color > label:first-child { font-size: calc(var(--text) - 1px); font-weight: var(--semi); }
+.fms-color-box > button { font-weight: 400; }
+.fms-color-chip { border-radius: max(calc(var(--r) - 2px), 2px); width: calc(var(--field-h) - 16px); height: calc(var(--field-h) - 16px); }
+.fms-color-swatches button { width: 26px; height: 26px; }

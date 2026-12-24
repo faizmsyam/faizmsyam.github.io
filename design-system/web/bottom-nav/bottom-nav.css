@@ -1,0 +1,55 @@
+.fms-nav {
+  --brand: var(--fms-brand, #ffb800);
+  --on-brand: var(--fms-on-brand, #2f1c00);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --surface: var(--fms-surface, #ffffff);
+  --line: var(--fms-line, #e3ddd3);
+  --tone: var(--fms-brand-text, #875f00);
+  --r: var(--fms-radius, 14px);
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  --text: var(--fms-text, 16px);
+  --bold: var(--fms-bold, 700);
+  --btn-h: var(--fms-button-h, 48px);
+  --line-w: var(--fms-line-w, 2px);
+  --pick: var(--fms-pick, var(--fms-brand, #ffb800));
+  --on-pick: var(--fms-on-pick, var(--fms-on-brand, #2f1c00));
+  --motion: var(--fms-motion, 1);
+  position: relative;
+  display: flex;
+  box-sizing: border-box;
+  width: min(100% - 24px, 370px);
+  padding: 8px;
+  border-radius: calc(var(--r) * 1.4 + 8px);
+  background: var(--surface);
+  box-shadow: 0 0 0 var(--line-w) var(--line);
+}
+.fms-nav a {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  height: calc(var(--btn-h) + 6px);
+  border-radius: calc(var(--r) * 1.4);
+  color: var(--muted);
+  font-size: calc(var(--text) - 1px);
+  font-weight: var(--bold);
+  text-decoration: none;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  transition: flex-grow var(--dur) var(--spring), background .25s, color .25s;
+}
+.fms-nav svg { flex: none; width: 25px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.fms-nav span { max-width: 0; opacity: 0; white-space: nowrap; transition: max-width .3s, opacity .2s, margin .3s; }
+.fms-nav a[aria-current="page"] { flex-grow: 2.3; background: var(--pick); color: var(--on-pick); }
+.fms-nav a[aria-current="page"] span { max-width: 90px; margin-left: 9px; opacity: 1; }
+.fms-nav a[aria-current="page"] svg { animation: fms-nav-hop var(--dur) var(--spring); }
+.fms-nav a:not([aria-current]):hover { color: var(--ink); }
+.fms-nav a:focus-visible { outline: var(--fms-ring, 3px) solid var(--tone); outline-offset: 2px; }
+@keyframes fms-nav-hop { from { transform: translateY(calc(9px * var(--motion))) scale(calc(1 - .4 * var(--motion))) rotate(calc(-14deg * var(--motion))); } }
+@media (prefers-reduced-motion: reduce) {
+  .fms-nav, .fms-nav::before, .fms-nav::after,
+  .fms-nav *, .fms-nav ::before, .fms-nav ::after { transition-duration: .01ms !important; animation: none !important; }
+}

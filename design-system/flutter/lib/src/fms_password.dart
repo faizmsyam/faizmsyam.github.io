@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'fms_theme.dart';
+
 /// Password field with a reveal button and a four-step strength meter.
 class FmsPasswordField extends StatefulWidget {
   const FmsPasswordField({
@@ -9,25 +11,28 @@ class FmsPasswordField extends StatefulWidget {
     required this.label,
     this.controller,
     this.onChanged,
-    this.radius = 14,
+    this.radius,
   });
 
   final String label;
   final TextEditingController? controller;
   final ValueChanged<String>? onChanged;
-  final double radius;
+  final double? radius;
 
   @override
   State<FmsPasswordField> createState() => _FmsPasswordFieldState();
 }
 
 class _FmsPasswordFieldState extends State<FmsPasswordField> {
+  FmsTokens get _fms => FmsTokens.of(context);
+  double get _radius => widget.radius ?? _fms.fieldRadius;
+
   static const Color _success = Color(0xFF16794A);
   static const Color _warning = Color(0xFF9A5700);
   static const List<String> _levels = [
     'Minimal 8 karakter.',
-    'Lemah. Tambah panjangnya.',
-    'Sedang. Campur huruf dan angka.',
+    'Lemah. Minimal 8 karakter, campur huruf dan angka.',
+    'Sedang. Tambah huruf besar atau simbol.',
     'Kuat.',
     'Sangat kuat.',
   ];
@@ -65,8 +70,8 @@ class _FmsPasswordFieldState extends State<FmsPasswordField> {
       _ => _success,
     };
     final OutlineInputBorder border = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(widget.radius),
-      borderSide: BorderSide.none,
+      borderRadius: BorderRadius.circular(_radius),
+      borderSide: _fms.fieldSide(c),
     );
 
     return Column(
@@ -78,12 +83,12 @@ class _FmsPasswordFieldState extends State<FmsPasswordField> {
             widget.label,
             style: TextStyle(
               color: c.onSurface,
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
+              fontSize: _fms.text,
+              fontWeight: _fms.bold,
             ),
           ),
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: _fms.by(8, 6)),
         Semantics(
           label: widget.label,
           child: TextField(
@@ -93,8 +98,8 @@ class _FmsPasswordFieldState extends State<FmsPasswordField> {
             autofillHints: const [AutofillHints.newPassword],
             style: TextStyle(
               color: c.onSurface,
-              fontSize: 17,
-              fontWeight: FontWeight.w600,
+              fontSize: _fms.by(_fms.font(17), _fms.text),
+              fontWeight: _fms.by(_fms.semi, FontWeight.w400),
             ),
             onChanged: (String value) {
               setState(() {});
@@ -102,17 +107,21 @@ class _FmsPasswordFieldState extends State<FmsPasswordField> {
             },
             decoration: InputDecoration(
               filled: true,
-              fillColor: c.surfaceContainerHighest,
-              contentPadding: const EdgeInsets.all(17),
+              fillColor: _fms.field(c),
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: _fms.fieldPad,
+                vertical: _fms.by(17, (_fms.fieldHeight - _fms.text * 1.5) / 2),
+              ),
               border: border,
+              enabledBorder: border,
               focusedBorder: border.copyWith(
-                borderSide: BorderSide(color: c.onSurface, width: 2),
+                borderSide: _fms.fieldSide(c, active: true),
               ),
               suffixIcon: IconButton(
                 tooltip: _hidden ? 'Tampilkan kata sandi' : 'Sembunyikan',
                 onPressed: () => setState(() => _hidden = !_hidden),
                 icon: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 200),
+                  duration: _fms.time(200),
                   child: Icon(
                     _hidden
                         ? Icons.visibility_off_outlined
@@ -124,7 +133,7 @@ class _FmsPasswordFieldState extends State<FmsPasswordField> {
             ),
           ),
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: _fms.by(8, 6)),
         Row(
           children: [
             for (int i = 0; i < 4; i++) ...[
@@ -146,8 +155,8 @@ class _FmsPasswordFieldState extends State<FmsPasswordField> {
                                 child: child,
                               ),
                       child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 300),
-                        height: 7,
+                        duration: _fms.time(300),
+                        height: _fms.by(7, 4),
                         color: color,
                       ),
                     ),
@@ -157,12 +166,15 @@ class _FmsPasswordFieldState extends State<FmsPasswordField> {
             ],
           ],
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: _fms.by(8, 6)),
         Semantics(
           liveRegion: true,
           child: Text(
             _levels[level],
-            style: TextStyle(color: c.onSurfaceVariant, fontSize: 14),
+            style: TextStyle(
+              color: c.onSurfaceVariant,
+              fontSize: _fms.font(14),
+            ),
           ),
         ),
       ],

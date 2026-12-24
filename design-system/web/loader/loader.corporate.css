@@ -1,0 +1,11 @@
+/* names */
+.fms-load-dots, .fms-load-bars, .fms-load-orbit {
+  --muted: var(--fms-muted, #5d6165);
+}
+.fms-loaders { gap: 32px; }
+.fms-load-dots { gap: 3px; width: 52px; }
+.fms-load-bars { gap: 4px; height: 34px; }
+.fms-load-bars i { width: 6px; border-radius: 2px; }
+.fms-load-orbit { width: 34px; height: 34px; }
+.fms-load-orbit i { width: 15px; height: 15px; }
+.fms-load-orbit i + i { background: var(--muted); }

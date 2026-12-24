@@ -1,0 +1,95 @@
+.fms-select2 {
+  --soft: var(--fms-brand-soft, #feecce);
+  --tone: var(--fms-brand-text, #875f00);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --subtle: var(--fms-subtle, #f9f6f0);
+  --surface: var(--fms-surface, #ffffff);
+  --line: var(--fms-line, #e3ddd3);
+  --r: var(--fms-field-radius, var(--fms-radius, 14px));
+  --rb: var(--fms-button-radius, var(--fms-radius, 14px));
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  --text: var(--fms-text, 16px);
+  --bold: var(--fms-bold, 700);
+  --semi: var(--fms-semi, 600);
+  --btn-h: var(--fms-button-h, 48px);
+  --field-h: var(--fms-field-h, 56px);
+  --field-pad: var(--fms-field-pad, 17px);
+  --bg: var(--fms-field, var(--fms-subtle, #f9f6f0));
+  --edge: var(--fms-field-line, transparent);
+  --focus: var(--fms-focus, var(--fms-ink, #241a07));
+  --line-w: var(--fms-line-w, 2px);
+  --shadow: var(--fms-shadow, 0 18px 40px rgb(0 0 0 / .16));
+  --motion: var(--fms-motion, 1);
+  --rx: var(--fms-box-radius, calc(var(--fms-radius, 14px) * 1.5));
+  --rs: var(--fms-small-radius, calc(var(--fms-radius, 14px) * .6));
+  --ring: var(--fms-ring, 3px);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  width: min(100% - 32px, 340px);
+  margin: 7px 0;
+  color: var(--ink);
+  font-size: var(--text);
+}
+.fms-select2 > label:first-child, .fms-select2 > span:first-child { font-weight: var(--bold); }
+.fms-select2-box {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: var(--field-h);
+  border-radius: var(--r);
+  background: var(--bg);
+  box-shadow: inset 0 0 0 var(--line-w) var(--edge);
+  transition: box-shadow .15s;
+}
+.fms-select2-box:focus-within { box-shadow: inset 0 0 0 2px var(--focus); }
+.fms-select2-box { position: relative; flex-wrap: wrap; gap: 6px; padding: 0 40px 0 var(--field-pad); cursor: text; }
+.fms-select2-box.has-tags { padding-left: 8px; padding-block: 8px; }
+.fms-select2-box > input { flex: 1 1 90px; min-width: 0; height: calc(var(--field-h) - 16px); padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: var(--semi); text-overflow: ellipsis; outline: 0; }
+.fms-select2-box > input::placeholder { color: var(--muted); font-weight: 400; opacity: 1; }
+/* With tags the search only takes a line while it is used. */
+.fms-select2-box.has-tags:not(:focus-within) > input { position: absolute; opacity: 0; }
+.fms-select2 svg { flex: none; width: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.fms-select2-box > svg { position: absolute; right: 13px; top: calc(var(--field-h) / 2 - 11px); pointer-events: none; transition: rotate var(--dur) var(--spring); }
+.fms-select2.is-open .fms-select2-box > svg { rotate: 180deg; }
+.fms-select2-tag { display: inline-flex; align-items: center; gap: 2px; max-width: 100%; min-height: calc(var(--field-h) - 16px); padding-left: 10px; box-sizing: border-box; border-radius: max(var(--rs), 4px); background: var(--soft); color: var(--tone); font-size: calc(var(--text) - 1px); font-weight: var(--bold); }
+.fms-select2-tag.is-new { animation: fms-select2-in var(--dur) var(--spring); }
+.fms-select2-tag button { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: inherit; background: none; color: inherit; cursor: pointer; }
+.fms-select2-tag button:focus-visible { outline: var(--ring) solid var(--tone); outline-offset: -3px; }
+.fms-select2-tag svg { width: 15px; stroke-width: 2.8; }
+.fms-select2-pop {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 6px);
+  left: 0;
+  box-sizing: border-box;
+  border-radius: var(--rx);
+  background: var(--surface);
+  box-shadow: 0 0 0 var(--line-w) var(--line), var(--shadow);
+  outline: 0;
+  visibility: hidden;
+  opacity: 0;
+  transform: scaleY(calc(1 - .4 * var(--motion))) translateY(-4px);
+  transform-origin: 50% 0;
+  transition: transform .16s ease-in, opacity .14s, visibility 0s .16s;
+}
+.fms-select2.is-open .fms-select2-pop { visibility: visible; opacity: 1; transform: none; transition: transform var(--dur) var(--spring), opacity .14s; }
+.fms-select2.is-up .fms-select2-pop { top: auto; bottom: calc(100% + 6px); transform-origin: 50% 100%; }
+.fms-select2-pop { width: 100%; padding: 6px; max-height: 268px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; cursor: default; }
+.fms-select2-pop h4 { margin: 0; padding: 8px 10px 4px; color: var(--muted); font-size: calc(var(--text) - 3px); font-weight: var(--bold); }
+.fms-select2-pop [role="option"] { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: calc(var(--btn-h) - 6px); padding: 0 10px; border-radius: var(--rb); font-weight: var(--semi); cursor: pointer; }
+.fms-select2-pop .is-active { background: var(--subtle); }
+.fms-select2-pop [aria-selected="true"] { color: var(--tone); font-weight: var(--bold); }
+.fms-select2-pop [role="option"] svg { width: 20px; opacity: 0; scale: .4; transition: scale var(--dur) var(--spring), opacity .1s; }
+.fms-select2-pop [aria-selected="true"] svg { opacity: 1; scale: 1; }
+.fms-select2-pop mark { background: none; color: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.fms-select2-pop p { margin: 0; padding: 12px 10px; color: var(--muted); font-size: calc(var(--text) - 1px); }
+.fms-select2-new { color: var(--tone); }
+@keyframes fms-select2-in { from { transform: scale(calc(1 - .5 * var(--motion))); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .fms-select2, .fms-select2::before, .fms-select2::after,
+  .fms-select2 *, .fms-select2 ::before, .fms-select2 ::after { transition-duration: .01ms !important; animation: none !important; }
+}

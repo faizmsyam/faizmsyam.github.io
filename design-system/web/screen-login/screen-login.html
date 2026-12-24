@@ -1,0 +1,26 @@
+<section class="fms-login" data-step="0" aria-label="Masuk">
+  <div class="fms-login-sun" aria-hidden="true"></div>
+  <div class="fms-login-track">
+    <form>
+      <h2>Masuk ke kasir</h2>
+      <p>Kami kirim kode 6 digit lewat SMS.</p>
+      <label for="fms-login-phone">Nomor HP</label>
+      <div class="fms-login-field"><span>+62</span><input id="fms-login-phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="812 5550 123" required minlength="11"></div>
+      <button>Kirim kode</button>
+    </form>
+    <form inert>
+      <h2>Cek SMS kamu</h2>
+      <p>Kode dikirim ke <b data-phone></b></p>
+      <label for="fms-login-code">Kode 6 digit</label>
+      <div class="fms-login-field fms-login-code"><input id="fms-login-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"></div>
+      <small role="status">Kode contoh: 482913</small>
+      <button type="button" data-back>Ganti nomor</button>
+    </form>
+    <form inert>
+      <svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34" pathLength="1" /><path d="m26 41 10 10 19-21" pathLength="1" /></svg>
+      <h2>Halo, Rani</h2>
+      <p>Kasir siap dipakai.</p>
+      <button type="button" data-restart>Buka kasir</button>
+    </form>
+  </div>
+</section>

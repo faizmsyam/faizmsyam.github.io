@@ -1,4 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+
+import 'fms_theme.dart';
+
 import 'package:flutter/services.dart';
 
 /// Slide the handle to the end to confirm a payment or another big step.
@@ -8,13 +11,13 @@ class FmsSwipeConfirm extends StatefulWidget {
     required this.label,
     required this.onConfirmed,
     this.doneLabel = 'Berhasil',
-    this.radius = 14,
+    this.radius,
   });
 
   final String label;
   final VoidCallback onConfirmed;
   final String doneLabel;
-  final double radius;
+  final double? radius;
 
   @override
   State<FmsSwipeConfirm> createState() => _FmsSwipeConfirmState();
@@ -22,11 +25,13 @@ class FmsSwipeConfirm extends StatefulWidget {
 
 class _FmsSwipeConfirmState extends State<FmsSwipeConfirm>
     with SingleTickerProviderStateMixin {
-  static const Curve _spring = Cubic(0.34, 1.55, 0.64, 1);
+  FmsTokens get _fms => FmsTokens.of(context);
+  double get _radius => widget.radius ?? _fms.buttonRadius;
+
   static const Color _success = Color(0xFF16794A);
-  static const double _height = 68;
-  static const double _thumb = 56;
-  static const double _gap = 6;
+  double get _height => _fms.by(68, 48);
+  double get _thumb => _fms.by(56, 40);
+  double get _gap => _fms.by(6, 4);
 
   late final AnimationController _back = AnimationController(
     vsync: this,
@@ -41,7 +46,7 @@ class _FmsSwipeConfirmState extends State<FmsSwipeConfirm>
   void initState() {
     super.initState();
     _back.addListener(() {
-      final double t = _spring.transform(_back.value);
+      final double t = _fms.spring.transform(_back.value);
       setState(() => _x = (_from * (1 - t)).clamp(0.0, double.infinity));
     });
   }
@@ -74,7 +79,7 @@ class _FmsSwipeConfirmState extends State<FmsSwipeConfirm>
   @override
   Widget build(BuildContext context) {
     final ColorScheme c = Theme.of(context).colorScheme;
-    final BorderRadius outer = BorderRadius.circular(widget.radius + _gap);
+    final BorderRadius outer = BorderRadius.circular(_radius + _gap);
 
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints box) {
@@ -115,8 +120,8 @@ class _FmsSwipeConfirmState extends State<FmsSwipeConfirm>
                         _done ? widget.doneLabel : widget.label,
                         style: TextStyle(
                           color: _done ? Colors.white : c.onPrimaryContainer,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
+                          fontSize: _fms.text,
+                          fontWeight: _fms.bold,
                         ),
                       ),
                     ),
@@ -140,7 +145,7 @@ class _FmsSwipeConfirmState extends State<FmsSwipeConfirm>
                       height: _thumb,
                       decoration: BoxDecoration(
                         color: c.surface,
-                        borderRadius: BorderRadius.circular(widget.radius),
+                        borderRadius: BorderRadius.circular(_radius),
                       ),
                       child: Icon(
                         _done

@@ -1,6 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+
+import 'fms_theme.dart';
+
 import 'package:flutter/services.dart';
 
 /// Like button with a popping heart, a burst and a rolling counter.
@@ -10,13 +13,13 @@ class FmsLikeButton extends StatefulWidget {
     required this.count,
     this.liked = false,
     this.onChanged,
-    this.radius = 14,
+    this.radius,
   });
 
   final int count;
   final bool liked;
   final ValueChanged<bool>? onChanged;
-  final double radius;
+  final double? radius;
 
   @override
   State<FmsLikeButton> createState() => _FmsLikeButtonState();
@@ -24,7 +27,8 @@ class FmsLikeButton extends StatefulWidget {
 
 class _FmsLikeButtonState extends State<FmsLikeButton>
     with SingleTickerProviderStateMixin {
-  static const Curve _spring = Cubic(0.34, 1.55, 0.64, 1);
+  FmsTokens get _fms => FmsTokens.of(context);
+  double get _radius => widget.radius ?? _fms.buttonRadius;
 
   late final AnimationController _burst = AnimationController(
     vsync: this,
@@ -68,12 +72,17 @@ class _FmsLikeButtonState extends State<FmsLikeButton>
         child: GestureDetector(
           onTap: _toggle,
           child: Container(
-            height: 64,
-            padding: const EdgeInsets.fromLTRB(20, 0, 26, 0),
+            height: _fms.buttonHeight + _fms.by(16, 0),
+            padding: EdgeInsets.fromLTRB(
+              _fms.by(20, 14),
+              0,
+              _fms.by(26, 16),
+              0,
+            ),
             decoration: BoxDecoration(
               color: c.surface,
-              borderRadius: BorderRadius.circular(widget.radius + 6),
-              border: Border.all(color: c.outlineVariant, width: 2),
+              borderRadius: BorderRadius.circular(_radius + 6),
+              border: Border.all(color: c.outlineVariant, width: _fms.line),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -81,7 +90,7 @@ class _FmsLikeButtonState extends State<FmsLikeButton>
                 AnimatedBuilder(
                   animation: _burst,
                   builder: (BuildContext context, Widget? child) {
-                    final double pop = _spring.transform(_burst.value);
+                    final double pop = _fms.spring.transform(_burst.value);
                     return CustomPaint(
                       painter: _LikeBurstPainter(
                         progress: _burst.value,
@@ -97,14 +106,14 @@ class _FmsLikeButtonState extends State<FmsLikeButton>
                     _liked
                         ? Icons.favorite_rounded
                         : Icons.favorite_border_rounded,
-                    size: 34,
+                    size: _fms.by(34, 20),
                     color: _liked ? c.error : c.onSurface,
                   ),
                 ),
-                const SizedBox(width: 12),
+                SizedBox(width: _fms.by(12, 8)),
                 ClipRect(
                   child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 320),
+                    duration: _fms.time(320),
                     transitionBuilder: (Widget child, Animation<double> a) {
                       final bool incoming = child.key == ValueKey<int>(_count);
                       final double from = incoming == _liked ? 1 : -1;
@@ -121,8 +130,8 @@ class _FmsLikeButtonState extends State<FmsLikeButton>
                       key: ValueKey<int>(_count),
                       style: TextStyle(
                         color: c.onSurface,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
+                        fontSize: _fms.font(20),
+                        fontWeight: _fms.bold,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),

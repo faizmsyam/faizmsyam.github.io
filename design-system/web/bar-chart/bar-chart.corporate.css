@@ -1,0 +1,6 @@
+.fms-bars figcaption { font-size: calc(var(--text) - 2px); font-weight: 400; }
+.fms-bars figcaption b { font-size: calc(var(--text) + 5px); letter-spacing: -.01em; }
+.fms-bars figcaption button { min-height: calc(var(--btn-h) - 8px); padding: 0 12px; }
+.fms-bars-plot { border-bottom-width: 1px; }
+.fms-bars-plot button { font-size: calc(var(--text) - 3px); font-weight: 400; }
+.fms-bars-plot i { width: min(24px, 56%); border-radius: 3px 3px 0 0; background: color-mix(in oklab, var(--tone) 24%, var(--surface)); }

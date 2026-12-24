@@ -1,0 +1,59 @@
+.fms-otp {
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --subtle: var(--fms-subtle, #f9f6f0);
+  --tone: var(--fms-brand-text, #875f00);
+  --ok: var(--fms-success, #16794a);
+  --bad: var(--fms-danger, #c8232c);
+  --surface: var(--fms-surface, #ffffff);
+  --r: var(--fms-field-radius, var(--fms-radius, 14px));
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  --text: var(--fms-text, 16px);
+  --bold: var(--fms-bold, 700);
+  --field-h: var(--fms-field-h, 56px);
+  --bg: var(--fms-field, var(--fms-subtle, #f9f6f0));
+  --edge: var(--fms-field-line, transparent);
+  --focus: var(--fms-focus, var(--fms-ink, #241a07));
+  --line-w: var(--fms-line-w, 2px);
+  --motion: var(--fms-motion, 1);
+  display: grid;
+  gap: 12px;
+  width: min(100% - 32px, 352px);
+  color: var(--ink);
+}
+.fms-otp label { font-weight: var(--bold); }
+.fms-otp-box { position: relative; }
+/* One real input on top keeps paste, autofill and screen readers working. */
+.fms-otp input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; padding: 0; border: 0; opacity: 0; font-size: 16px; cursor: text; }
+.fms-otp-cells { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.fms-otp i {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: calc(var(--field-h) + 8px);
+  border-radius: var(--r);
+  background: var(--bg);
+  font-size: calc(var(--text) + 10px);
+  font-weight: var(--bold);
+  font-style: normal;
+  transition: background .25s, color .25s, transform var(--dur) var(--spring);
+  transition-delay: calc(var(--i, 0) * 45ms);
+  box-shadow: inset 0 0 0 var(--line-w) var(--edge);
+}
+.fms-otp input:focus ~ .fms-otp-cells .is-active { box-shadow: inset 0 0 0 3px var(--focus); }
+.fms-otp input:focus ~ .fms-otp-cells .is-active:empty::after { content: ""; width: 2px; height: 26px; background: var(--ink); animation: fms-otp-blink 1s steps(2) infinite; }
+.fms-otp i b { animation: fms-otp-in .3s var(--spring); }
+.fms-otp[data-state="ok"] i { background: var(--ok); color: var(--surface); transform: translateY(calc(-4px * var(--motion))); }
+.fms-otp[data-state="error"] .fms-otp-cells { animation: fms-otp-shake .42s; }
+.fms-otp[data-state="error"] i { background: color-mix(in oklab, var(--bad) 16%, var(--surface)); color: var(--bad); }
+.fms-otp p { margin: 0; font-size: calc(var(--text) - 2px); color: var(--muted); }
+.fms-otp[data-state="error"] p { color: var(--bad); }
+.fms-otp[data-state="ok"] p { color: var(--ok); }
+@keyframes fms-otp-in { from { transform: translateY(14px) scale(.6); opacity: 0; } }
+@keyframes fms-otp-blink { to { opacity: 0; } }
+@keyframes fms-otp-shake { 20%, 60% { transform: translateX(calc(-9px * var(--motion))); } 40%, 80% { transform: translateX(calc(9px * var(--motion))); } }
+@media (prefers-reduced-motion: reduce) {
+  .fms-otp, .fms-otp::before, .fms-otp::after,
+  .fms-otp *, .fms-otp ::before, .fms-otp ::after { transition-duration: .01ms !important; animation: none !important; }
+}

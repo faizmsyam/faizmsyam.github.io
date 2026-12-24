@@ -1,4 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+
+import 'fms_theme.dart';
+
 import 'package:flutter/services.dart';
 
 /// Coupon whose right stub tears off when it is used.
@@ -10,7 +13,7 @@ class FmsVoucher extends StatefulWidget {
     this.caption,
     this.used = false,
     this.onChanged,
-    this.radius = 14,
+    this.radius,
   });
 
   final String title;
@@ -18,14 +21,16 @@ class FmsVoucher extends StatefulWidget {
   final String? caption;
   final bool used;
   final ValueChanged<bool>? onChanged;
-  final double radius;
+  final double? radius;
 
   @override
   State<FmsVoucher> createState() => _FmsVoucherState();
 }
 
 class _FmsVoucherState extends State<FmsVoucher> {
-  static const Curve _spring = Cubic(0.34, 1.55, 0.64, 1);
+  FmsTokens get _fms => FmsTokens.of(context);
+  double get _radius => widget.radius ?? _fms.radius;
+
   static const Duration _time = Duration(milliseconds: 450);
   static const Color _success = Color(0xFF16794A);
 
@@ -41,10 +46,10 @@ class _FmsVoucherState extends State<FmsVoucher> {
   Widget build(BuildContext context) {
     final ColorScheme c = Theme.of(context).colorScheme;
     final String? caption = widget.caption;
-    final double radius = widget.radius * 1.2;
+    final double radius = _radius * 1.2;
 
     return SizedBox(
-      height: MediaQuery.textScalerOf(context).scale(132),
+      height: MediaQuery.textScalerOf(context).scale(_fms.by(132, 104)),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -52,7 +57,7 @@ class _FmsVoucherState extends State<FmsVoucher> {
             child: ClipPath(
               clipper: _TicketClipper(radius: radius, notchOnRight: true),
               child: Container(
-                color: c.primary,
+                color: _fms.pick(c),
                 padding: const EdgeInsets.symmetric(horizontal: 22),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -63,10 +68,10 @@ class _FmsVoucherState extends State<FmsVoucher> {
                       child: Text(
                         widget.title,
                         style: TextStyle(
-                          color: c.onPrimary,
-                          fontSize: 31,
+                          color: _fms.onPick(c),
+                          fontSize: _fms.font(31),
                           height: 1.15,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: _fms.heavy,
                           letterSpacing: -0.9,
                         ),
                       ),
@@ -76,9 +81,9 @@ class _FmsVoucherState extends State<FmsVoucher> {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: c.onPrimary,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
+                        color: _fms.onPick(c),
+                        fontSize: _fms.text,
+                        fontWeight: _fms.semi,
                       ),
                     ),
                     if (caption != null)
@@ -86,7 +91,10 @@ class _FmsVoucherState extends State<FmsVoucher> {
                         caption,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: c.onPrimary, fontSize: 14),
+                        style: TextStyle(
+                          color: _fms.onPick(c),
+                          fontSize: _fms.font(14),
+                        ),
                       ),
                   ],
                 ),
@@ -104,33 +112,33 @@ class _FmsVoucherState extends State<FmsVoucher> {
               child: AnimatedSlide(
                 offset: _used ? const Offset(0.09, 0.05) : Offset.zero,
                 duration: _time,
-                curve: _spring,
+                curve: _fms.spring,
                 child: AnimatedRotation(
                   turns: _used ? 0.025 : 0,
                   alignment: Alignment.bottomLeft,
                   duration: _time,
-                  curve: _spring,
+                  curve: _fms.spring,
                   child: ClipPath(
                     clipper: _TicketClipper(
                       radius: radius,
                       notchOnRight: false,
                     ),
                     child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 300),
-                      width: 104,
-                      color: _used ? _success : c.primary,
+                      duration: _fms.time(300),
+                      width: _fms.by(104, 84),
+                      color: _used ? _success : _fms.pick(c),
                       alignment: Alignment.center,
                       child: CustomPaint(
                         painter: _DashPainter(
-                          c.onPrimary.withValues(alpha: _used ? 0 : 0.55),
+                          _fms.onPick(c).withValues(alpha: _used ? 0 : 0.55),
                         ),
                         child: Center(
                           child: Text(
                             _used ? 'Terpakai' : 'Pakai',
                             style: TextStyle(
-                              color: _used ? Colors.white : c.onPrimary,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w800,
+                              color: _used ? Colors.white : _fms.onPick(c),
+                              fontSize: _fms.by(_fms.font(18), _fms.text),
+                              fontWeight: _fms.heavy,
                             ),
                           ),
                         ),

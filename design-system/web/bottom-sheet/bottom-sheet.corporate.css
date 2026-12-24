@@ -1,0 +1,10 @@
+/* names */
+.fms-sheet {
+  --bold: var(--fms-bold, 600);
+}
+.fms-sheet { border-radius: calc(var(--r) * 2) calc(var(--r) * 2) 0 0; }
+.fms-sheet::backdrop { background: rgb(0 0 0 / .4); }
+.fms-sheet-grip::before { width: 36px; height: 4px; }
+.fms-sheet h2 { font-size: calc(var(--text) + 2px); font-weight: var(--bold); letter-spacing: 0; }
+.fms-sheet li button { height: calc(var(--btn-h) + 6px); font-weight: var(--semi); }
+.fms-sheet svg { width: 20px; }

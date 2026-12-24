@@ -1,0 +1,8 @@
+.fms-progress { gap: 18px; }
+.fms-ring { width: 84px; height: 84px; }
+.fms-ring svg { stroke-width: 10; }
+.fms-ring path { stroke-width: 9; }
+.fms-ring b { font-size: calc(var(--text) + 3px); }
+.fms-progress strong { font-size: var(--text); font-weight: var(--bold); }
+.fms-progress p { margin-bottom: 8px; font-size: calc(var(--text) - 1px); }
+.fms-progress button { height: calc(var(--btn-h) - 8px); padding: 0 12px; font-size: calc(var(--text) - 2px); }

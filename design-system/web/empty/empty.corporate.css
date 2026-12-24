@@ -1,0 +1,10 @@
+/* names */
+.fms-empty {
+  --edge: var(--fms-field-line, var(--fms-edge, #83868b));
+}
+.fms-empty svg { width: 116px; stroke: var(--edge); stroke-width: 2.4; }
+.fms-empty .fms-empty-front { fill: var(--soft); }
+.fms-empty .fms-empty-flap { fill: var(--surface); }
+.fms-empty .fms-empty-inside { fill: var(--edge); }
+.fms-empty h3 { font-size: calc(var(--text) + 1px); font-weight: var(--bold); }
+.fms-empty p { font-size: calc(var(--text) - 1px); }

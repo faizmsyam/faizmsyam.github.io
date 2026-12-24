@@ -1,0 +1,3 @@
+.fms-like { gap: 8px; height: var(--btn-h); padding: 0 calc(var(--btn-pad) - 2px) 0 calc(var(--btn-pad) - 4px); border-radius: var(--r); font-size: calc(var(--text) - 1px); }
+.fms-like-heart, .fms-like svg { width: 20px; height: 20px; }
+.fms-like b { font-weight: inherit; }

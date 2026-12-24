@@ -1,6 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+
+import 'fms_theme.dart';
+
 import 'package:flutter/services.dart';
 
 enum _OtpPhase { typing, checking, ok, error }
@@ -12,7 +15,7 @@ class FmsOtpField extends StatefulWidget {
     required this.label,
     required this.onCompleted,
     this.length = 6,
-    this.radius = 14,
+    this.radius,
   });
 
   final String label;
@@ -20,7 +23,7 @@ class FmsOtpField extends StatefulWidget {
   /// Completes with true when the code is right.
   final Future<bool> Function(String code) onCompleted;
   final int length;
-  final double radius;
+  final double? radius;
 
   @override
   State<FmsOtpField> createState() => _FmsOtpFieldState();
@@ -28,7 +31,9 @@ class FmsOtpField extends StatefulWidget {
 
 class _FmsOtpFieldState extends State<FmsOtpField>
     with SingleTickerProviderStateMixin {
-  static const Curve _spring = Cubic(0.34, 1.55, 0.64, 1);
+  FmsTokens get _fms => FmsTokens.of(context);
+  double get _radius => widget.radius ?? _fms.fieldRadius;
+
   static const Color _success = Color(0xFF16794A);
 
   final TextEditingController _text = TextEditingController();
@@ -66,7 +71,7 @@ class _FmsOtpFieldState extends State<FmsOtpField>
     }
     HapticFeedback.heavyImpact();
     _shake.forward(from: 0);
-    await Future<void>.delayed(const Duration(milliseconds: 700));
+    await Future<void>.delayed(_fms.time(700));
     if (mounted) setState(_text.clear);
   }
 
@@ -76,26 +81,30 @@ class _FmsOtpFieldState extends State<FmsOtpField>
     final (Color fill, Color ink) = switch (_phase) {
       _OtpPhase.ok => (_success, Colors.white),
       _OtpPhase.error => (c.error.withValues(alpha: 0.16), c.error),
-      _ => (c.surfaceContainerHighest, c.onSurface),
+      _ => (_fms.field(c), c.onSurface),
     };
 
     return AnimatedContainer(
       duration: Duration(milliseconds: 250 + i * 45),
-      height: 64,
+      height: _fms.fieldHeight + _fms.by(8, 4),
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: fill,
-        borderRadius: BorderRadius.circular(widget.radius),
+        borderRadius: BorderRadius.circular(_radius),
         border: Border.all(
-          width: 3,
+          width: _fms.outlined
+              ? (_focus.hasFocus && i == cursor ? 2 : _fms.line)
+              : 3,
           color: _focus.hasFocus && i == cursor
-              ? c.onSurface
+              ? _fms.by(c.onSurface, c.primary)
+              : _fms.outlined
+              ? _fms.edge(c)
               : Colors.transparent,
         ),
       ),
       child: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 280),
-        switchInCurve: _spring,
+        duration: _fms.time(280),
+        switchInCurve: _fms.spring,
         transitionBuilder: (Widget child, Animation<double> a) =>
             ScaleTransition(scale: a, child: child),
         child: Text(
@@ -103,8 +112,8 @@ class _FmsOtpFieldState extends State<FmsOtpField>
           key: ValueKey<String>(digit),
           style: TextStyle(
             color: ink,
-            fontSize: 26,
-            fontWeight: FontWeight.w700,
+            fontSize: _fms.font(26),
+            fontWeight: _fms.bold,
           ),
         ),
       ),
@@ -128,8 +137,8 @@ class _FmsOtpFieldState extends State<FmsOtpField>
           widget.label,
           style: TextStyle(
             color: c.onSurface,
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
+            fontSize: _fms.text,
+            fontWeight: _fms.bold,
           ),
         ),
         const SizedBox(height: 12),
@@ -180,7 +189,7 @@ class _FmsOtpFieldState extends State<FmsOtpField>
           child: Text(
             note ?? '',
             style: TextStyle(
-              fontSize: 14,
+              fontSize: _fms.font(14),
               color: _phase == _OtpPhase.error ? c.error : _success,
             ),
           ),

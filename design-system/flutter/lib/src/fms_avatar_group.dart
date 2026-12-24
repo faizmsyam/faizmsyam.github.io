@@ -1,26 +1,31 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'fms_theme.dart';
+
 /// Overlapping initials that spread out when the last one is tapped.
 class FmsAvatarGroup extends StatefulWidget {
   const FmsAvatarGroup({
     super.key,
     required this.names,
     this.visible = 4,
-    this.size = 60,
-    this.radius = 14,
+    this.size,
+    this.radius,
   });
 
   final List<String> names;
   final int visible;
-  final double size;
-  final double radius;
+  final double? size;
+  final double? radius;
 
   @override
   State<FmsAvatarGroup> createState() => _FmsAvatarGroupState();
 }
 
 class _FmsAvatarGroupState extends State<FmsAvatarGroup> {
-  static const Curve _spring = Cubic(0.34, 1.55, 0.64, 1);
+  FmsTokens get _fms => FmsTokens.of(context);
+  double get _size => widget.size ?? _fms.by(60, 36);
+  double get _radius => widget.radius ?? _fms.radius;
+
   static const Duration _time = Duration(milliseconds: 450);
   bool _open = false;
 
@@ -34,14 +39,14 @@ class _FmsAvatarGroupState extends State<FmsAvatarGroup> {
 
   Widget _face(String text, Color fill, Color ink, ColorScheme c) {
     return Container(
-      width: widget.size,
-      height: widget.size,
+      width: _size,
+      height: _size,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: fill,
-        border: Border.all(color: c.surface, width: 4),
+        border: Border.all(color: c.surface, width: _fms.by(4, 2)),
         borderRadius: BorderRadius.circular(
-          (widget.radius * 1.5).clamp(12.0, 30.0),
+          _fms.by((_radius * 1.5).clamp(12.0, 30.0), 99),
         ),
       ),
       child: Text(
@@ -49,8 +54,8 @@ class _FmsAvatarGroupState extends State<FmsAvatarGroup> {
         textScaler: TextScaler.noScaling,
         style: TextStyle(
           color: ink,
-          fontSize: widget.size * 0.3,
-          fontWeight: FontWeight.w800,
+          fontSize: _size * 0.3,
+          fontWeight: _fms.heavy,
         ),
       ),
     );
@@ -73,20 +78,20 @@ class _FmsAvatarGroupState extends State<FmsAvatarGroup> {
 
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints box) {
-        final double step = _open ? widget.size + 6 : widget.size - 16;
+        final double step = _open ? _size + 6 : _size - _fms.by(16, 6);
         final int perRow = _open
             ? ((box.maxWidth + 6) / step).floor().clamp(1, slots)
             : slots;
         final int rows = (slots / perRow).ceil();
 
         Offset place(int i) =>
-            Offset((i % perRow) * step, (i ~/ perRow) * (widget.size + 6));
+            Offset((i % perRow) * step, (i ~/ perRow) * (_size + 6));
 
         return AnimatedContainer(
           duration: _time,
           curve: Curves.easeOutQuint,
-          width: (perRow - 1) * step + widget.size,
-          height: rows * widget.size + (rows - 1) * 6,
+          width: (perRow - 1) * step + _size,
+          height: rows * _size + (rows - 1) * 6,
           child: Stack(
             clipBehavior: Clip.none,
             children: [
@@ -94,13 +99,13 @@ class _FmsAvatarGroupState extends State<FmsAvatarGroup> {
                 AnimatedPositioned(
                   key: ValueKey<String>(widget.names[i]),
                   duration: _time,
-                  curve: _spring,
+                  curve: _fms.spring,
                   left: place(i < shown ? i : shown).dx,
                   top: place(i < shown ? i : shown).dy,
                   child: AnimatedScale(
                     scale: i < shown ? 1 : 0,
                     duration: _time,
-                    curve: _spring,
+                    curve: _fms.spring,
                     child: Tooltip(
                       message: widget.names[i],
                       child: _face(
@@ -115,7 +120,7 @@ class _FmsAvatarGroupState extends State<FmsAvatarGroup> {
               if (hidden > 0)
                 AnimatedPositioned(
                   duration: _time,
-                  curve: _spring,
+                  curve: _fms.spring,
                   left: place(slots - 1).dx,
                   top: place(slots - 1).dy,
                   child: Semantics(

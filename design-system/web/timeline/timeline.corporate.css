@@ -1,0 +1,9 @@
+/* names */
+.fms-track {
+  --semi: var(--fms-semi, 500);
+}
+.fms-track li { padding-bottom: 18px; }
+.fms-track li::before { border-radius: 50%; }
+.fms-track b { font-size: calc(var(--text) - 1px); font-weight: var(--bold); }
+.fms-track span { font-size: calc(var(--text) - 2px); }
+.fms-track li[aria-current] span { font-weight: var(--semi); }

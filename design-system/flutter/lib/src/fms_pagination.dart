@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'fms_theme.dart';
+
 /// Page numbers in five fixed slots, so the bar never changes width.
 class FmsPagination extends StatelessWidget {
   const FmsPagination({
@@ -7,15 +9,13 @@ class FmsPagination extends StatelessWidget {
     required this.total,
     required this.page,
     required this.onChanged,
-    this.radius = 14,
+    this.radius,
   });
 
   final int total;
   final int page;
   final ValueChanged<int> onChanged;
-  final double radius;
-
-  static const Curve _spring = Cubic(0.34, 1.55, 0.64, 1);
+  final double? radius;
   static const double _slot = 46;
 
   /// Zero stands for the gap between numbers.
@@ -43,14 +43,14 @@ class FmsPagination extends StatelessWidget {
     );
   }
 
-  Widget _number(int n, ColorScheme c) {
+  Widget _number(int n, ColorScheme c, FmsTokens fms) {
     if (n == 0) {
       return SizedBox.square(
         dimension: _slot,
         child: Center(
           child: Text(
             '…',
-            style: TextStyle(color: c.onSurfaceVariant, fontSize: 16),
+            style: TextStyle(color: c.onSurfaceVariant, fontSize: fms.text),
           ),
         ),
       );
@@ -71,9 +71,9 @@ class FmsPagination extends StatelessWidget {
             child: Text(
               '$n',
               style: TextStyle(
-                color: n == page ? c.onPrimary : c.onSurface,
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
+                color: n == page ? fms.onPick(c) : c.onSurface,
+                fontSize: fms.text,
+                fontWeight: fms.bold,
               ),
             ),
           ),
@@ -84,6 +84,8 @@ class FmsPagination extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final double radius = this.radius ?? fms.radius;
     final ColorScheme c = Theme.of(context).colorScheme;
     final List<int> slots = _slots;
 
@@ -98,22 +100,22 @@ class FmsPagination extends StatelessWidget {
             Stack(
               children: [
                 AnimatedPositioned(
-                  duration: const Duration(milliseconds: 450),
-                  curve: _spring,
+                  duration: fms.duration,
+                  curve: fms.spring,
                   left: slots.indexOf(page) * _slot,
                   top: 0,
                   width: _slot,
                   height: _slot,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: c.primary,
+                      color: fms.pick(c),
                       borderRadius: BorderRadius.circular(radius),
                     ),
                   ),
                 ),
                 Row(
                   mainAxisSize: MainAxisSize.min,
-                  children: [for (final int n in slots) _number(n, c)],
+                  children: [for (final int n in slots) _number(n, c, fms)],
                 ),
               ],
             ),

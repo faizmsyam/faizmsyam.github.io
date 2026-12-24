@@ -1,0 +1,14 @@
+/* names */
+.fms-stack {
+  --semi: var(--fms-semi, 500);
+  --edge: var(--fms-field-line, var(--fms-edge, #83868b));
+}
+.fms-stack-cards { height: 132px; }
+.fms-stack article::after { font-size: calc(var(--text) - 2px); font-weight: var(--bold); }
+.fms-stack small { font-size: calc(var(--text) - 2px); font-weight: var(--semi); }
+.fms-stack h3 { font-size: calc(var(--text) + 3px); font-weight: var(--bold); letter-spacing: -.01em; }
+.fms-stack p { font-size: calc(var(--text) - 1px); }
+.fms-stack-actions { gap: 10px; }
+.fms-stack button, .fms-stack button[data-go="1"] { width: calc(var(--btn-h) + 4px); height: calc(var(--btn-h) + 4px); border-radius: var(--r); background: var(--surface); box-shadow: inset 0 0 0 var(--line-w) var(--edge); color: var(--bad); }
+.fms-stack button[data-go="1"] { color: var(--ok); }
+.fms-stack svg { width: 21px; stroke-width: 2.2; }

@@ -1,0 +1,9 @@
+/* names */
+.fms-segment {
+  --line-w: var(--fms-line-w, 1px);
+  --line: var(--fms-line, #dcdee1);
+}
+.fms-segment { padding: 3px; border-radius: calc(var(--r) + 3px); }
+.fms-segment::before { top: 3px; bottom: 3px; background: var(--surface); box-shadow: 0 0 0 var(--line-w) var(--line); }
+.fms-segment button { height: calc(var(--btn-h) - 8px); padding: 0 calc(var(--btn-pad) - 2px); }
+.fms-segment button[aria-checked="true"] { color: var(--ink); }

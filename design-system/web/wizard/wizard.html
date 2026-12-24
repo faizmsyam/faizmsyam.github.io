@@ -1,0 +1,15 @@
+<form class="fms-wizard" novalidate>
+  <fieldset>
+    <legend>Barang</legend>
+    <p><label for="fms-w-item">Nama barang</label><input id="fms-w-item" name="barang" value="Kopi susu gula aren" required data-error="Tulis nama barangnya."></p>
+    <p><label for="fms-w-price">Harga</label><input id="fms-w-price" name="harga" inputmode="numeric" value="22.000" required data-error="Tulis harganya."></p>
+  </fieldset>
+  <fieldset>
+    <legend>Stok</legend>
+    <p><label for="fms-w-stock">Jumlah awal</label><input id="fms-w-stock" name="stok" type="number" min="0" required data-error="Tulis jumlahnya, boleh 0."></p>
+    <p><label for="fms-w-low">Ingatkan saat tersisa</label><input id="fms-w-low" name="batas" type="number" min="0" value="5"></p>
+  </fieldset>
+  <fieldset data-review>
+    <legend>Periksa</legend>
+  </fieldset>
+</form>

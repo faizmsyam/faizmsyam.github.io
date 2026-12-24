@@ -1,0 +1,14 @@
+/* names */
+.fms-toasts {
+  --rx: var(--fms-box-radius, calc(var(--fms-radius, 6px) * 1.5));
+  --line-w: var(--fms-line-w, 1px);
+  --line: var(--fms-line, #dcdee1);
+  --shadow: var(--fms-shadow, 0 11px 24px rgb(0 0 0 / 12%));
+  --text: var(--fms-text, 15px);
+  --tone: var(--fms-brand-text, #1b4b91);
+  --bold: var(--fms-bold, 600);
+}
+.fms-toast { min-height: calc(var(--btn-h) + 6px); padding: 4px 6px 4px 14px; border-radius: var(--rx); background: var(--surface); box-shadow: 0 0 0 var(--line-w) var(--line), var(--shadow); color: var(--ink); font-size: calc(var(--text) - 1px); font-weight: var(--semi); }
+.fms-toast i { width: 8px; height: 8px; }
+.fms-toast button { height: calc(var(--btn-h) - 8px); padding: 0 10px; color: var(--tone); font-weight: var(--bold); }
+.fms-toast::after { height: 2px; }

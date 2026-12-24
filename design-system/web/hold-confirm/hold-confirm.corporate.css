@@ -1,0 +1,2 @@
+.fms-hold { height: var(--btn-h); }
+.fms-hold span { min-width: 168px; padding: 0 var(--btn-pad); }

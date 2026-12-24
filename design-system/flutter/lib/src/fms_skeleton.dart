@@ -1,12 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'fms_theme.dart';
+
 /// Placeholder bar. Use it inside [FmsSkeleton].
 class FmsBone extends StatelessWidget {
-  const FmsBone({super.key, this.width, required this.height, this.corner = 7});
+  const FmsBone({super.key, this.width, required this.height, this.corner});
 
   final double? width;
   final double height;
-  final double corner;
+
+  /// Kosong berarti mengikuti sudut kecil dari [FmsTokens].
+  final double? corner;
 
   @override
   Widget build(BuildContext context) {
@@ -15,7 +19,9 @@ class FmsBone extends StatelessWidget {
       height: height,
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(corner),
+        borderRadius: BorderRadius.circular(
+          corner ?? FmsTokens.of(context).smallRadius * 0.85,
+        ),
       ),
     );
   }

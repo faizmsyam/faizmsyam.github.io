@@ -1,0 +1,9 @@
+/* names */
+.fms-chips {
+  --gap: var(--fms-gap, 8px);
+  --semi: var(--fms-semi, 500);
+}
+.fms-chips { gap: var(--gap); }
+.fms-chips button { font-size: calc(var(--text) - 2px); font-weight: var(--semi); }
+.fms-chips svg { height: 15px; stroke-width: 2.6; }
+.fms-chips [aria-pressed="true"] svg { width: 15px; margin-right: 6px; }

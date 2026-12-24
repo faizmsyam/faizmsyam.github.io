@@ -1,0 +1,5 @@
+.fms-radio legend { padding-bottom: 6px; font-size: calc(var(--text) - 1px); font-weight: var(--semi); }
+.fms-radio label { gap: 9px; min-height: calc(var(--check) + 12px); font-weight: 400; }
+.fms-radio label:has(small) { align-items: start; padding: 5px 0; }
+.fms-radio label:has(small) input { margin-top: 2px; }
+.fms-radio input::before { width: 40%; height: 40%; }

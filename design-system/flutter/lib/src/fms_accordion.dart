@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'fms_theme.dart';
+
 class FmsAccordionItem {
   const FmsAccordionItem(this.title, this.body);
 
@@ -15,21 +17,23 @@ class FmsAccordion extends StatefulWidget {
     super.key,
     required this.items,
     this.initial = 0,
-    this.radius = 14,
+    this.radius,
   });
 
   final List<FmsAccordionItem> items;
 
   /// Row that starts open. Pass null to start with every row closed.
   final int? initial;
-  final double radius;
+  final double? radius;
 
   @override
   State<FmsAccordion> createState() => _FmsAccordionState();
 }
 
 class _FmsAccordionState extends State<FmsAccordion> {
-  static const Curve _spring = Cubic(0.34, 1.55, 0.64, 1);
+  FmsTokens get _fms => FmsTokens.of(context);
+  double get _radius => widget.radius ?? _fms.radius;
+
   late int? _open = widget.initial;
 
   Widget _sign(bool open, Color color) {
@@ -37,8 +41,8 @@ class _FmsAccordionState extends State<FmsAccordion> {
       dimension: 18,
       child: TweenAnimationBuilder<double>(
         tween: Tween<double>(end: open ? 1 : 0),
-        duration: const Duration(milliseconds: 450),
-        curve: _spring,
+        duration: _fms.duration,
+        curve: _fms.spring,
         builder: (BuildContext context, double t, _) => Stack(
           alignment: Alignment.center,
           children: [
@@ -46,8 +50,8 @@ class _FmsAccordionState extends State<FmsAccordion> {
               Transform.rotate(
                 angle: math.pi * (start + (1 - start) * t),
                 child: Container(
-                  width: 17,
-                  height: 3,
+                  width: _fms.by(17, 13),
+                  height: _fms.by(3, 1.6),
                   decoration: BoxDecoration(
                     color: color,
                     borderRadius: BorderRadius.circular(2),
@@ -65,10 +69,16 @@ class _FmsAccordionState extends State<FmsAccordion> {
     final bool open = i == _open;
 
     return Padding(
-      padding: EdgeInsets.only(top: i == 0 ? 0 : 8),
+      padding: EdgeInsets.only(top: i == 0 ? 0 : _fms.by(8, 0)),
       child: Material(
-        color: c.primaryContainer,
-        borderRadius: BorderRadius.circular(widget.radius),
+        color: _fms.by(c.primaryContainer, Colors.transparent),
+        shape: _fms.corporate
+            ? Border(
+                bottom: BorderSide(color: c.outlineVariant, width: _fms.line),
+              )
+            : RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(_radius),
+              ),
         clipBehavior: Clip.antiAlias,
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -80,7 +90,10 @@ class _FmsAccordionState extends State<FmsAccordion> {
               child: InkWell(
                 onTap: () => setState(() => _open = open ? null : i),
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(17, 15, 19, 15),
+                  padding: _fms.by(
+                    const EdgeInsets.fromLTRB(17, 15, 19, 15),
+                    const EdgeInsets.symmetric(vertical: 12),
+                  ),
                   child: Row(
                     children: [
                       Expanded(
@@ -88,30 +101,36 @@ class _FmsAccordionState extends State<FmsAccordion> {
                           item.title,
                           style: TextStyle(
                             color: c.onSurface,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
+                            fontSize: _fms.text,
+                            fontWeight: _fms.bold,
                           ),
                         ),
                       ),
                       const SizedBox(width: 12),
-                      _sign(open, c.onPrimaryContainer),
+                      _sign(
+                        open,
+                        _fms.by(c.onPrimaryContainer, c.onSurfaceVariant),
+                      ),
                     ],
                   ),
                 ),
               ),
             ),
             AnimatedSize(
-              duration: const Duration(milliseconds: 360),
+              duration: _fms.time(360),
               curve: Curves.easeOutCubic,
               alignment: Alignment.topCenter,
               child: open
                   ? Padding(
-                      padding: const EdgeInsets.fromLTRB(17, 0, 17, 17),
+                      padding: _fms.by(
+                        const EdgeInsets.fromLTRB(17, 0, 17, 17),
+                        const EdgeInsets.only(bottom: 14),
+                      ),
                       child: Text(
                         item.body,
                         style: TextStyle(
                           color: c.onSurfaceVariant,
-                          fontSize: 16,
+                          fontSize: _fms.by(_fms.text, _fms.text - 1),
                           height: 1.5,
                         ),
                       ),

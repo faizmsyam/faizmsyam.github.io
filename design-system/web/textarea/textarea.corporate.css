@@ -1,0 +1,8 @@
+/* names */
+.fms-area {
+  --semi: var(--fms-semi, 500);
+}
+.fms-area { gap: 6px; }
+.fms-area label { font-size: calc(var(--text) - 1px); font-weight: var(--semi); }
+.fms-area-count { right: 9px; bottom: 9px; width: 30px; height: 30px; font-size: calc(var(--text) - 4px); font-weight: var(--semi); }
+.fms-area-count svg { width: 30px; }

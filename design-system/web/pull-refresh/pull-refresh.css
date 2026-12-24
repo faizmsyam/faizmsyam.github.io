@@ -1,0 +1,51 @@
+.fms-pull {
+  --brand: var(--fms-brand, #ffb800);
+  --on-brand: var(--fms-on-brand, #2f1c00);
+  --soft: var(--fms-brand-soft, #feecce);
+  --tone: var(--fms-brand-text, #875f00);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --surface: var(--fms-surface, #ffffff);
+  --line: var(--fms-line, #e3ddd3);
+  --r: var(--fms-radius, 14px);
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  --y: 0px;
+  --pull: 0;
+  --text: var(--fms-text, 16px);
+  --bold: var(--fms-bold, 700);
+  --semi: var(--fms-semi, 600);
+  --cell-h: var(--fms-cell-h, 50px);
+  --line-w: var(--fms-line-w, 2px);
+  position: relative;
+  width: min(100% - 32px, 330px);
+  height: 250px;
+  border-radius: calc(var(--r) + 6px);
+  background: var(--surface);
+  box-shadow: 0 0 0 var(--line-w) var(--line);
+  color: var(--ink);
+  overflow: hidden;
+}
+/* Hidden once closed, so the color cannot shine through the rounded corners. */
+.fms-pull-drop { position: absolute; inset: 0; display: grid; place-items: center; align-content: start; background: var(--brand); color: var(--on-brand); visibility: hidden; transition: visibility 0s .4s; }
+.fms-pull.is-open .fms-pull-drop { visibility: visible; transition-delay: 0s; }
+.fms-pull-drop i { display: grid; place-items: center; height: 74px; }
+.fms-pull-drop svg { display: block; width: 32px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transform: rotate(calc(var(--pull) * 296deg)) scale(calc(.4 + min(1, var(--pull)) * .6)); }
+.fms-pull.is-loading .fms-pull-drop i { animation: fms-pull-spin .8s linear infinite; }
+.fms-pull-sheet { position: relative; height: 100%; border-radius: inherit; background: var(--surface); transform: translateY(var(--y)); }
+.fms-pull:not(.is-dragging) .fms-pull-sheet, .fms-pull:not(.is-dragging) svg { transition: transform var(--dur) var(--spring); }
+/* Only the header is a drag handle, so the page itself keeps scrolling. */
+.fms-pull header { display: flex; align-items: center; justify-content: space-between; height: 60px; padding: 0 10px 0 18px; font-size: calc(var(--text) + 2px); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.fms-pull header button { min-height: 44px; padding: 0 10px; border: 0; border-radius: var(--r); background: none; color: var(--tone); font: inherit; font-size: calc(var(--text) - 1px); font-weight: var(--bold); cursor: pointer; }
+.fms-pull header button:focus-visible { outline: var(--fms-ring, 3px) solid var(--tone); outline-offset: -3px; }
+.fms-pull ul { margin: 0; padding: 0 18px; list-style: none; }
+.fms-pull li { display: flex; justify-content: space-between; align-items: center; height: calc(var(--cell-h) + 8px); border-top: 1px solid var(--line); overflow: hidden; }
+.fms-pull li b { font-weight: var(--semi); }
+.fms-pull li span { font-size: calc(var(--text) - 1px); color: var(--muted); }
+.fms-pull li.is-new { animation: fms-pull-new 1.6s ease-out; }
+@keyframes fms-pull-spin { to { transform: rotate(360deg); } }
+@keyframes fms-pull-new { from { height: 0; background: var(--soft); } 25% { height: calc(var(--cell-h) + 8px); } 60% { background: var(--soft); } }
+@media (prefers-reduced-motion: reduce) {
+  .fms-pull, .fms-pull::before, .fms-pull::after,
+  .fms-pull *, .fms-pull ::before, .fms-pull ::after { transition-duration: .01ms !important; animation: none !important; }
+}

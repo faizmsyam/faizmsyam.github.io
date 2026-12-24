@@ -1,0 +1,83 @@
+.fms-auto {
+  --tone: var(--fms-brand-text, #875f00);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --subtle: var(--fms-subtle, #f9f6f0);
+  --surface: var(--fms-surface, #ffffff);
+  --line: var(--fms-line, #e3ddd3);
+  --r: var(--fms-field-radius, var(--fms-radius, 14px));
+  --rb: var(--fms-button-radius, var(--fms-radius, 14px));
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  --text: var(--fms-text, 16px);
+  --heavy: var(--fms-heavy, 800);
+  --bold: var(--fms-bold, 700);
+  --semi: var(--fms-semi, 600);
+  --btn-h: var(--fms-button-h, 48px);
+  --field-h: var(--fms-field-h, 56px);
+  --field-pad: var(--fms-field-pad, 17px);
+  --bg: var(--fms-field, var(--fms-subtle, #f9f6f0));
+  --edge: var(--fms-field-line, transparent);
+  --focus: var(--fms-focus, var(--fms-ink, #241a07));
+  --line-w: var(--fms-line-w, 2px);
+  --shadow: var(--fms-shadow, 0 18px 40px rgb(0 0 0 / .16));
+  --motion: var(--fms-motion, 1);
+  --rx: var(--fms-box-radius, calc(var(--fms-radius, 14px) * 1.5));
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  width: min(100% - 32px, 330px);
+  color: var(--ink);
+  font-size: var(--text);
+}
+.fms-auto > label:first-child, .fms-auto > span:first-child { font-weight: var(--bold); }
+.fms-auto-box {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: var(--field-h);
+  border-radius: var(--r);
+  background: var(--bg);
+  box-shadow: inset 0 0 0 var(--line-w) var(--edge);
+  transition: box-shadow .15s;
+}
+.fms-auto-box:focus-within { box-shadow: inset 0 0 0 2px var(--focus); }
+.fms-auto-box { position: relative; display: grid; }
+.fms-auto-box > input, .fms-auto-ghost { grid-area: 1 / 1; box-sizing: border-box; width: 100%; min-width: 0; height: var(--field-h); padding: 0 var(--field-pad); border: 0; background: none; color: inherit; font: inherit; font-weight: var(--semi); outline: 0; }
+.fms-auto-box > input { position: relative; }
+.fms-auto-box > input::placeholder { color: var(--muted); font-weight: 400; opacity: 1; }
+/* The rest of the best match, in grey behind the text. */
+.fms-auto-ghost { display: flex; align-items: center; overflow: hidden; white-space: pre; color: var(--muted); pointer-events: none; }
+.fms-auto-ghost i { visibility: hidden; font-style: normal; }
+.fms-auto-ghost kbd { margin-left: 8px; padding: 1px 6px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--line); font: 500 calc(var(--text) - 4px) / 1.5 ui-monospace, monospace; }
+.fms-auto-pop {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 6px);
+  left: 0;
+  box-sizing: border-box;
+  border-radius: var(--rx);
+  background: var(--surface);
+  box-shadow: 0 0 0 var(--line-w) var(--line), var(--shadow);
+  outline: 0;
+  visibility: hidden;
+  opacity: 0;
+  transform: scaleY(calc(1 - .4 * var(--motion))) translateY(-4px);
+  transform-origin: 50% 0;
+  transition: transform .16s ease-in, opacity .14s, visibility 0s .16s;
+}
+.fms-auto.is-open .fms-auto-pop { visibility: visible; opacity: 1; transform: none; transition: transform var(--dur) var(--spring), opacity .14s; }
+.fms-auto.is-up .fms-auto-pop { top: auto; bottom: calc(100% + 6px); transform-origin: 50% 100%; }
+.fms-auto-pop { width: 100%; margin: 0; padding: 6px; list-style: none; max-height: 260px; overflow-y: auto; }
+.fms-auto-pop li { display: grid; align-content: center; min-height: calc(var(--btn-h) + 6px); padding: 2px 10px; border-radius: var(--rb); cursor: pointer; }
+.fms-auto-pop b { font-weight: var(--semi); }
+.fms-auto-pop small { color: var(--muted); font-size: calc(var(--text) - 2px); }
+.fms-auto-pop mark { background: none; color: var(--tone); font-weight: var(--heavy); }
+.fms-auto-pop .is-active { background: var(--subtle); }
+.fms-auto.is-open li { animation: fms-auto-in .35s calc(var(--n) * 28ms) cubic-bezier(.2, .8, .3, 1) backwards; }
+@keyframes fms-auto-in { from { opacity: 0; transform: translateY(calc(-10px * var(--motion))); } }
+@media (prefers-reduced-motion: reduce) {
+  .fms-auto, .fms-auto::before, .fms-auto::after,
+  .fms-auto *, .fms-auto ::before, .fms-auto ::after { transition-duration: .01ms !important; animation: none !important; }
+}

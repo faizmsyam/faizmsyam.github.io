@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'fms_theme.dart';
+
 enum FmsAlertTone { success, warning, danger }
 
 /// Message inside the page. It folds away when dismissed.
@@ -10,14 +12,14 @@ class FmsAlert extends StatefulWidget {
     required this.message,
     this.tone = FmsAlertTone.success,
     this.onDismissed,
-    this.radius = 14,
+    this.radius,
   });
 
   final String title;
   final String message;
   final FmsAlertTone tone;
   final VoidCallback? onDismissed;
-  final double radius;
+  final double? radius;
 
   @override
   State<FmsAlert> createState() => _FmsAlertState();
@@ -25,6 +27,9 @@ class FmsAlert extends StatefulWidget {
 
 class _FmsAlertState extends State<FmsAlert>
     with SingleTickerProviderStateMixin {
+  FmsTokens get _fms => FmsTokens.of(context);
+  double get _radius => widget.radius ?? _fms.radius;
+
   late final AnimationController _show = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 300),
@@ -71,23 +76,41 @@ class _FmsAlertState extends State<FmsAlert>
           liveRegion: true,
           child: Container(
             margin: const EdgeInsets.symmetric(vertical: 4),
-            padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
+            padding: _fms.by(
+              const EdgeInsets.fromLTRB(14, 12, 6, 12),
+              const EdgeInsets.fromLTRB(12, 4, 2, 4),
+            ),
             decoration: BoxDecoration(
-              color: Color.alphaBlend(tone.withValues(alpha: 0.13), c.surface),
-              borderRadius: BorderRadius.circular(widget.radius),
+              color: Color.alphaBlend(
+                tone.withValues(alpha: _fms.by(0.13, 0.07)),
+                c.surface,
+              ),
+              borderRadius: BorderRadius.circular(_radius),
+              border: _fms.corporate
+                  ? Border.all(
+                      color: Color.alphaBlend(
+                        tone.withValues(alpha: 0.32),
+                        c.surface,
+                      ),
+                    )
+                  : null,
             ),
             child: Row(
               children: [
                 Container(
-                  width: 38,
-                  height: 38,
+                  width: _fms.by(38, 20),
+                  height: _fms.by(38, 20),
                   decoration: BoxDecoration(
-                    color: tone,
+                    color: _fms.by(tone, Colors.transparent),
                     borderRadius: BorderRadius.circular(
-                      widget.radius.clamp(6.0, 19.0),
+                      _radius.clamp(6.0, 19.0),
                     ),
                   ),
-                  child: Icon(icon, size: 22, color: c.surface),
+                  child: Icon(
+                    icon,
+                    size: _fms.by(22, 20),
+                    color: _fms.by(c.surface, tone),
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -99,13 +122,16 @@ class _FmsAlertState extends State<FmsAlert>
                         widget.title,
                         style: TextStyle(
                           color: c.onSurface,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
+                          fontSize: _fms.text,
+                          fontWeight: _fms.bold,
                         ),
                       ),
                       Text(
                         widget.message,
-                        style: TextStyle(color: c.onSurface, fontSize: 15),
+                        style: TextStyle(
+                          color: c.onSurface,
+                          fontSize: _fms.font(15),
+                        ),
                       ),
                     ],
                   ),
@@ -113,7 +139,11 @@ class _FmsAlertState extends State<FmsAlert>
                 IconButton(
                   tooltip: 'Tutup pesan',
                   onPressed: _dismiss,
-                  icon: Icon(Icons.close_rounded, color: c.onSurface),
+                  icon: Icon(
+                    Icons.close_rounded,
+                    size: _fms.by(24, 18),
+                    color: c.onSurface,
+                  ),
                 ),
               ],
             ),

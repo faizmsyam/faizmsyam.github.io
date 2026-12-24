@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'fms_theme.dart';
+
 class FmsReceiptLine {
   const FmsReceiptLine(this.name, this.amount);
 
@@ -17,7 +19,7 @@ class FmsReceipt extends StatefulWidget {
     required this.total,
     this.onPrint,
     this.width = 290,
-    this.radius = 14,
+    this.radius,
   });
 
   final String store;
@@ -26,13 +28,16 @@ class FmsReceipt extends StatefulWidget {
   final String total;
   final VoidCallback? onPrint;
   final double width;
-  final double radius;
+  final double? radius;
 
   @override
   State<FmsReceipt> createState() => _FmsReceiptState();
 }
 
 class _FmsReceiptState extends State<FmsReceipt> with TickerProviderStateMixin {
+  FmsTokens get _fms => FmsTokens.of(context);
+  double get _radius => widget.radius ?? _fms.buttonRadius;
+
   late final AnimationController _tear = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 600),
@@ -74,7 +79,7 @@ class _FmsReceiptState extends State<FmsReceipt> with TickerProviderStateMixin {
       fontFamily: 'monospace',
       fontSize: strong ? 16 : 14,
       height: 1.55,
-      fontWeight: strong ? FontWeight.w700 : FontWeight.w500,
+      fontWeight: strong ? _fms.bold : FontWeight.w500,
     );
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -100,23 +105,26 @@ class _FmsReceiptState extends State<FmsReceipt> with TickerProviderStateMixin {
           children: [
             Text(
               widget.store,
-              style: const TextStyle(
+              style: TextStyle(
                 color: ink,
-                fontSize: 17,
-                fontWeight: FontWeight.w800,
+                fontSize: _fms.font(17),
+                fontWeight: _fms.heavy,
               ),
             ),
-            Text(widget.date, style: const TextStyle(color: ink, fontSize: 13)),
+            Text(
+              widget.date,
+              style: TextStyle(color: ink, fontSize: _fms.font(13)),
+            ),
             const Divider(height: 26, color: Color(0xFFB9B2AA)),
             for (final FmsReceiptLine line in widget.lines)
               _line(line.name, line.amount),
             const SizedBox(height: 6),
             _line('Total', widget.total, strong: true),
             const Divider(height: 26, color: Color(0xFFB9B2AA)),
-            const Text(
+            Text(
               'Terima kasih, sampai jumpa lagi',
               textAlign: TextAlign.center,
-              style: TextStyle(color: ink, fontSize: 13),
+              style: TextStyle(color: ink, fontSize: _fms.font(13)),
             ),
           ],
         ),
@@ -129,8 +137,8 @@ class _FmsReceiptState extends State<FmsReceipt> with TickerProviderStateMixin {
       height: 88,
       padding: const EdgeInsets.fromLTRB(14, 6, 14, 9),
       decoration: BoxDecoration(
-        color: c.onSurface,
-        borderRadius: BorderRadius.circular(widget.radius * 1.5),
+        color: _fms.by(c.onSurface, c.surfaceContainerHighest),
+        borderRadius: BorderRadius.circular(_radius * 1.5),
       ),
       child: Column(
         children: [
@@ -140,13 +148,13 @@ class _FmsReceiptState extends State<FmsReceipt> with TickerProviderStateMixin {
                 FilledButton(
                   onPressed: _busy ? null : _print,
                   style: FilledButton.styleFrom(
-                    minimumSize: const Size(64, 44),
+                    minimumSize: Size(64, _fms.by(44, 36)),
                     backgroundColor: c.primary,
                     foregroundColor: c.onPrimary,
                     disabledBackgroundColor: c.primary.withValues(alpha: 0.5),
                     disabledForegroundColor: c.onPrimary,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(widget.radius),
+                      borderRadius: BorderRadius.circular(_radius),
                     ),
                   ),
                   child: Text(_busy ? 'Mencetak' : 'Cetak struk'),
@@ -163,7 +171,10 @@ class _FmsReceiptState extends State<FmsReceipt> with TickerProviderStateMixin {
           Container(
             height: 7,
             decoration: BoxDecoration(
-              color: c.surface.withValues(alpha: 0.28),
+              color: _fms.by(
+                c.surface.withValues(alpha: 0.28),
+                c.outlineVariant,
+              ),
               borderRadius: BorderRadius.circular(4),
             ),
           ),

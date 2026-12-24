@@ -1,0 +1,41 @@
+.fms-bars {
+  --brand: var(--fms-brand, #ffb800);
+  --on-brand: var(--fms-on-brand, #2f1c00);
+  --soft: var(--fms-brand-soft, #feecce);
+  --tone: var(--fms-brand-text, #875f00);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --line: var(--fms-line, #e3ddd3);
+  --surface: var(--fms-surface, #ffffff);
+  --r: var(--fms-button-radius, var(--fms-radius, 14px));
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  --text: var(--fms-text, 16px);
+  --heavy: var(--fms-heavy, 800);
+  --bold: var(--fms-bold, 700);
+  --semi: var(--fms-semi, 600);
+  --btn-h: var(--fms-button-h, 48px);
+  --btn-pad: var(--fms-button-pad, 22px);
+  --line-w: var(--fms-line-w, 2px);
+  width: min(100% - 40px, 460px);
+  margin: 0;
+  color: var(--ink);
+}
+.fms-bars figcaption { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; color: var(--muted); font-weight: var(--semi); font-size: calc(var(--text) - 1px); }
+.fms-bars figcaption b { display: block; font-size: calc(var(--text) + 10px); line-height: 1.2; font-weight: var(--heavy); letter-spacing: -.02em; color: var(--ink); }
+.fms-bars figcaption button { flex: none; min-height: calc(var(--btn-h) - 4px); padding: 0 calc(var(--btn-pad) - 7px); border: 0; border-radius: var(--r); background: none; box-shadow: inset 0 0 0 var(--line-w) var(--line); color: var(--ink); font: inherit; font-weight: var(--bold); white-space: nowrap; cursor: pointer; transition: background .2s, color .2s; }
+.fms-bars figcaption button[aria-pressed="true"] { background: var(--ink); color: var(--surface); box-shadow: none; }
+.fms-bars-plot { display: grid; grid-template-columns: repeat(7, 1fr); height: 154px; border-bottom: 2px solid var(--line); margin-bottom: 30px; }
+.fms-bars-plot button { position: relative; display: flex; align-items: flex-end; justify-content: center; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: calc(var(--text) - 2px); font-weight: var(--semi); cursor: pointer; }
+/* The whole column is the hit area; the bar itself stays slim. */
+.fms-bars-plot i { width: min(34px, 62%); height: calc(var(--v) * 100%); border-radius: min(8px, var(--r)) min(8px, var(--r)) 0 0; background: color-mix(in oklab, var(--tone) 34%, var(--surface)); transform-origin: 50% 100%; transition: height var(--dur) calc(var(--i) * 40ms) var(--spring), background .2s; animation: fms-bars-grow var(--dur) calc(var(--i) * 50ms) var(--spring) backwards; }
+.fms-bars-plot span { position: absolute; top: calc(100% + 8px); }
+.fms-bars-plot [aria-pressed="true"] { color: var(--ink); }
+.fms-bars-plot [aria-pressed="true"] i { background: var(--brand); }
+.fms-bars-plot button:hover i { background: var(--tone); }
+.fms-bars button:focus-visible { outline: var(--fms-ring, 3px) solid var(--tone); outline-offset: 1px; border-radius: 8px; }
+@keyframes fms-bars-grow { from { transform: scaleY(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .fms-bars, .fms-bars::before, .fms-bars::after,
+  .fms-bars *, .fms-bars ::before, .fms-bars ::after { transition-duration: .01ms !important; animation: none !important; }
+}

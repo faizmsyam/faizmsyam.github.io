@@ -1,0 +1,66 @@
+.fms-sign {
+  --brand: var(--fms-brand, #ffb800);
+  --on-brand: var(--fms-on-brand, #2f1c00);
+  --soft: var(--fms-brand-soft, #feecce);
+  --tone: var(--fms-brand-text, #875f00);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --surface: var(--fms-surface, #ffffff);
+  --subtle: var(--fms-subtle, #f9f6f0);
+  --line: var(--fms-line, #e3ddd3);
+  --ok: var(--fms-success, #16794a);
+  --bad: var(--fms-danger, #c8232c);
+  --r: var(--fms-radius, 14px);
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  --text: var(--fms-text, 16px);
+  --heavy: var(--fms-heavy, 800);
+  --bold: var(--fms-bold, 700);
+  --semi: var(--fms-semi, 600);
+  --btn-h: var(--fms-button-h, 48px);
+  --motion: var(--fms-motion, 1);
+  --rb: var(--fms-button-radius, var(--fms-radius, 14px));
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+  width: min(100%, 390px);
+  height: 600px; /* full screen: 100dvh */
+  max-height: 100%;
+  padding: 18px;
+  background: var(--brand);
+  color: var(--ink);
+  overflow: hidden;
+}
+.fms-sign article { position: relative; flex: 1; min-height: 0; padding: 22px 22px 0; border-radius: calc(var(--r) * 1.3); background: var(--surface); overflow: hidden; }
+.fms-sign small { font-size: calc(var(--text) - 1px); font-weight: var(--bold); color: var(--tone); }
+.fms-sign h2 { margin: 3px 0 8px; font-size: calc(var(--text) + 10px); line-height: 1.12; font-weight: var(--heavy); letter-spacing: -.025em; }
+.fms-sign article p { margin: 0; color: var(--muted); font-size: calc(var(--text) - 1px); }
+.fms-sign-line { position: absolute; left: 22px; bottom: 16px; width: 170px; padding-top: 6px; border-top: 0; }
+.fms-sign-line canvas { display: block; width: 170px; height: 62px; border-bottom: 2px solid var(--line); }
+.fms-sign-line span { font-size: calc(var(--text) - 1px); font-weight: var(--bold); }
+.fms-sign-pad { position: relative; flex: none; height: 168px; border-radius: calc(var(--r) * 1.3); background: var(--surface); overflow: hidden; transition: height .35s cubic-bezier(.3, .9, .3, 1), opacity .25s, margin .35s; }
+.fms-sign-pad canvas { display: block; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
+.fms-sign-pad span { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-weight: var(--semi); pointer-events: none; transition: opacity .2s; }
+.fms-sign-pad.has-ink span { opacity: 0; }
+.fms-sign-pad button { position: absolute; right: 8px; top: 8px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--r); background: var(--subtle); color: var(--ink); cursor: pointer; }
+.fms-sign-pad button[hidden] { display: none; }
+.fms-sign-pad svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.fms-sign footer { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
+.fms-sign footer button { height: calc(var(--btn-h) + 8px); border: 0; border-radius: var(--rb); background: var(--ink); color: var(--surface); font: inherit; font-weight: var(--heavy); cursor: pointer; transition: transform var(--dur) var(--spring), opacity .2s, background .3s; }
+.fms-sign footer button:active { transform: scale(calc(1 - .05 * var(--motion))); }
+.fms-sign footer button:disabled { opacity: .4; cursor: not-allowed; }
+.fms-sign footer [data-no] { background: none; color: var(--on-brand); box-shadow: inset 0 0 0 2px currentColor; }
+.fms-sign button:focus-visible { outline: var(--fms-ring, 3px) solid var(--ink); outline-offset: 2px; }
+.fms-sign-stamp { position: absolute; right: 16px; bottom: 26px; padding: 6px 15px; border: 4px solid var(--c, var(--ok)); border-radius: 12px; color: var(--c, var(--ok)); font-size: calc(var(--text) + 9px); font-weight: var(--heavy); letter-spacing: -.02em; transform: rotate(-11deg) scale(2.6); opacity: 0; }
+.fms-sign.is-closed .fms-sign-stamp { opacity: 1; transform: rotate(-11deg); transition: transform .24s .5s cubic-bezier(.6, 0, 1, .6), opacity .1s .5s; }
+.fms-sign.is-closed article { animation: fms-sign-thud .3s .73s; }
+.fms-sign.is-closed .fms-sign-pad { height: 0; opacity: 0; margin-top: -12px; }
+.fms-sign[data-answer="no"] { --c: var(--bad); }
+.fms-sign-status { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+@keyframes fms-sign-thud { 25% { transform: translate(-3px, 4px) rotate(-.5deg); } 60% { transform: translate(2px, -2px) rotate(.3deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .fms-sign, .fms-sign::before, .fms-sign::after,
+  .fms-sign *, .fms-sign ::before, .fms-sign ::after { transition-duration: .01ms !important; animation: none !important; }
+}

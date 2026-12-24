@@ -1,0 +1,44 @@
+.fms-like {
+  --ink: var(--fms-ink, #241a07);
+  --bad: var(--fms-danger, #c8232c);
+  --line: var(--fms-line, #e3ddd3);
+  --tone: var(--fms-brand-text, #875f00);
+  --surface: var(--fms-surface, #ffffff);
+  --r: var(--fms-button-radius, var(--fms-radius, 14px));
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  --text: var(--fms-text, 16px);
+  --bold: var(--fms-bold, 700);
+  --btn-h: var(--fms-button-h, 48px);
+  --btn-pad: var(--fms-button-pad, 22px);
+  --line-w: var(--fms-line-w, 2px);
+  --motion: var(--fms-motion, 1);
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  height: calc(var(--btn-h) + 16px);
+  padding: 0 calc(var(--btn-pad) + 4px) 0 calc(var(--btn-pad) - 2px);
+  border: 0;
+  border-radius: calc(var(--r) + 6px);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 var(--line-w) var(--line);
+  color: var(--ink);
+  font: inherit;
+  font-size: calc(var(--text) + 4px);
+  font-weight: var(--bold);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.fms-like:focus-visible { outline: var(--fms-ring, 3px) solid var(--tone); outline-offset: 3px; }
+.fms-like-heart { position: relative; display: grid; place-items: center; width: 34px; height: 34px; }
+.fms-like svg { width: 34px; fill: transparent; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; transition: fill .15s, stroke .15s, transform var(--dur) var(--spring); }
+.fms-like:active svg { transform: scale(calc(1 - .3 * var(--motion))); transition-duration: 90ms; }
+.fms-like[aria-pressed="true"] svg { fill: var(--bad); stroke: var(--bad); animation: fms-like-pop var(--dur) var(--spring); }
+.fms-like i { position: absolute; width: 10px; height: 10px; border-radius: 4px; background: var(--c); }
+.fms-like-count { display: grid; overflow: hidden; line-height: 1.5; }
+.fms-like-count b { grid-area: 1 / 1; }
+@keyframes fms-like-pop { from { transform: scale(calc(1 - .7 * var(--motion))); } }
+@media (prefers-reduced-motion: reduce) {
+  .fms-like, .fms-like::before, .fms-like::after,
+  .fms-like *, .fms-like ::before, .fms-like ::after { transition-duration: .01ms !important; animation: none !important; }
+}

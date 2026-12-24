@@ -2,6 +2,8 @@ import 'dart:ui' show PathMetric;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'fms_theme.dart';
+
 class FmsUploadItem {
   const FmsUploadItem({
     required this.name,
@@ -27,7 +29,7 @@ class FmsUpload extends StatelessWidget {
     required this.onRemove,
     this.title = 'Pilih berkas',
     this.caption = 'PDF atau foto, maksimal 5 MB',
-    this.radius = 14,
+    this.radius,
   });
 
   final List<FmsUploadItem> files;
@@ -35,11 +37,11 @@ class FmsUpload extends StatelessWidget {
   final ValueChanged<int> onRemove;
   final String title;
   final String caption;
-  final double radius;
+  final double? radius;
 
   static const Color _success = Color(0xFF16794A);
 
-  Widget _row(int i, ColorScheme c) {
+  Widget _row(int i, ColorScheme c, FmsTokens fms) {
     final FmsUploadItem file = files[i];
     final String? error = file.error;
     final bool done = file.progress >= 1;
@@ -52,13 +54,16 @@ class FmsUpload extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(radius),
+        borderRadius: BorderRadius.circular((radius ?? fms.radius)),
         child: ColoredBox(
-          color: c.primaryContainer,
+          color: fms.by(c.primaryContainer, c.surfaceContainerHighest),
           child: Stack(
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(14, 9, 6, 11),
+                padding: fms.by(
+                  const EdgeInsets.fromLTRB(14, 9, 6, 11),
+                  const EdgeInsets.fromLTRB(12, 4, 2, 6),
+                ),
                 child: Row(
                   children: [
                     Expanded(
@@ -72,15 +77,15 @@ class FmsUpload extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: c.onSurface,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
+                              fontSize: fms.font(15),
+                              fontWeight: fms.bold,
                             ),
                           ),
                           Text(
                             '${file.size}, '
                             '${error ?? (done ? 'selesai' : 'mengunggah')}',
                             style: TextStyle(
-                              fontSize: 13,
+                              fontSize: fms.font(13),
                               color: error == null
                                   ? c.onSurfaceVariant
                                   : c.error,
@@ -92,7 +97,11 @@ class FmsUpload extends StatelessWidget {
                     IconButton(
                       tooltip: 'Hapus ${file.name}',
                       onPressed: () => onRemove(i),
-                      icon: Icon(Icons.close_rounded, color: c.onSurface),
+                      icon: Icon(
+                        Icons.close_rounded,
+                        size: fms.by(24, 18),
+                        color: c.onSurface,
+                      ),
                     ),
                   ],
                 ),
@@ -101,9 +110,9 @@ class FmsUpload extends StatelessWidget {
                 left: 0,
                 right: 0,
                 bottom: 0,
-                height: 4,
+                height: fms.by(4, 2),
                 child: AnimatedFractionallySizedBox(
-                  duration: const Duration(milliseconds: 250),
+                  duration: fms.time(250),
                   alignment: Alignment.centerLeft,
                   widthFactor: error != null
                       ? 1
@@ -121,6 +130,8 @@ class FmsUpload extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final double radius = this.radius ?? fms.radius;
     final ColorScheme c = Theme.of(context).colorScheme;
 
     return Column(
@@ -130,7 +141,11 @@ class FmsUpload extends StatelessWidget {
         Semantics(
           button: true,
           child: CustomPaint(
-            painter: _DashedBorderPainter(color: c.outline, radius: radius + 4),
+            painter: _DashedBorderPainter(
+              color: c.outline,
+              radius: radius + 4,
+              width: fms.by(2.5, 1.2),
+            ),
             child: Material(
               type: MaterialType.transparency,
               child: InkWell(
@@ -143,23 +158,23 @@ class FmsUpload extends StatelessWidget {
                     children: [
                       Icon(
                         Icons.upload_rounded,
-                        size: 48,
-                        color: c.onPrimaryContainer,
+                        size: fms.by(48, 28),
+                        color: fms.by(c.onPrimaryContainer, c.onSurfaceVariant),
                       ),
                       const SizedBox(height: 6),
                       Text(
                         title,
                         style: TextStyle(
                           color: c.onSurface,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
+                          fontSize: fms.text,
+                          fontWeight: fms.bold,
                         ),
                       ),
                       Text(
                         caption,
                         style: TextStyle(
                           color: c.onSurfaceVariant,
-                          fontSize: 14,
+                          fontSize: fms.font(14),
                         ),
                       ),
                     ],
@@ -169,24 +184,29 @@ class FmsUpload extends StatelessWidget {
             ),
           ),
         ),
-        for (int i = 0; i < files.length; i++) _row(i, c),
+        for (int i = 0; i < files.length; i++) _row(i, c, fms),
       ],
     );
   }
 }
 
 class _DashedBorderPainter extends CustomPainter {
-  const _DashedBorderPainter({required this.color, required this.radius});
+  const _DashedBorderPainter({
+    required this.color,
+    required this.radius,
+    required this.width,
+  });
 
   final Color color;
   final double radius;
+  final double width;
 
   @override
   void paint(Canvas canvas, Size size) {
     final Paint paint = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.5;
+      ..strokeWidth = width;
     final Path outline = Path()
       ..addRRect(
         RRect.fromRectAndRadius(

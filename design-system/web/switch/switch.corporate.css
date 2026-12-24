@@ -1,0 +1,12 @@
+/* names */
+.fms-switch {
+  --semi: var(--fms-semi, 500);
+  --edge: var(--fms-field-line, var(--fms-edge, #83868b));
+}
+.fms-switches { gap: 2px; }
+.fms-switch { --knob: var(--check); --pad: 3px; padding: 8px 0; }
+.fms-switch span { font-weight: var(--semi); }
+.fms-switch small { font-size: calc(var(--text) - 2px); font-weight: 400; }
+.fms-switch i { border-radius: 99px; background: var(--edge); }
+.fms-switch i::before { border-radius: 99px; }
+.fms-switch svg { display: none; }

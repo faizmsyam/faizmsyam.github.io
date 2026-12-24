@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'fms_theme.dart';
+
 /// Slider with a value bubble that leans against the direction of travel.
 class FmsSlider extends StatefulWidget {
   const FmsSlider({
@@ -11,7 +13,7 @@ class FmsSlider extends StatefulWidget {
     this.min = 0,
     this.max = 100,
     this.unit = '',
-    this.radius = 14,
+    this.radius,
   });
 
   final double value;
@@ -19,15 +21,17 @@ class FmsSlider extends StatefulWidget {
   final double min;
   final double max;
   final String unit;
-  final double radius;
+  final double? radius;
 
   @override
   State<FmsSlider> createState() => _FmsSliderState();
 }
 
 class _FmsSliderState extends State<FmsSlider> {
-  static const Curve _spring = Cubic(0.34, 1.55, 0.64, 1);
-  static const double _thumb = 34;
+  FmsTokens get _fms => FmsTokens.of(context);
+  double get _radius => widget.radius ?? _fms.radius;
+
+  double get _thumb => _fms.by(34, 20);
 
   Timer? _rest;
   double _tilt = 0;
@@ -47,7 +51,7 @@ class _FmsSliderState extends State<FmsSlider> {
       _tilt = ((widget.value - next) / range * 8).clamp(-1.0, 1.0) * 0.07;
     });
     _rest?.cancel();
-    _rest = Timer(const Duration(milliseconds: 70), () {
+    _rest = Timer(_fms.time(70), () {
       if (mounted) setState(() => _tilt = 0);
     });
     widget.onChanged(next);
@@ -98,8 +102,8 @@ class _FmsSliderState extends State<FmsSlider> {
                   Positioned(
                     left: 0,
                     right: 0,
-                    top: 66,
-                    height: 14,
+                    top: _fms.by(66, 70),
+                    height: _fms.by(14, 6),
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         color: c.outlineVariant,
@@ -109,9 +113,9 @@ class _FmsSliderState extends State<FmsSlider> {
                   ),
                   Positioned(
                     left: 0,
-                    top: 66,
+                    top: _fms.by(66, 70),
                     width: center,
-                    height: 14,
+                    height: _fms.by(14, 6),
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         color: c.primary,
@@ -121,19 +125,22 @@ class _FmsSliderState extends State<FmsSlider> {
                   ),
                   Positioned(
                     left: center - _thumb / 2,
-                    top: 56,
+                    top: 73 - _thumb / 2,
                     child: AnimatedScale(
-                      scale: _down ? 1.18 : 1,
-                      duration: const Duration(milliseconds: 300),
-                      curve: _spring,
+                      scale: _down && _fms.lively ? 1.18 : 1,
+                      duration: _fms.time(300),
+                      curve: _fms.spring,
                       child: Container(
                         width: _thumb,
                         height: _thumb,
                         decoration: BoxDecoration(
                           color: c.surface,
-                          border: Border.all(color: c.primary, width: 5),
+                          border: Border.all(
+                            color: c.primary,
+                            width: _fms.by(5, 2),
+                          ),
                           borderRadius: BorderRadius.circular(
-                            (widget.radius * 1.2).clamp(7.0, 17.0),
+                            _fms.by((_radius * 1.2).clamp(7.0, 17.0), 99),
                           ),
                         ),
                       ),
@@ -141,29 +148,29 @@ class _FmsSliderState extends State<FmsSlider> {
                   ),
                   Positioned(
                     left: center,
-                    top: 8,
+                    top: _fms.by(8, 26),
                     child: FractionalTranslation(
                       translation: const Offset(-0.5, 0),
                       child: AnimatedRotation(
                         turns: _tilt,
                         alignment: const Alignment(0, 2),
-                        duration: const Duration(milliseconds: 400),
-                        curve: _spring,
+                        duration: _fms.time(400),
+                        curve: _fms.spring,
                         child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 13,
-                            vertical: 7,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: _fms.by(13, 8),
+                            vertical: _fms.by(7, 3),
                           ),
                           decoration: BoxDecoration(
                             color: c.onSurface,
-                            borderRadius: BorderRadius.circular(widget.radius),
+                            borderRadius: BorderRadius.circular(_radius),
                           ),
                           child: Text(
                             text,
                             style: TextStyle(
                               color: c.surface,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
+                              fontSize: _fms.font(15),
+                              fontWeight: _fms.bold,
                             ),
                           ),
                         ),

@@ -1,0 +1,6 @@
+.fms-datepick { gap: 6px; }
+.fms-datepick > label:first-child { font-size: calc(var(--text) - 1px); font-weight: var(--semi); }
+.fms-datepick-box > input { font-weight: 400; }
+.fms-datepick svg { width: 18px; stroke-width: 1.9; }
+.fms-datepick-days button { font-weight: 400; }
+.fms-datepick-days [aria-pressed="true"] { font-weight: var(--semi); }

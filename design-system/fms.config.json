@@ -1,8 +1,6 @@
 {
-  "palette": "kunyit",
-  "brand": null,
-  "radius": 14,
-  "bounce": 0.4,
-  "duration": 450,
+  "global": { "palette": "kunyit" },
+  "corporate": { "palette": "laut" },
+  "components": "all",
   "flutterImport": "material_ui"
 }

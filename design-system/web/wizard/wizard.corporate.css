@@ -1,0 +1,13 @@
+/* names */
+.fms-wizard {
+
+}
+.fms-wizard { gap: 14px; }
+.fms-wizard ol button { padding-top: 7px; background-size: calc(var(--done) * 100%) 2px, 100% 2px; transition-duration: .2s; }
+.fms-wizard legend { font-size: calc(var(--text) + 2px); font-weight: var(--semi); }
+.fms-wizard label { font-size: calc(var(--text) - 1px); }
+.fms-wizard p { gap: 5px; }
+.fms-wizard dl div { padding: 8px 0; }
+.fms-wizard dd { font-weight: var(--semi); }
+.fms-wizard nav { justify-content: flex-end; }
+.fms-wizard nav button:last-child { flex: none; }

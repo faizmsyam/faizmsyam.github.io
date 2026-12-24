@@ -1,0 +1,49 @@
+.fms-date {
+  --brand: var(--fms-brand, #ffb800);
+  --on-brand: var(--fms-on-brand, #2f1c00);
+  --soft: var(--fms-brand-soft, #feecce);
+  --tone: var(--fms-brand-text, #875f00);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --surface: var(--fms-surface, #ffffff);
+  --line: var(--fms-line, #e3ddd3);
+  --r: var(--fms-radius, 14px);
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  --text: var(--fms-text, 16px);
+  --heavy: var(--fms-heavy, 800);
+  --semi: var(--fms-semi, 600);
+  --btn-h: var(--fms-button-h, 48px);
+  --cell-h: var(--fms-cell-h, 50px);
+  --line-w: var(--fms-line-w, 2px);
+  --motion: var(--fms-motion, 1);
+  --rx: var(--fms-box-radius, calc(var(--fms-radius, 14px) * 1.5));
+  box-sizing: border-box;
+  width: min(100% - 24px, 344px);
+  padding: 12px;
+  border-radius: var(--rx);
+  background: var(--surface);
+  box-shadow: 0 0 0 var(--line-w) var(--line);
+  color: var(--ink);
+}
+.fms-date header { display: flex; align-items: center; justify-content: space-between; }
+.fms-date h3 { margin: 0; font-size: calc(var(--text) + 1px); font-weight: var(--heavy); }
+.fms-date button { padding: 0; border: 0; border-radius: var(--r); background: none; color: inherit; font: inherit; cursor: pointer; }
+.fms-date header button { display: grid; place-items: center; width: calc(var(--btn-h) - 4px); height: calc(var(--btn-h) - 4px); }
+.fms-date header button:hover { background: var(--soft); color: var(--tone); }
+.fms-date svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.fms-date-week, .fms-date-grid { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; }
+.fms-date-week { padding: 6px 0; font-size: calc(var(--text) - 3px); color: var(--muted); }
+.fms-date-view { display: grid; height: calc(var(--cell-h) * 6 - 60px); overflow: hidden; }
+.fms-date-grid { grid-area: 1 / 1; align-content: start; }
+.fms-date-grid button { height: calc(var(--cell-h) - 10px); font-size: calc(var(--text) - 1px); font-weight: var(--semi); font-variant-numeric: tabular-nums; transition: background .15s, transform var(--dur) var(--spring); }
+.fms-date-grid button:not([aria-pressed="true"]):hover { background: var(--soft); color: var(--tone); }
+.fms-date-grid button:active { transform: scale(calc(1 - .2 * var(--motion))); }
+.fms-date-grid .is-today { box-shadow: inset 0 0 0 2px var(--brand); }
+.fms-date-grid [aria-pressed="true"] { background: var(--brand); color: var(--on-brand); font-weight: var(--heavy); animation: fms-date-pop var(--dur) var(--spring); }
+.fms-date button:focus-visible { outline: var(--fms-ring, 3px) solid var(--tone); outline-offset: -3px; }
+@keyframes fms-date-pop { from { transform: scale(calc(1 - .5 * var(--motion))); } }
+@media (prefers-reduced-motion: reduce) {
+  .fms-date, .fms-date::before, .fms-date::after,
+  .fms-date *, .fms-date ::before, .fms-date ::after { transition-duration: .01ms !important; animation: none !important; }
+}

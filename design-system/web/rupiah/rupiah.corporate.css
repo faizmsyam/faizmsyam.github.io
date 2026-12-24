@@ -1,0 +1,12 @@
+/* names */
+.fms-rupiah {
+  --semi: var(--fms-semi, 500);
+}
+.fms-rupiah { --line: var(--fms-line, #dcdee1); --edge: var(--fms-field-line, var(--fms-edge, #83868b)); --focus: var(--fms-focus, var(--fms-brand-text, #1b4b91)); gap: 6px; }
+.fms-rupiah label { font-size: calc(var(--text) - 1px); font-weight: var(--semi); }
+.fms-rupiah-box { align-items: center; gap: 8px; height: var(--fms-field-h, 40px); padding: 0 var(--fms-field-pad, 12px); border: 0; border-radius: var(--fms-field-radius, var(--fms-radius, 6px)); box-shadow: inset 0 0 0 var(--fms-line-w, 1px) var(--edge); }
+.fms-rupiah-box:focus-within { box-shadow: inset 0 0 0 2px var(--focus); }
+.fms-rupiah-box > span:first-child { font-size: var(--text); font-weight: 400; }
+.fms-rupiah input { padding: 0; font-size: var(--text); font-weight: var(--semi); letter-spacing: 0; }
+.fms-rupiah-fly { right: 12px; bottom: 8px; font-weight: var(--semi); }
+.fms-rupiah button { min-height: calc(var(--btn-h) - 8px); padding: 0 12px; font-size: calc(var(--text) - 2px); }

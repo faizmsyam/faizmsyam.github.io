@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'fms_theme.dart';
+
 /// Bar chart with one highlighted bar and its value written large.
 class FmsBarChart extends StatefulWidget {
   const FmsBarChart({
@@ -12,7 +14,7 @@ class FmsBarChart extends StatefulWidget {
     this.unit = '',
     this.max,
     this.height = 170,
-    this.radius = 14,
+    this.radius,
   });
 
   final String title;
@@ -23,14 +25,15 @@ class FmsBarChart extends StatefulWidget {
   /// Top of the scale. Set it when two charts must share one scale.
   final double? max;
   final double height;
-  final double radius;
+  final double? radius;
 
   @override
   State<FmsBarChart> createState() => _FmsBarChartState();
 }
 
 class _FmsBarChartState extends State<FmsBarChart> {
-  static const Curve _spring = Cubic(0.34, 1.55, 0.64, 1);
+  FmsTokens get _fms => FmsTokens.of(context);
+  double get _radius => widget.radius ?? _fms.buttonRadius;
 
   late int _picked = widget.values.indexOf(widget.values.reduce(math.max));
 
@@ -69,10 +72,10 @@ class _FmsBarChartState extends State<FmsBarChart> {
                     child: TweenAnimationBuilder<double>(
                       tween: Tween<double>(begin: 0, end: target),
                       duration: Duration(milliseconds: 450 + i * 45),
-                      curve: _spring,
+                      curve: _fms.spring,
                       builder: (BuildContext context, double t, _) =>
                           AnimatedContainer(
-                            duration: const Duration(milliseconds: 200),
+                            duration: _fms.time(200),
                             width: 30,
                             height: math.max(0, widget.height * 0.92 * t),
                             decoration: BoxDecoration(
@@ -85,9 +88,7 @@ class _FmsBarChartState extends State<FmsBarChart> {
                                       c.surface,
                                     ),
                               borderRadius: BorderRadius.vertical(
-                                top: Radius.circular(
-                                  math.min(8, widget.radius),
-                                ),
+                                top: Radius.circular(math.min(8, _radius)),
                               ),
                             ),
                           ),
@@ -103,8 +104,8 @@ class _FmsBarChartState extends State<FmsBarChart> {
                       .clamp(maxScaleFactor: 1.2),
                   style: TextStyle(
                     color: on ? c.onSurface : c.onSurfaceVariant,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
+                    fontSize: _fms.font(14),
+                    fontWeight: _fms.semi,
                   ),
                 ),
               ],
@@ -129,16 +130,16 @@ class _FmsBarChartState extends State<FmsBarChart> {
           widget.title,
           style: TextStyle(
             color: c.onSurfaceVariant,
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
+            fontSize: _fms.font(15),
+            fontWeight: _fms.semi,
           ),
         ),
         Text(
           '${_write(_picked)}, ${widget.labels[_picked]}',
           style: TextStyle(
             color: c.onSurface,
-            fontSize: 26,
-            fontWeight: FontWeight.w800,
+            fontSize: _fms.font(26),
+            fontWeight: _fms.heavy,
           ),
         ),
         const SizedBox(height: 10),

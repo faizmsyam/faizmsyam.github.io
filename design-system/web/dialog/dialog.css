@@ -1,0 +1,46 @@
+.fms-dialog-open { height: calc(var(--fms-button-h, 48px) + 4px); padding: 0 calc(var(--fms-button-pad, 22px) + 2px); border: 0; border-radius: var(--fms-button-radius, var(--fms-radius, 14px)); background: var(--fms-danger, #c8232c); color: var(--fms-surface, #fff); font: inherit; font-weight: var(--fms-bold, 700); cursor: pointer; }
+.fms-dialog {
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --surface: var(--fms-surface, #ffffff);
+  --line: var(--fms-line, #e3ddd3);
+  --bad: var(--fms-danger, #c8232c);
+  --tone: var(--fms-brand-text, #875f00);
+  --r: var(--fms-button-radius, var(--fms-radius, 14px));
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  --text: var(--fms-text, 16px);
+  --bold: var(--fms-bold, 700);
+  --btn-h: var(--fms-button-h, 48px);
+  --btn-pad: var(--fms-button-pad, 22px);
+  --box-pad: var(--fms-box-pad, 18px);
+  --gap: var(--fms-gap, 10px);
+  --line-w: var(--fms-line-w, 2px);
+  --rx: var(--fms-box-radius, calc(var(--fms-radius, 14px) * 1.5));
+  box-sizing: border-box;
+  width: min(100% - 32px, 390px);
+  padding: calc(var(--box-pad) + 8px);
+  border: 0;
+  border-radius: var(--rx);
+  background: var(--surface);
+  color: var(--ink);
+  /* Grows out of the button that opened it. */
+  transform-origin: var(--x, 50%) var(--y, 50%);
+  opacity: 0;
+  transform: scale(.3);
+  transition: transform .2s ease-in, opacity .16s, overlay .2s allow-discrete, display .2s allow-discrete;
+}
+.fms-dialog::backdrop { background: rgb(0 0 0 / .55); opacity: 0; transition: opacity .2s, overlay .2s allow-discrete, display .2s allow-discrete; }
+.fms-dialog[open] { opacity: 1; transform: none; transition: transform var(--dur) var(--spring), opacity .16s; }
+.fms-dialog[open]::backdrop { opacity: 1; }
+@starting-style {
+  .fms-dialog[open] { opacity: 0; transform: scale(.3); }
+  .fms-dialog[open]::backdrop { opacity: 0; }
+}
+.fms-dialog h2 { margin: 0 0 8px; font-size: calc(var(--text) + 8px); line-height: 1.2; letter-spacing: -.02em; }
+.fms-dialog p { margin: 0 0 22px; color: var(--muted); }
+.fms-dialog div { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--gap); }
+.fms-dialog button { height: var(--btn-h); padding: 0 calc(var(--btn-pad) - 2px); border: 0; border-radius: var(--r); background: var(--bad); color: var(--surface); font: inherit; font-weight: var(--bold); cursor: pointer; }
+.fms-dialog button[value="cancel"] { background: none; color: var(--ink); box-shadow: inset 0 0 0 var(--line-w) var(--line); }
+.fms-dialog button:focus-visible, .fms-dialog-open:focus-visible { outline: var(--fms-ring, 3px) solid var(--fms-brand-text, #875f00); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .fms-dialog, .fms-dialog::backdrop { transition: none !important; } }

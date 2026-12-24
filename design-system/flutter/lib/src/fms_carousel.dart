@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'fms_theme.dart';
+
 class FmsSlide {
   const FmsSlide(this.title, this.caption);
 
@@ -13,18 +15,21 @@ class FmsCarousel extends StatefulWidget {
     super.key,
     required this.slides,
     this.height = 170,
-    this.radius = 14,
+    this.radius,
   });
 
   final List<FmsSlide> slides;
   final double height;
-  final double radius;
+  final double? radius;
 
   @override
   State<FmsCarousel> createState() => _FmsCarouselState();
 }
 
 class _FmsCarouselState extends State<FmsCarousel> {
+  FmsTokens get _fms => FmsTokens.of(context);
+  double get _radius => widget.radius ?? _fms.radius;
+
   final PageController _pages = PageController(viewportFraction: 0.88);
 
   double get _at => _pages.hasClients && _pages.position.haveDimensions
@@ -41,7 +46,7 @@ class _FmsCarouselState extends State<FmsCarousel> {
     final int count = widget.slides.length;
     _pages.animateToPage(
       (_at.round() + dir + count) % count,
-      duration: const Duration(milliseconds: 450),
+      duration: _fms.duration,
       curve: Curves.easeInOutCubic,
     );
   }
@@ -58,7 +63,7 @@ class _FmsCarouselState extends State<FmsCarousel> {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 6),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(widget.radius * 1.6),
+        borderRadius: BorderRadius.circular(_radius * 1.6),
         child: ColoredBox(
           color: fill,
           child: Stack(
@@ -84,9 +89,9 @@ class _FmsCarouselState extends State<FmsCarousel> {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: ink,
-                        fontSize: 27,
+                        fontSize: _fms.font(27),
                         height: 1.1,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: _fms.heavy,
                         letterSpacing: -0.7,
                       ),
                     ),
@@ -97,8 +102,8 @@ class _FmsCarouselState extends State<FmsCarousel> {
                         overflow: TextOverflow.fade,
                         style: TextStyle(
                           color: ink,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
+                          fontSize: _fms.text,
+                          fontWeight: _fms.semi,
                         ),
                       ),
                     ),

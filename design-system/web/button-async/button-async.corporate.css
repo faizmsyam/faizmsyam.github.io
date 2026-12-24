@@ -1,0 +1,4 @@
+.fms-async, .fms-async[data-state="busy"] { --size: var(--btn-h); width: 168px; border-radius: var(--r); }
+.fms-async-spin { width: 18px; height: 18px; border-width: 2px; }
+.fms-async-check { height: 18px; }
+.fms-async[data-state="done"] .fms-async-check { width: 24px; }

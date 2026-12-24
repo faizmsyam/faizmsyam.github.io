@@ -1,0 +1,65 @@
+.fms-wizard {
+  --brand: var(--fms-brand, #ffb800);
+  --on-brand: var(--fms-on-brand, #2f1c00);
+  --tone: var(--fms-brand-text, #875f00);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --line: var(--fms-line, #e3ddd3);
+  --bad: var(--fms-danger, #c8232c);
+  --r: var(--fms-field-radius, var(--fms-radius, 14px));
+  --rb: var(--fms-button-radius, var(--fms-radius, 14px));
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  --text: var(--fms-text, 16px);
+  --heavy: var(--fms-heavy, 800);
+  --bold: var(--fms-bold, 700);
+  --semi: var(--fms-semi, 600);
+  --btn-h: var(--fms-button-h, 48px);
+  --btn-pad: var(--fms-button-pad, 22px);
+  --field-h: var(--fms-field-h, 56px);
+  --field-pad: var(--fms-field-pad, 17px);
+  --bg: var(--fms-field, var(--fms-subtle, #f9f6f0));
+  --edge: var(--fms-field-line, transparent);
+  --focus: var(--fms-focus, var(--fms-ink, #241a07));
+  --line-w: var(--fms-line-w, 2px);
+  --motion: var(--fms-motion, 1);
+  --ring: var(--fms-ring, 3px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  width: min(100% - 32px, 400px);
+  color: var(--ink);
+  font-size: var(--text);
+}
+.fms-wizard ol { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.fms-wizard ol button { display: block; width: 100%; padding: 10px 0 0; border: 0; background: linear-gradient(var(--brand), var(--brand)) 0 0 / calc(var(--done) * 100%) 5px no-repeat, linear-gradient(var(--line), var(--line)) 0 0 / 100% 5px no-repeat; color: var(--muted); font: inherit; font-size: calc(var(--text) - 2px); font-weight: var(--semi); text-align: left; cursor: pointer; transition: background-size .5s cubic-bezier(.3, 1.1, .4, 1); }
+.fms-wizard ol button:disabled { cursor: default; }
+.fms-wizard ol [aria-current="step"] { color: var(--ink); font-weight: var(--bold); }
+.fms-wizard ol button:focus-visible { outline: var(--ring) solid var(--tone); outline-offset: 3px; }
+/* The view grows and shrinks with the step on screen. */
+.fms-wizard-view { position: relative; overflow: hidden; margin: 0 -4px; transition: height .32s cubic-bezier(.3, .9, .3, 1); }
+.fms-wizard fieldset { display: grid; gap: 12px; min-width: 0; margin: 0; padding: 2px 4px 4px; border: 0; }
+.fms-wizard fieldset[hidden] { display: none; }
+.fms-wizard legend { float: left; width: 100%; padding: 0 0 4px; font-size: calc(var(--text) + 6px); font-weight: var(--heavy); letter-spacing: -.01em; }
+.fms-wizard p { display: grid; gap: 6px; margin: 0; clear: both; }
+.fms-wizard label { font-weight: var(--semi); }
+.fms-wizard input { box-sizing: border-box; width: 100%; height: var(--field-h); padding: 0 var(--field-pad); border: 0; border-radius: var(--r); background: var(--bg); box-shadow: inset 0 0 0 var(--line-w) var(--edge); color: inherit; font: inherit; font-size: max(16px, var(--text)); outline: 0; }
+.fms-wizard input:focus { box-shadow: inset 0 0 0 2px var(--focus); }
+.fms-wizard [aria-invalid="true"] { box-shadow: inset 0 0 0 2px var(--bad); }
+.fms-wizard small { color: var(--bad); font-size: calc(var(--text) - 2px); }
+.fms-wizard dl { margin: 0; clear: both; }
+.fms-wizard dl div { display: flex; justify-content: space-between; gap: 14px; padding: 10px 0; border-top: var(--line-w) solid var(--line); }
+.fms-wizard dt { color: var(--muted); }
+.fms-wizard dd { margin: 0; font-weight: var(--bold); text-align: right; overflow-wrap: anywhere; }
+.fms-wizard nav { display: flex; gap: 8px; }
+.fms-wizard nav button { min-height: var(--btn-h); padding: 0 var(--btn-pad); border: 0; border-radius: var(--rb); background: none; color: inherit; font: inherit; font-weight: var(--bold); cursor: pointer; transition: transform var(--dur) var(--spring); }
+.fms-wizard nav button:first-child { box-shadow: inset 0 0 0 var(--line-w) var(--line); }
+.fms-wizard nav button:last-child { flex: 1; background: var(--brand); color: var(--on-brand); }
+.fms-wizard nav button:active { transform: scale(calc(1 - .05 * var(--motion))); }
+.fms-wizard nav button:focus-visible { outline: var(--ring) solid var(--tone); outline-offset: 2px; }
+.fms-wizard nav [hidden] { display: none; }
+.fms-wizard.is-sent nav, .fms-wizard.is-sent ol { opacity: .4; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  .fms-wizard, .fms-wizard::before, .fms-wizard::after,
+  .fms-wizard *, .fms-wizard ::before, .fms-wizard ::after { transition-duration: .01ms !important; animation: none !important; }
+}

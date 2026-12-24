@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'fms_theme.dart';
+
 /// Dropdown whose list unfolds over the field itself.
 class FmsDropdown extends StatefulWidget {
   const FmsDropdown({
@@ -8,14 +10,14 @@ class FmsDropdown extends StatefulWidget {
     required this.items,
     required this.value,
     required this.onChanged,
-    this.radius = 14,
+    this.radius,
   });
 
   final String label;
   final List<String> items;
   final String value;
   final ValueChanged<String> onChanged;
-  final double radius;
+  final double? radius;
 
   @override
   State<FmsDropdown> createState() => _FmsDropdownState();
@@ -23,8 +25,10 @@ class FmsDropdown extends StatefulWidget {
 
 class _FmsDropdownState extends State<FmsDropdown>
     with SingleTickerProviderStateMixin {
-  static const Curve _spring = Cubic(0.34, 1.55, 0.64, 1);
-  static const double _row = 46;
+  FmsTokens get _fms => FmsTokens.of(context);
+  double get _radius => widget.radius ?? _fms.fieldRadius;
+
+  double get _row => _fms.by(46, _fms.cellHeight - 4);
 
   final OverlayPortalController _portal = OverlayPortalController();
   final LayerLink _link = LayerLink();
@@ -74,8 +78,8 @@ class _FmsDropdownState extends State<FmsDropdown>
       child: Semantics(
         selected: on,
         child: Material(
-          color: on ? c.primary : c.surface,
-          borderRadius: BorderRadius.circular(widget.radius),
+          color: on ? _fms.pick(c) : c.surface,
+          borderRadius: BorderRadius.circular(_radius),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: () {
@@ -85,13 +89,13 @@ class _FmsDropdownState extends State<FmsDropdown>
             child: Container(
               height: _row,
               alignment: Alignment.centerLeft,
-              padding: const EdgeInsets.symmetric(horizontal: 12),
+              padding: EdgeInsets.symmetric(horizontal: _fms.by(12, 10)),
               child: Text(
                 item,
                 style: TextStyle(
-                  color: on ? c.onPrimary : c.onSurface,
-                  fontSize: 16,
-                  fontWeight: on ? FontWeight.w700 : FontWeight.w600,
+                  color: on ? _fms.onPick(c) : c.onSurface,
+                  fontSize: _fms.text,
+                  fontWeight: on ? _fms.bold : _fms.semi,
                 ),
               ),
             ),
@@ -110,7 +114,7 @@ class _FmsDropdownState extends State<FmsDropdown>
           alignment: Alignment.topCenter,
           transform: Matrix4.diagonal3Values(
             1,
-            0.4 + 0.6 * _spring.transform(_open.value),
+            0.4 + 0.6 * _fms.spring.transform(_open.value),
             1,
           ),
           child: child,
@@ -118,18 +122,12 @@ class _FmsDropdownState extends State<FmsDropdown>
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: c.surface,
-            borderRadius: BorderRadius.circular(widget.radius + 6),
-            border: Border.all(color: c.outlineVariant, width: 2),
-            boxShadow: [
-              BoxShadow(
-                color: c.shadow.withValues(alpha: 0.16),
-                blurRadius: 40,
-                offset: const Offset(0, 18),
-              ),
-            ],
+            borderRadius: BorderRadius.circular(_radius + _fms.by(6, 4)),
+            border: Border.all(color: c.outlineVariant, width: _fms.line),
+            boxShadow: _fms.lift(),
           ),
           child: Padding(
-            padding: const EdgeInsets.all(6),
+            padding: EdgeInsets.all(_fms.by(6, 4)),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -156,12 +154,12 @@ class _FmsDropdownState extends State<FmsDropdown>
             widget.label,
             style: TextStyle(
               color: c.onSurface,
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
+              fontSize: _fms.text,
+              fontWeight: _fms.bold,
             ),
           ),
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: _fms.by(8, 6)),
         LayoutBuilder(
           builder: (BuildContext context, BoxConstraints box) {
             return OverlayPortal(
@@ -180,14 +178,25 @@ class _FmsDropdownState extends State<FmsDropdown>
                   button: true,
                   label: widget.label,
                   child: Material(
-                    color: c.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(widget.radius),
+                    color: _fms.field(c),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(_radius),
+                      side: _fms.fieldSide(
+                        c,
+                        active: _fms.outlined && _portal.isShowing,
+                      ),
+                    ),
                     clipBehavior: Clip.antiAlias,
                     child: InkWell(
                       onTap: _show,
                       child: Container(
-                        height: 56,
-                        padding: const EdgeInsets.fromLTRB(17, 0, 14, 0),
+                        height: _fms.fieldHeight,
+                        padding: EdgeInsets.fromLTRB(
+                          _fms.fieldPad,
+                          0,
+                          _fms.fieldPad - 3,
+                          0,
+                        ),
                         child: Row(
                           children: [
                             Expanded(
@@ -195,12 +204,19 @@ class _FmsDropdownState extends State<FmsDropdown>
                                 widget.value,
                                 style: TextStyle(
                                   color: c.onSurface,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w700,
+                                  fontSize: _fms.text,
+                                  fontWeight: _fms.by(
+                                    _fms.bold,
+                                    FontWeight.w400,
+                                  ),
                                 ),
                               ),
                             ),
-                            Icon(Icons.expand_more_rounded, color: c.onSurface),
+                            Icon(
+                              Icons.expand_more_rounded,
+                              size: _fms.by(24, 20),
+                              color: c.onSurface,
+                            ),
                           ],
                         ),
                       ),

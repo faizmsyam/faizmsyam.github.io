@@ -1,0 +1,46 @@
+.fms-segment {
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --surface: var(--fms-surface, #ffffff);
+  --subtle: var(--fms-subtle, #f9f6f0);
+  --tone: var(--fms-brand-text, #875f00);
+  --r: var(--fms-button-radius, var(--fms-radius, 14px));
+  --text: var(--fms-text, 16px);
+  --bold: var(--fms-bold, 700);
+  --btn-h: var(--fms-button-h, 48px);
+  --btn-pad: var(--fms-button-pad, 22px);
+  position: relative;
+  display: inline-flex;
+  padding: 5px;
+  border-radius: calc(var(--r) + 5px);
+  background: var(--subtle);
+}
+.fms-segment::before {
+  content: "";
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: var(--left, 5px);
+  right: var(--right, 66%);
+  border-radius: var(--r);
+  background: var(--ink);
+  /* The leading edge runs ahead of the trailing one, so the pill stretches. */
+  transition: left var(--trail, .5s) cubic-bezier(.3, 1.3, .5, 1), right var(--lead, .28s) cubic-bezier(.3, 1.1, .5, 1);
+}
+.fms-segment button {
+  position: relative;
+  height: calc(var(--btn-h) - 2px);
+  padding: 0 calc(var(--btn-pad) - 2px);
+  border: 0;
+  border-radius: var(--r);
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: calc(var(--text) - 1px);
+  font-weight: var(--bold);
+  cursor: pointer;
+  transition: color .25s;
+}
+.fms-segment button[aria-checked="true"] { color: var(--surface); }
+.fms-segment button:focus-visible { outline: var(--fms-ring, 3px) solid var(--tone); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .fms-segment::before { transition: none; } }

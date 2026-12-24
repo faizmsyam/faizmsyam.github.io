@@ -1,0 +1,8 @@
+.fms-auto { gap: 6px; }
+.fms-auto > label:first-child { font-size: calc(var(--text) - 1px); font-weight: var(--semi); }
+.fms-auto-box > input, .fms-auto-ghost { font-weight: 400; }
+.fms-auto-pop { padding: 4px; }
+.fms-auto-pop li { min-height: calc(var(--btn-h) + 4px); padding: 2px 8px; }
+.fms-auto-pop b { font-size: calc(var(--text) - 1px); }
+.fms-auto-pop mark { font-weight: var(--heavy); }
+.fms-auto.is-open li { animation: none; }

@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'fms_theme.dart';
+
 /// Multi-select filter chips that widen to make room for a check mark.
 class FmsFilterChips extends StatelessWidget {
   const FmsFilterChips({
@@ -7,15 +9,13 @@ class FmsFilterChips extends StatelessWidget {
     required this.items,
     required this.selected,
     required this.onChanged,
-    this.radius = 14,
+    this.radius,
   });
 
   final List<String> items;
   final Set<String> selected;
   final ValueChanged<Set<String>> onChanged;
-  final double radius;
-
-  static const Curve _spring = Cubic(0.34, 1.55, 0.64, 1);
+  final double? radius;
 
   void _toggle(String item) {
     final Set<String> next = {...selected};
@@ -23,25 +23,28 @@ class FmsFilterChips extends StatelessWidget {
     onChanged(next);
   }
 
-  Widget _chip(String item, ColorScheme c) {
+  Widget _chip(String item, ColorScheme c, FmsTokens fms) {
     final bool on = selected.contains(item);
-    final Color ink = on ? c.onPrimary : c.onSurface;
+    final Color ink = on ? fms.onPick(c) : c.onSurface;
     final BorderRadius corner = BorderRadius.circular(
-      (radius * 1.4).clamp(8.0, 22.0),
+      fms.by(
+        ((radius ?? fms.radius) * 1.4).clamp(8.0, 22.0),
+        fms.smallRadius * 1.5,
+      ),
     );
 
     return Semantics(
       button: true,
       selected: on,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 220),
+        duration: fms.time(220),
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          color: on ? c.primary : c.primary.withValues(alpha: 0),
+          color: on ? fms.pick(c) : fms.pick(c).withValues(alpha: 0),
           borderRadius: corner,
           border: Border.all(
-            color: on ? c.primary : c.outlineVariant,
-            width: 2,
+            color: on ? fms.pick(c) : c.outlineVariant,
+            width: fms.line,
           ),
         ),
         child: Material(
@@ -49,22 +52,24 @@ class FmsFilterChips extends StatelessWidget {
           child: InkWell(
             onTap: () => _toggle(item),
             child: SizedBox(
-              height: 40,
+              height: fms.chipHeight - fms.by(4, 0),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 15),
+                padding: EdgeInsets.symmetric(
+                  horizontal: fms.buttonPad - fms.by(7, 5),
+                ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     AnimatedSize(
-                      duration: const Duration(milliseconds: 250),
+                      duration: fms.time(250),
                       curve: Curves.easeOut,
                       child: on
                           ? Padding(
                               padding: const EdgeInsets.only(right: 7),
                               child: TweenAnimationBuilder<double>(
                                 tween: Tween<double>(begin: 0, end: 1),
-                                duration: const Duration(milliseconds: 380),
-                                curve: _spring,
+                                duration: fms.time(380),
+                                curve: fms.spring,
                                 builder: (
                                   BuildContext context,
                                   double t,
@@ -72,19 +77,19 @@ class FmsFilterChips extends StatelessWidget {
                                 ) => Transform.scale(scale: t, child: child),
                                 child: Icon(
                                   Icons.check_rounded,
-                                  size: 20,
+                                  size: fms.by(20, 16),
                                   color: ink,
                                 ),
                               ),
                             )
-                          : const SizedBox(height: 20),
+                          : SizedBox(height: fms.by(20, 16)),
                     ),
                     Text(
                       item,
                       style: TextStyle(
                         color: ink,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
+                        fontSize: fms.font(fms.by(15, 14)),
+                        fontWeight: fms.by(fms.bold, fms.semi),
                       ),
                     ),
                   ],
@@ -99,12 +104,13 @@ class FmsFilterChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
     final ColorScheme c = Theme.of(context).colorScheme;
 
     return Wrap(
-      spacing: 9,
-      runSpacing: 9,
-      children: [for (final String item in items) _chip(item, c)],
+      spacing: fms.by(9, fms.gap),
+      runSpacing: fms.by(9, fms.gap),
+      children: [for (final String item in items) _chip(item, c, fms)],
     );
   }
 }

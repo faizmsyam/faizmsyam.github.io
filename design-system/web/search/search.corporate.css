@@ -1,0 +1,19 @@
+/* names */
+.fms-search {
+  --line-w: var(--fms-line-w, 1px);
+  --edge: var(--fms-field-line, var(--fms-edge, #83868b));
+  --focus: var(--fms-focus, var(--fms-brand-text, #1b4b91));
+  --rx: var(--fms-box-radius, calc(var(--fms-radius, 6px) * 1.5));
+  --shadow: var(--fms-shadow, 0 11px 24px rgb(0 0 0 / 12%));
+  --btn-h: var(--fms-button-h, 40px);
+  --bold: var(--fms-bold, 600);
+}
+.fms-search .fms-search-bar { width: 100%; height: var(--field-h); border-radius: var(--r); background: var(--bg); box-shadow: inset 0 0 0 var(--line-w) var(--edge); color: var(--ink); }
+.fms-search .fms-search-bar:focus-within { box-shadow: inset 0 0 0 2px var(--focus); }
+.fms-search button { width: calc(var(--field-h) - 2px); height: var(--field-h); color: var(--muted); }
+.fms-search svg { width: 18px; stroke-width: 2; }
+.fms-search .fms-search-bar input { visibility: visible; font-size: var(--text); font-weight: 400; }
+.fms-search ul { margin-top: 4px; padding: 4px; border-radius: var(--rx); box-shadow: 0 0 0 var(--line-w) var(--line), var(--shadow); background: var(--surface); }
+.fms-search li { min-height: calc(var(--btn-h) - 6px); padding: 0 8px; }
+.fms-search mark { background: none; color: var(--tone); font-weight: var(--bold); }
+.fms-search-none { padding: 8px 12px; font-size: calc(var(--text) - 1px); }

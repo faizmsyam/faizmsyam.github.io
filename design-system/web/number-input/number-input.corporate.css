@@ -1,0 +1,9 @@
+/* names */
+.fms-number {
+  --semi: var(--fms-semi, 500);
+}
+.fms-number { gap: 6px; }
+.fms-number > label:first-child { font-size: calc(var(--text) - 1px); font-weight: var(--semi); }
+.fms-number-box input { font-size: var(--text); font-weight: 400; }
+.fms-number-steps { width: 32px; }
+.fms-number svg { width: 14px; stroke-width: 2.2; }

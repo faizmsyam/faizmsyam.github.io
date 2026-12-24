@@ -1,0 +1,10 @@
+/* names */
+.fms-check {
+  --edge: var(--fms-field-line, var(--fms-edge, #83868b));
+}
+.fms-check legend { font-size: var(--text); }
+.fms-check output { font-size: calc(var(--text) - 2px); font-weight: 400; }
+.fms-check-bar { height: 4px; }
+.fms-check label { gap: 10px; min-height: calc(var(--check) + 14px); font-weight: 400; }
+.fms-check svg { box-shadow: inset 0 0 0 1px var(--edge); }
+.fms-check input:checked ~ span { background-size: 0 2px; }

@@ -1,0 +1,11 @@
+/* names */
+.fms-range {
+  --muted: var(--fms-muted, #5d6165);
+}
+.fms-range > span { font-size: calc(var(--text) - 1px); font-weight: var(--semi); }
+.fms-range > output { font-size: calc(var(--text) - 1px); font-weight: 400; color: var(--muted); }
+.fms-range-bars { height: 48px; gap: 2px; }
+.fms-range-bars i { border-radius: 1px 1px 0 0; }
+.fms-range-rail::before, .fms-range-rail::after { top: calc(50% - 2px); height: 4px; }
+.fms-range input::-webkit-slider-thumb { border-width: 2px; border-radius: 50%; }
+.fms-range input::-moz-range-thumb { border-width: 2px; border-radius: 50%; }

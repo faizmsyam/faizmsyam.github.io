@@ -1,6 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+
+import 'fms_theme.dart';
+
 import 'package:flutter/services.dart';
 
 /// Read, sign and approve a document. The signature moves onto the paper
@@ -12,7 +15,7 @@ class FmsApprovalScreen extends StatefulWidget {
     required this.body,
     required this.signer,
     required this.onAnswer,
-    this.radius = 14,
+    this.radius,
   });
 
   final String title;
@@ -21,7 +24,7 @@ class FmsApprovalScreen extends StatefulWidget {
 
   /// Receives the answer and the raw strokes of the signature.
   final void Function(bool approved, List<List<Offset>> strokes) onAnswer;
-  final double radius;
+  final double? radius;
 
   @override
   State<FmsApprovalScreen> createState() => _FmsApprovalScreenState();
@@ -29,6 +32,9 @@ class FmsApprovalScreen extends StatefulWidget {
 
 class _FmsApprovalScreenState extends State<FmsApprovalScreen>
     with SingleTickerProviderStateMixin {
+  FmsTokens get _fms => FmsTokens.of(context);
+  double get _radius => widget.radius ?? _fms.radius;
+
   static const Color _success = Color(0xFF16794A);
 
   late final AnimationController _stamp = AnimationController(
@@ -88,7 +94,7 @@ class _FmsApprovalScreenState extends State<FmsApprovalScreen>
         padding: const EdgeInsets.fromLTRB(22, 22, 22, 16),
         decoration: BoxDecoration(
           color: c.surface,
-          borderRadius: BorderRadius.circular(widget.radius * 1.3),
+          borderRadius: BorderRadius.circular(_radius * 1.3),
         ),
         child: Stack(
           children: [
@@ -99,8 +105,8 @@ class _FmsApprovalScreenState extends State<FmsApprovalScreen>
                   'Menunggu persetujuanmu',
                   style: TextStyle(
                     color: c.onPrimaryContainer,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
+                    fontSize: _fms.font(15),
+                    fontWeight: _fms.bold,
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -108,9 +114,9 @@ class _FmsApprovalScreenState extends State<FmsApprovalScreen>
                   widget.title,
                   style: TextStyle(
                     color: c.onSurface,
-                    fontSize: 26,
+                    fontSize: _fms.font(26),
                     height: 1.12,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: _fms.heavy,
                     letterSpacing: -0.6,
                   ),
                 ),
@@ -121,7 +127,7 @@ class _FmsApprovalScreenState extends State<FmsApprovalScreen>
                       widget.body,
                       style: TextStyle(
                         color: c.onSurfaceVariant,
-                        fontSize: 15,
+                        fontSize: _fms.font(15),
                         height: 1.5,
                       ),
                     ),
@@ -132,7 +138,10 @@ class _FmsApprovalScreenState extends State<FmsApprovalScreen>
                   height: 62,
                   decoration: BoxDecoration(
                     border: Border(
-                      bottom: BorderSide(color: c.outlineVariant, width: 2),
+                      bottom: BorderSide(
+                        color: c.outlineVariant,
+                        width: _fms.line,
+                      ),
                     ),
                   ),
                   child: _approved == true
@@ -150,8 +159,8 @@ class _FmsApprovalScreenState extends State<FmsApprovalScreen>
                   widget.signer,
                   style: TextStyle(
                     color: c.onSurface,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
+                    fontSize: _fms.font(15),
+                    fontWeight: _fms.bold,
                   ),
                 ),
               ],
@@ -189,8 +198,8 @@ class _FmsApprovalScreenState extends State<FmsApprovalScreen>
                     yes ? 'Disetujui' : 'Ditolak',
                     style: TextStyle(
                       color: ink,
-                      fontSize: 25,
-                      fontWeight: FontWeight.w800,
+                      fontSize: _fms.font(25),
+                      fontWeight: _fms.heavy,
                     ),
                   ),
                 ),
@@ -204,12 +213,12 @@ class _FmsApprovalScreenState extends State<FmsApprovalScreen>
 
   Widget _pad(ColorScheme c) {
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 350),
+      duration: _fms.time(350),
       curve: Curves.easeOutCubic,
       height: _approved == null ? 180 : 0,
       padding: const EdgeInsets.only(top: 12),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(widget.radius * 1.3),
+        borderRadius: BorderRadius.circular(_radius * 1.3),
         child: ColoredBox(
           color: c.surface,
           child: Stack(
@@ -234,8 +243,8 @@ class _FmsApprovalScreenState extends State<FmsApprovalScreen>
                       'Tanda tangan di sini',
                       style: TextStyle(
                         color: c.onSurfaceVariant,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
+                        fontSize: _fms.text,
+                        fontWeight: _fms.semi,
                       ),
                     ),
                   ),
@@ -261,15 +270,12 @@ class _FmsApprovalScreenState extends State<FmsApprovalScreen>
     final ColorScheme c = Theme.of(context).colorScheme;
     final bool closed = _approved != null;
     final RoundedRectangleBorder shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(widget.radius),
+      borderRadius: BorderRadius.circular(_radius),
     );
-    const TextStyle label = TextStyle(
-      fontSize: 16,
-      fontWeight: FontWeight.w800,
-    );
+    TextStyle label = TextStyle(fontSize: _fms.text, fontWeight: _fms.heavy);
 
     return Material(
-      color: c.primary,
+      color: _fms.by(c.primary, c.surfaceContainerHighest),
       child: SafeArea(
         minimum: const EdgeInsets.all(18),
         child: Column(
@@ -283,9 +289,15 @@ class _FmsApprovalScreenState extends State<FmsApprovalScreen>
                   child: OutlinedButton(
                     onPressed: closed ? _restart : () => _answer(false),
                     style: OutlinedButton.styleFrom(
-                      minimumSize: const Size.fromHeight(56),
-                      foregroundColor: c.onPrimary,
-                      side: BorderSide(color: c.onPrimary, width: 2),
+                      minimumSize: Size.fromHeight(
+                        _fms.buttonHeight + _fms.by(8, 0),
+                      ),
+                      foregroundColor: _fms.by(c.onPrimary, c.onSurface),
+                      backgroundColor: _fms.by(Colors.transparent, c.surface),
+                      side: BorderSide(
+                        color: _fms.by(c.onPrimary, c.outlineVariant),
+                        width: _fms.line,
+                      ),
                       shape: shape,
                       textStyle: label,
                     ),
@@ -300,13 +312,15 @@ class _FmsApprovalScreenState extends State<FmsApprovalScreen>
                         ? () => _answer(true)
                         : null,
                     style: FilledButton.styleFrom(
-                      minimumSize: const Size.fromHeight(56),
-                      backgroundColor: c.onPrimary,
-                      foregroundColor: c.primary,
-                      disabledBackgroundColor: c.onPrimary.withValues(
-                        alpha: 0.35,
+                      minimumSize: Size.fromHeight(
+                        _fms.buttonHeight + _fms.by(8, 0),
                       ),
-                      disabledForegroundColor: c.primary,
+                      backgroundColor: _fms.by(c.onPrimary, c.primary),
+                      foregroundColor: _fms.by(c.primary, c.onPrimary),
+                      disabledBackgroundColor: _fms
+                          .by(c.onPrimary, c.primary)
+                          .withValues(alpha: 0.35),
+                      disabledForegroundColor: _fms.by(c.primary, c.onPrimary),
                       shape: shape,
                       textStyle: label,
                     ),

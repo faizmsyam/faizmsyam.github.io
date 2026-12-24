@@ -1,0 +1,49 @@
+.fms-async {
+  --brand: var(--fms-brand, #ffb800);
+  --on-brand: var(--fms-on-brand, #2f1c00);
+  --ok: var(--fms-success, #16794a);
+  --bad: var(--fms-danger, #c8232c);
+  --surface: var(--fms-surface, #ffffff);
+  --tone: var(--fms-brand-text, #875f00);
+  --r: var(--fms-button-radius, var(--fms-radius, 14px));
+  --size: calc(var(--btn-h) + 8px);
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  --bold: var(--fms-bold, 700);
+  --btn-h: var(--fms-button-h, 48px);
+  --motion: var(--fms-motion, 1);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 220px;
+  height: var(--size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--r);
+  background: var(--brand);
+  color: var(--on-brand);
+  font: inherit;
+  font-weight: var(--bold);
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: pointer;
+  transition: width var(--dur) var(--spring), border-radius .3s, background .3s, color .3s, transform var(--dur) var(--spring);
+}
+.fms-async:active { transform: scale(calc(1 - .05 * var(--motion))); }
+.fms-async:focus-visible { outline: var(--fms-ring, 3px) solid var(--tone); outline-offset: 3px; }
+.fms-async-label { transition: opacity .2s; }
+.fms-async-check { width: 0; height: 24px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: width .3s; }
+.fms-async-spin { position: absolute; width: 26px; height: 26px; border: 3px solid currentColor; border-right-color: transparent; border-radius: 50%; opacity: 0; }
+.fms-async[data-state="busy"] { width: var(--size); border-radius: calc(var(--size) / 2); cursor: progress; }
+.fms-async[data-state="busy"] .fms-async-label { opacity: 0; }
+.fms-async[data-state="busy"] .fms-async-spin { opacity: 1; animation: fms-async-spin .7s linear infinite; }
+.fms-async[data-state="done"] { background: var(--ok); color: var(--surface); }
+.fms-async[data-state="done"] .fms-async-check { width: 34px; stroke-dashoffset: 0; transition: width .3s, stroke-dashoffset .45s .15s ease-out; }
+.fms-async[data-state="failed"] { background: var(--bad); color: var(--surface); animation: fms-async-shake .4s; }
+@keyframes fms-async-spin { to { rotate: 360deg; } }
+@keyframes fms-async-shake { 20%, 60% { translate: calc(-7px * var(--motion)); } 40%, 80% { translate: calc(7px * var(--motion)); } }
+@media (prefers-reduced-motion: reduce) {
+  .fms-async, .fms-async::before, .fms-async::after,
+  .fms-async *, .fms-async ::before, .fms-async ::after { transition-duration: .01ms !important; animation: none !important; }
+}

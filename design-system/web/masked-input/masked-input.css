@@ -1,0 +1,54 @@
+.fms-masks { display: grid; gap: 12px; width: min(100% - 32px, 320px); }
+.fms-mask {
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --line: var(--fms-line, #e3ddd3);
+  --ok: var(--fms-success, #16794a);
+  --bad: var(--fms-danger, #c8232c);
+  --r: var(--fms-field-radius, var(--fms-radius, 14px));
+  --text: var(--fms-text, 16px);
+  --bold: var(--fms-bold, 700);
+  --semi: var(--fms-semi, 600);
+  --field-h: var(--fms-field-h, 56px);
+  --field-pad: var(--fms-field-pad, 17px);
+  --bg: var(--fms-field, var(--fms-subtle, #f9f6f0));
+  --edge: var(--fms-field-line, transparent);
+  --focus: var(--fms-focus, var(--fms-ink, #241a07));
+  --line-w: var(--fms-line-w, 2px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  color: var(--ink);
+  font-size: var(--text);
+}
+.fms-mask > label:first-child, .fms-mask > span:first-child { font-weight: var(--bold); }
+.fms-mask-box {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: var(--field-h);
+  border-radius: var(--r);
+  background: var(--bg);
+  box-shadow: inset 0 0 0 var(--line-w) var(--edge);
+  transition: box-shadow .15s;
+}
+.fms-mask-box:focus-within { box-shadow: inset 0 0 0 2px var(--focus); }
+.fms-mask p { margin: 0; color: var(--muted); font-size: calc(var(--text) - 2px); line-height: 1.3; }
+.fms-mask p.is-error { color: var(--bad); }
+.fms-mask-box { padding-right: 12px; }
+.fms-mask-box.is-error { box-shadow: inset 0 0 0 2px var(--bad); }
+.fms-mask-text { position: relative; flex: 1; min-width: 0; display: grid; font-variant-numeric: tabular-nums; letter-spacing: .03em; }
+.fms-mask-text > * { grid-area: 1 / 1; box-sizing: border-box; width: 100%; min-width: 0; height: var(--field-h); padding: 0 0 0 var(--field-pad); }
+.fms-mask-text input { position: relative; border: 0; background: none; color: inherit; font: inherit; font-weight: var(--semi); letter-spacing: inherit; font-variant-numeric: inherit; outline: 0; }
+/* The part of the pattern that is still open. */
+.fms-mask-text span { display: flex; align-items: center; overflow: hidden; color: var(--line); font-weight: var(--semi); white-space: pre; pointer-events: none; }
+.fms-mask-text span i { visibility: hidden; font-style: normal; }
+.fms-mask-box output { flex: none; color: var(--muted); font-size: calc(var(--text) - 3px); font-variant-numeric: tabular-nums; }
+.fms-mask-box svg { flex: none; width: 24px; fill: none; stroke: var(--ok); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.fms-mask-box:not(.is-full) svg, .fms-mask-box.is-full output { display: none; }
+.fms-mask-box.is-full svg { stroke-dashoffset: 0; animation: fms-mask-tick .35s ease-out; }
+@keyframes fms-mask-tick { from { stroke-dashoffset: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .fms-mask, .fms-mask::before, .fms-mask::after,
+  .fms-mask *, .fms-mask ::before, .fms-mask ::after { transition-duration: .01ms !important; animation: none !important; }
+}

@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'fms_theme.dart';
+
 /// Stacked toasts with an optional undo action. Call [FmsToast.show].
 class FmsToast {
   const FmsToast._({
@@ -108,7 +110,8 @@ class _ToastCard extends StatefulWidget {
 
 class _ToastCardState extends State<_ToastCard>
     with SingleTickerProviderStateMixin {
-  static const Curve _spring = Cubic(0.34, 1.55, 0.64, 1);
+  FmsTokens get _fms => FmsTokens.of(context);
+
   static const Color _success = Color(0xFF16794A);
 
   late final AnimationController _life =
@@ -137,10 +140,7 @@ class _ToastCardState extends State<_ToastCard>
   void _close() {
     if (_leaving) return;
     setState(() => _leaving = true);
-    Timer(
-      const Duration(milliseconds: 220),
-      () => FmsToast._remove(widget.toast.id),
-    );
+    Timer(_fms.time(220), () => FmsToast._remove(widget.toast.id));
   }
 
   @override
@@ -152,15 +152,15 @@ class _ToastCardState extends State<_ToastCard>
 
     return AnimatedSlide(
       offset: Offset(0, _entered ? widget.depth * -0.22 : 1.6),
-      duration: const Duration(milliseconds: 450),
-      curve: _spring,
+      duration: _fms.duration,
+      curve: _fms.spring,
       child: AnimatedScale(
         scale: 1 - widget.depth.clamp(0, 3) * 0.06,
-        duration: const Duration(milliseconds: 450),
-        curve: _spring,
+        duration: _fms.duration,
+        curve: _fms.spring,
         child: AnimatedOpacity(
           opacity: _leaving || widget.depth > 2 ? 0 : 1,
-          duration: const Duration(milliseconds: 220),
+          duration: _fms.time(220),
           child: Dismissible(
             key: ValueKey<int>(toast.id),
             onDismissed: (_) => FmsToast._remove(toast.id),
@@ -185,8 +185,8 @@ class _ToastCardState extends State<_ToastCard>
                                 toast.message,
                                 style: TextStyle(
                                   color: c.surface,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
+                                  fontSize: _fms.text,
+                                  fontWeight: _fms.semi,
                                 ),
                               ),
                             ),
@@ -197,14 +197,20 @@ class _ToastCardState extends State<_ToastCard>
                                 toast.onAction?.call();
                                 _close();
                               },
+                              // The toast is dark in light mode and light in dark
+                              // mode, so the plain brand color would be unreadable.
                               style: TextButton.styleFrom(
-                                foregroundColor: c.primary,
+                                foregroundColor: Color.lerp(
+                                  c.surface,
+                                  c.primary,
+                                  0.45,
+                                ),
                               ),
                               child: Text(
                                 action,
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w800,
+                                style: TextStyle(
+                                  fontSize: _fms.text,
+                                  fontWeight: _fms.heavy,
                                 ),
                               ),
                             ),

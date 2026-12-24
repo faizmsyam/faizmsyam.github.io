@@ -1,0 +1,9 @@
+.fms-transfer header { padding: 10px 12px 6px; }
+.fms-transfer b { font-weight: var(--semi); font-size: calc(var(--text) - 1px); }
+.fms-transfer label { gap: 8px; min-height: calc(var(--btn-h) - 8px); font-size: calc(var(--text) - 1px); font-weight: 400; }
+.fms-transfer label:has(:checked) { color: var(--ink); }
+.fms-transfer [type="checkbox"] { width: 17px; height: 17px; }
+.fms-transfer [type="checkbox"]::before { width: 11px; height: 11px; }
+.fms-transfer nav button { width: calc(var(--btn-h) - 6px); height: calc(var(--btn-h) - 6px); background: none; color: var(--ink); box-shadow: inset 0 0 0 var(--line-w) var(--field-edge); }
+.fms-transfer nav button:hover:enabled { background: var(--subtle); }
+.fms-transfer svg { width: 17px; stroke-width: 2; }

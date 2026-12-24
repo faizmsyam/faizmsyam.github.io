@@ -1,0 +1,14 @@
+/* names */
+.fms-side {
+  --rx: var(--fms-box-radius, calc(var(--fms-radius, 6px) * 1.5));
+  --semi: var(--fms-semi, 500);
+}
+.fms-side { width: 228px; padding: 8px; border-radius: var(--rx); }
+.fms-side.is-small { width: 56px; }
+.fms-side svg { width: 20px; stroke-width: 1.75; }
+.fms-side-toggle { width: var(--btn-h); height: 36px; }
+.fms-side nav { gap: 2px; margin-top: 4px; }
+.fms-side a, .fms-side nav::before { height: 38px; }
+.fms-side a { gap: 10px; padding: 0 10px; font-size: calc(var(--text) - 1px); font-weight: var(--semi); }
+.fms-side em { padding: 0 7px; font-size: calc(var(--text) - 3px); }
+.fms-side.is-small em { right: 0; top: 0; }

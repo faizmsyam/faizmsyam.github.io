@@ -1,0 +1,11 @@
+/* names */
+.fms-alert {
+  --bold: var(--fms-bold, 600);
+}
+.fms-alert { gap: 0 10px; height: calc(var(--text) * 2 + 26px); margin: 3px 0; padding: 0 4px 0 12px; box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--c) 32%, var(--surface)); background: color-mix(in oklab, var(--c) 7%, var(--surface)); }
+.fms-alert i { width: 20px; height: 20px; background: none; color: var(--c); }
+.fms-alert svg { width: 20px; stroke-width: 2; }
+.fms-alert p { font-size: calc(var(--text) - 2px); }
+.fms-alert b { font-size: calc(var(--text) - 1px); font-weight: var(--bold); }
+.fms-alert button { width: 32px; height: 32px; }
+.fms-alert button svg { width: 16px; }

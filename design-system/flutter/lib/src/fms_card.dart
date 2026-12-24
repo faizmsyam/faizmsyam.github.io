@@ -1,4 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+
+import 'fms_theme.dart';
+
 import 'package:flutter/services.dart';
 
 /// Product card that tilts toward the pointer and counts what was added.
@@ -10,7 +13,7 @@ class FmsProductCard extends StatefulWidget {
     this.art,
     this.onAdd,
     this.width = 260,
-    this.radius = 14,
+    this.radius,
   });
 
   final String title;
@@ -20,14 +23,15 @@ class FmsProductCard extends StatefulWidget {
   final Widget? art;
   final ValueChanged<int>? onAdd;
   final double width;
-  final double radius;
+  final double? radius;
 
   @override
   State<FmsProductCard> createState() => _FmsProductCardState();
 }
 
 class _FmsProductCardState extends State<FmsProductCard> {
-  static const Curve _spring = Cubic(0.34, 1.55, 0.64, 1);
+  FmsTokens get _fms => FmsTokens.of(context);
+  double get _radius => widget.radius ?? _fms.radius;
 
   Offset _tilt = Offset.zero;
   bool _live = false;
@@ -68,29 +72,33 @@ class _FmsProductCardState extends State<FmsProductCard> {
         color: c.primary,
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(widget.radius * 1.4),
+          borderRadius: BorderRadius.circular(_radius * 1.4),
           side: BorderSide(color: c.surface, width: 4),
         ),
         child: InkWell(
           onTap: _add,
           child: SizedBox.square(
-            dimension: 56,
+            dimension: _fms.by(56, _fms.buttonHeight),
             child: Center(
               child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 380),
-                switchInCurve: _spring,
+                duration: _fms.time(380),
+                switchInCurve: _fms.spring,
                 switchOutCurve: Curves.easeIn,
                 transitionBuilder: (Widget child, Animation<double> a) =>
                     ScaleTransition(scale: a, child: child),
                 child: _count == 0
-                    ? Icon(Icons.add_rounded, size: 28, color: c.onPrimary)
+                    ? Icon(
+                        Icons.add_rounded,
+                        size: _fms.by(28, 20),
+                        color: c.onPrimary,
+                      )
                     : Text(
                         '$_count',
                         key: ValueKey<int>(_count),
                         style: TextStyle(
                           color: c.onPrimary,
-                          fontSize: 20,
-                          fontWeight: FontWeight.w800,
+                          fontSize: _fms.font(20),
+                          fontWeight: _fms.heavy,
                         ),
                       ),
               ),
@@ -133,7 +141,7 @@ class _FmsProductCardState extends State<FmsProductCard> {
       child: TweenAnimationBuilder<Offset>(
         tween: Tween<Offset>(end: _tilt),
         duration: Duration(milliseconds: _live ? 90 : 450),
-        curve: _live ? Curves.linear : _spring,
+        curve: _live ? Curves.linear : _fms.spring,
         builder: (BuildContext context, Offset t, Widget? child) => Transform(
           alignment: Alignment.center,
           transform: Matrix4.identity()
@@ -149,8 +157,8 @@ class _FmsProductCardState extends State<FmsProductCard> {
               DecoratedBox(
                 decoration: BoxDecoration(
                   color: c.surface,
-                  borderRadius: BorderRadius.circular(widget.radius * 1.5),
-                  border: Border.all(color: c.outlineVariant, width: 2),
+                  borderRadius: BorderRadius.circular(_radius * 1.5),
+                  border: Border.all(color: c.outlineVariant, width: _fms.line),
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -158,7 +166,7 @@ class _FmsProductCardState extends State<FmsProductCard> {
                   children: [
                     ClipRRect(
                       borderRadius: BorderRadius.vertical(
-                        top: Radius.circular(widget.radius * 1.5),
+                        top: Radius.circular(_radius * 1.5),
                       ),
                       child: ColoredBox(
                         color: c.primaryContainer,
@@ -166,7 +174,12 @@ class _FmsProductCardState extends State<FmsProductCard> {
                       ),
                     ),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(18, 14, 18, 16),
+                      padding: EdgeInsets.fromLTRB(
+                        _fms.boxPad,
+                        _fms.by(14, 12),
+                        _fms.boxPad,
+                        _fms.by(16, 14),
+                      ),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -177,16 +190,16 @@ class _FmsProductCardState extends State<FmsProductCard> {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: c.onSurface,
-                              fontSize: 17,
-                              fontWeight: FontWeight.w700,
+                              fontSize: _fms.font(17),
+                              fontWeight: _fms.bold,
                             ),
                           ),
                           Text(
                             widget.price,
                             style: TextStyle(
                               color: c.onSurfaceVariant,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
+                              fontSize: _fms.text,
+                              fontWeight: _fms.semi,
                             ),
                           ),
                         ],

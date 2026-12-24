@@ -1,0 +1,61 @@
+.fms-fields { display: grid; gap: 14px; width: min(100% - 32px, 340px); }
+.fms-field {
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --subtle: var(--fms-subtle, #f9f6f0);
+  --tone: var(--fms-brand-text, #875f00);
+  --ok: var(--fms-success, #16794a);
+  --bad: var(--fms-danger, #c8232c);
+  --r: var(--fms-field-radius, var(--fms-radius, 14px));
+  --text: var(--fms-text, 16px);
+  --semi: var(--fms-semi, 600);
+  --field-h: var(--fms-field-h, 56px);
+  --field-pad: var(--fms-field-pad, 17px);
+  --bg: var(--fms-field, var(--fms-subtle, #f9f6f0));
+  --edge: var(--fms-field-line, transparent);
+  --inside: var(--fms-inside, 1);
+  --line-w: var(--fms-line-w, 2px);
+  --motion: var(--fms-motion, 1);
+  position: relative;
+  display: grid;
+}
+.fms-field input {
+  box-sizing: border-box;
+  width: 100%;
+  height: calc(var(--field-h) + 6px * var(--inside));
+  padding: calc(22px * var(--inside)) 48px calc(4px * var(--inside)) var(--field-pad);
+  border: 0;
+  border-radius: var(--r);
+  background: linear-gradient(var(--c, var(--ink)), var(--c, var(--ink))) var(--x, 0) 100% / 0 3px no-repeat var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text);
+  font-weight: var(--semi);
+  outline: 0;
+  transition: background-size .35s ease-out;
+  grid-area: 2 / 1;
+  box-shadow: inset 0 0 0 var(--line-w) var(--edge);
+}
+/* The focus line grows from the spot that was clicked. */
+.fms-field input:focus, .fms-field.is-error input { background-size: 100% 3px; }
+.fms-field label {
+  position: var(--fms-label, absolute);
+  left: var(--field-pad);
+  top: 18px;
+  color: var(--muted);
+  transform-origin: 0 0;
+  pointer-events: none;
+  transition: transform .2s ease-out;
+  grid-area: 1 / 1;
+}
+.fms-field input:focus ~ label, .fms-field input:not(:placeholder-shown) ~ label { transform: translateY(calc(-10px * var(--inside))) scale(calc(1 - .2 * var(--inside))); }
+.fms-field svg { position: relative; right: auto; top: auto; width: 24px; fill: none; stroke: var(--ok); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .3s ease-out; grid-area: 2 / 1; place-self: center end; margin-right: 16px; }
+.fms-field input:valid ~ svg { stroke-dashoffset: 0; }
+.fms-field p { margin: 6px var(--field-pad) 0; font-size: calc(var(--text) - 2px); line-height: 1.4; color: var(--muted); grid-area: 3 / 1; }
+.fms-field.is-error { --c: var(--bad); animation: fms-field-shake .38s; }
+.fms-field.is-error p { color: var(--bad); }
+@keyframes fms-field-shake { 20%, 60% { transform: translateX(calc(-6px * var(--motion))); } 40%, 80% { transform: translateX(calc(6px * var(--motion))); } }
+@media (prefers-reduced-motion: reduce) {
+  .fms-field, .fms-field::before, .fms-field::after,
+  .fms-field *, .fms-field ::before, .fms-field ::after { transition-duration: .01ms !important; animation: none !important; }
+}

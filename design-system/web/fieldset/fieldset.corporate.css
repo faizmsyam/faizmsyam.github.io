@@ -1,0 +1,7 @@
+.fms-form { gap: 20px; }
+.fms-form legend { font-size: calc(var(--text) + 1px); font-weight: var(--semi); }
+.fms-form label { font-size: calc(var(--text) - 1px); }
+.fms-form p { gap: 5px; }
+.fms-form > button { justify-self: start; }
+.fms-form-errors { padding: 11px 14px; font-size: calc(var(--text) - 1px); }
+.fms-form-errors b { font-weight: var(--semi); }

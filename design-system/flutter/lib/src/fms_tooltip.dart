@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'fms_theme.dart';
+
 class FmsTipItem {
   const FmsTipItem(this.icon, this.label, this.onPressed);
 
@@ -12,17 +14,19 @@ class FmsTipItem {
 
 /// Icon bar with one shared tooltip that glides between the buttons.
 class FmsTipBar extends StatefulWidget {
-  const FmsTipBar({super.key, required this.items, this.radius = 14});
+  const FmsTipBar({super.key, required this.items, this.radius});
 
   final List<FmsTipItem> items;
-  final double radius;
+  final double? radius;
 
   @override
   State<FmsTipBar> createState() => _FmsTipBarState();
 }
 
 class _FmsTipBarState extends State<FmsTipBar> {
-  static const Curve _spring = Cubic(0.34, 1.55, 0.64, 1);
+  FmsTokens get _fms => FmsTokens.of(context);
+  double get _radius => widget.radius ?? _fms.radius;
+
   static const double _cell = 54;
 
   Timer? _timer;
@@ -61,7 +65,7 @@ class _FmsTipBarState extends State<FmsTipBar> {
         button: true,
         label: item.label,
         child: InkWell(
-          borderRadius: BorderRadius.circular(widget.radius),
+          borderRadius: BorderRadius.circular(_radius),
           onTap: item.onPressed,
           // On touch screens a long press shows the name for a moment.
           onLongPress: () {
@@ -69,18 +73,18 @@ class _FmsTipBarState extends State<FmsTipBar> {
             _hide(1600);
           },
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
+            duration: _fms.time(200),
             width: _cell,
             height: _cell,
             decoration: BoxDecoration(
               color: on
                   ? c.primaryContainer
                   : c.primaryContainer.withValues(alpha: 0),
-              borderRadius: BorderRadius.circular(widget.radius),
+              borderRadius: BorderRadius.circular(_radius),
             ),
             child: Icon(
               item.icon,
-              size: 25,
+              size: _fms.by(25, 20),
               color: on ? c.onPrimaryContainer : c.onSurfaceVariant,
             ),
           ),
@@ -99,11 +103,11 @@ class _FmsTipBarState extends State<FmsTipBar> {
         Material(
           color: c.surface,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(widget.radius + 6),
-            side: BorderSide(color: c.outlineVariant, width: 2),
+            borderRadius: BorderRadius.circular(_radius + 6),
+            side: BorderSide(color: c.outlineVariant, width: _fms.line),
           ),
           child: Padding(
-            padding: const EdgeInsets.all(8),
+            padding: EdgeInsets.all(_fms.by(8, 4)),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -113,8 +117,8 @@ class _FmsTipBarState extends State<FmsTipBar> {
           ),
         ),
         AnimatedPositioned(
-          duration: const Duration(milliseconds: 420),
-          curve: _spring,
+          duration: _fms.time(420),
+          curve: _fms.spring,
           left: 8 + _cell * (_index + 0.5),
           top: -52,
           child: FractionalTranslation(
@@ -123,21 +127,21 @@ class _FmsTipBarState extends State<FmsTipBar> {
               child: ExcludeSemantics(
                 child: AnimatedOpacity(
                   opacity: _visible ? 1 : 0,
-                  duration: const Duration(milliseconds: 150),
+                  duration: _fms.time(150),
                   child: AnimatedScale(
                     scale: _visible ? 1 : 0.8,
                     alignment: Alignment.bottomCenter,
-                    duration: const Duration(milliseconds: 300),
-                    curve: _spring,
+                    duration: _fms.time(300),
+                    curve: _fms.spring,
                     child: Container(
-                      height: 40,
+                      height: _fms.by(40, 32),
                       padding: const EdgeInsets.symmetric(horizontal: 14),
                       decoration: BoxDecoration(
                         color: c.onSurface,
-                        borderRadius: BorderRadius.circular(widget.radius),
+                        borderRadius: BorderRadius.circular(_radius),
                       ),
                       child: AnimatedSize(
-                        duration: const Duration(milliseconds: 260),
+                        duration: _fms.time(260),
                         curve: Curves.easeOutCubic,
                         child: Center(
                           widthFactor: 1,
@@ -146,8 +150,8 @@ class _FmsTipBarState extends State<FmsTipBar> {
                             maxLines: 1,
                             style: TextStyle(
                               color: c.surface,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
+                              fontSize: _fms.font(15),
+                              fontWeight: _fms.semi,
                             ),
                           ),
                         ),

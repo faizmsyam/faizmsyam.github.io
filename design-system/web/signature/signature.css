@@ -1,0 +1,45 @@
+.fms-signature {
+  --tone: var(--fms-brand-text, #875f00);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --subtle: var(--fms-subtle, #f9f6f0);
+  --r: var(--fms-field-radius, var(--fms-radius, 14px));
+  --rb: var(--fms-button-radius, var(--fms-radius, 14px));
+  --text: var(--fms-text, 16px);
+  --bold: var(--fms-bold, 700);
+  --btn-h: var(--fms-button-h, 48px);
+  --btn-pad: var(--fms-button-pad, 22px);
+  --bg: var(--fms-field, var(--fms-subtle, #f9f6f0));
+  --edge: var(--fms-field-line, transparent);
+  --focus: var(--fms-focus, var(--fms-ink, #241a07));
+  --line-w: var(--fms-line-w, 2px);
+  --motion: var(--fms-motion, 1);
+  --ring: var(--fms-ring, 3px);
+  display: grid;
+  gap: 8px;
+  width: min(100% - 32px, 380px);
+  color: var(--ink);
+  font-size: var(--text);
+}
+.fms-signature > span { font-weight: var(--bold); }
+.fms-signature-pad { position: relative; height: 170px; border-radius: var(--r); background: var(--bg); box-shadow: inset 0 0 0 var(--line-w) var(--edge); overflow: hidden; touch-action: none; cursor: crosshair; transition: box-shadow .15s; }
+.fms-signature-pad:focus-within, .fms-signature-pad:active { box-shadow: inset 0 0 0 2px var(--focus); }
+.fms-signature-pad svg { display: block; width: 100%; height: 100%; }
+.fms-signature-pad path { fill: none; stroke: var(--ink); stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+.fms-signature-pad::before { content: ""; position: absolute; left: 24px; right: 24px; bottom: 40px; height: 1px; background: var(--muted); opacity: .45; pointer-events: none; }
+.fms-signature-pad p { position: absolute; left: 0; right: 0; bottom: 12px; margin: 0; color: var(--muted); font-size: calc(var(--text) - 2px); text-align: center; pointer-events: none; transition: opacity .2s; }
+.fms-signature.is-signed .fms-signature-pad p { opacity: 0; }
+.fms-signature-pad input { position: absolute; inset: 0; box-sizing: border-box; width: 100%; padding: 0 24px 26px; border: 0; background: none; color: var(--ink); font: italic 34px/1 "Snell Roundhand", "Segoe Script", "Brush Script MT", cursive; text-align: center; outline: 0; }
+.fms-signature-pad input[hidden] { display: none; }
+.fms-signature-row { display: flex; gap: 6px; }
+.fms-signature-row button { min-height: calc(var(--btn-h) - 8px); padding: 0 calc(var(--btn-pad) - 8px); border: 0; border-radius: var(--rb); background: none; color: inherit; font: inherit; font-size: calc(var(--text) - 1px); font-weight: var(--bold); cursor: pointer; transition: opacity .2s; }
+.fms-signature-row button:hover:enabled { background: var(--subtle); }
+.fms-signature-row button:disabled { opacity: .4; cursor: not-allowed; }
+.fms-signature-row button:focus-visible { outline: var(--ring) solid var(--tone); outline-offset: -2px; }
+.fms-signature-row button:last-child { margin-left: auto; color: var(--tone); }
+.fms-signature.is-clearing svg { animation: fms-signature-fall .32s ease-in; }
+@keyframes fms-signature-fall { to { transform: translateY(calc(40px * var(--motion))); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .fms-signature, .fms-signature::before, .fms-signature::after,
+  .fms-signature *, .fms-signature ::before, .fms-signature ::after { transition-duration: .01ms !important; animation: none !important; }
+}

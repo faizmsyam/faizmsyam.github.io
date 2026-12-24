@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'fms_theme.dart';
+
 /// Multi-line field that grows with its text and shows what is left in a ring.
 class FmsTextArea extends StatefulWidget {
   const FmsTextArea({
@@ -9,7 +11,7 @@ class FmsTextArea extends StatefulWidget {
     this.maxLength = 120,
     this.controller,
     this.onChanged,
-    this.radius = 14,
+    this.radius,
   });
 
   final String label;
@@ -17,13 +19,16 @@ class FmsTextArea extends StatefulWidget {
   final int maxLength;
   final TextEditingController? controller;
   final ValueChanged<String>? onChanged;
-  final double radius;
+  final double? radius;
 
   @override
   State<FmsTextArea> createState() => _FmsTextAreaState();
 }
 
 class _FmsTextAreaState extends State<FmsTextArea> {
+  FmsTokens get _fms => FmsTokens.of(context);
+  double get _radius => widget.radius ?? _fms.fieldRadius;
+
   static const Color _warning = Color(0xFF9A5700);
 
   late final TextEditingController _text =
@@ -46,8 +51,8 @@ class _FmsTextAreaState extends State<FmsTextArea> {
       _ => c.onPrimaryContainer,
     };
     final OutlineInputBorder border = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(widget.radius),
-      borderSide: BorderSide.none,
+      borderRadius: BorderRadius.circular(_radius),
+      borderSide: _fms.fieldSide(c),
     );
 
     return Column(
@@ -59,17 +64,17 @@ class _FmsTextAreaState extends State<FmsTextArea> {
             widget.label,
             style: TextStyle(
               color: c.onSurface,
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
+              fontSize: _fms.text,
+              fontWeight: _fms.bold,
             ),
           ),
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: _fms.by(8, 6)),
         Stack(
           alignment: Alignment.bottomRight,
           children: [
             AnimatedSize(
-              duration: const Duration(milliseconds: 180),
+              duration: _fms.time(180),
               alignment: Alignment.topCenter,
               child: Semantics(
                 label: widget.label,
@@ -81,7 +86,7 @@ class _FmsTextAreaState extends State<FmsTextArea> {
                   maxLength: widget.maxLength,
                   style: TextStyle(
                     color: c.onSurface,
-                    fontSize: 16,
+                    fontSize: _fms.text,
                     height: 1.5,
                   ),
                   onChanged: (String value) {
@@ -93,11 +98,17 @@ class _FmsTextAreaState extends State<FmsTextArea> {
                     hintStyle: TextStyle(color: c.onSurfaceVariant),
                     counterText: '',
                     filled: true,
-                    fillColor: c.surfaceContainerHighest,
-                    contentPadding: const EdgeInsets.fromLTRB(17, 14, 58, 14),
+                    fillColor: _fms.field(c),
+                    contentPadding: EdgeInsets.fromLTRB(
+                      _fms.fieldPad,
+                      _fms.by(14, 10),
+                      58,
+                      _fms.by(14, 10),
+                    ),
                     border: border,
+                    enabledBorder: border,
                     focusedBorder: border.copyWith(
-                      borderSide: BorderSide(color: c.onSurface, width: 2),
+                      borderSide: _fms.fieldSide(c, active: true),
                     ),
                   ),
                 ),
@@ -112,7 +123,7 @@ class _FmsTextAreaState extends State<FmsTextArea> {
                   children: [
                     TweenAnimationBuilder<double>(
                       tween: Tween<double>(end: used),
-                      duration: const Duration(milliseconds: 200),
+                      duration: _fms.time(200),
                       builder: (BuildContext context, double value, _) {
                         return CircularProgressIndicator(
                           value: value,
@@ -127,8 +138,8 @@ class _FmsTextAreaState extends State<FmsTextArea> {
                         '$left',
                         semanticsLabel: 'Sisa $left huruf',
                         style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
+                          fontSize: _fms.font(12),
+                          fontWeight: _fms.bold,
                           color: left == 0 ? c.error : c.onSurfaceVariant,
                         ),
                       ),

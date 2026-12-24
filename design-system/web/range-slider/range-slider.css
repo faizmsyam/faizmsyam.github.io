@@ -1,0 +1,48 @@
+.fms-range {
+  --brand: var(--fms-brand, #ffb800);
+  --tone: var(--fms-brand-text, #875f00);
+  --ink: var(--fms-ink, #241a07);
+  --surface: var(--fms-surface, #ffffff);
+  --line: var(--fms-line, #e3ddd3);
+  --r: var(--fms-radius, 14px);
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  --text: var(--fms-text, 16px);
+  --bold: var(--fms-bold, 700);
+  --semi: var(--fms-semi, 600);
+  --check: var(--fms-check, 28px);
+  --line-w: var(--fms-line-w, 2px);
+  --motion: var(--fms-motion, 1);
+  --ring: var(--fms-ring, 3px);
+  --size: calc(var(--check) + 4px);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  width: min(100% - 32px, 330px);
+  color: var(--ink);
+  font-size: var(--text);
+}
+.fms-range > span { font-weight: var(--bold); }
+.fms-range > output { font-weight: var(--semi); font-variant-numeric: tabular-nums; }
+.fms-range-bars { grid-column: 1 / -1; display: flex; align-items: flex-end; gap: 3px; height: 64px; margin: 12px calc(var(--size) / 2) calc(var(--size) / -2); }
+.fms-range-bars i { flex: 1; height: calc(var(--v) * 1%); min-height: 3px; border-radius: 3px 3px 0 0; background: var(--line); transition: background .2s, transform var(--dur) var(--spring); transform-origin: 50% 100%; }
+.fms-range-bars .is-in { background: color-mix(in oklab, var(--brand) 55%, var(--surface)); }
+.fms-range.is-held .fms-range-bars .is-in { transform: scaleY(calc(1 + .1 * var(--motion))); }
+.fms-range-rail { position: relative; grid-column: 1 / -1; height: var(--size); }
+.fms-range-rail::before, .fms-range-rail::after { content: ""; position: absolute; top: calc(50% - 4px); height: 8px; border-radius: 4px; }
+.fms-range-rail::before { left: 0; right: 0; background: var(--line); }
+/* Both ends are measured from the centre of the handles. */
+.fms-range-rail::after { left: calc(var(--a) * (100% - var(--size)) + var(--size) / 2); right: calc((1 - var(--b)) * (100% - var(--size)) + var(--size) / 2); background: var(--brand); }
+.fms-range input { position: absolute; z-index: 1; inset: 0; width: 100%; height: max(100%, 24px); margin: 0; background: none; appearance: none; pointer-events: none; outline: 0; }
+.fms-range input::-webkit-slider-runnable-track { height: 100%; background: none; }
+.fms-range input::-moz-range-track { background: none; }
+.fms-range input::-webkit-slider-thumb { appearance: none; width: var(--size); height: var(--size); border: calc(var(--line-w) + 2px) solid var(--brand); border-radius: max(5px, min(calc(var(--size) / 2), var(--r) * 1.2)); background: var(--surface); box-sizing: border-box; cursor: grab; pointer-events: auto; transition: scale var(--dur) var(--spring); }
+.fms-range input::-moz-range-thumb { width: var(--size); height: var(--size); border: calc(var(--line-w) + 2px) solid var(--brand); border-radius: max(5px, min(calc(var(--size) / 2), var(--r) * 1.2)); background: var(--surface); box-sizing: border-box; cursor: grab; pointer-events: auto; transition: scale var(--dur) var(--spring); }
+.fms-range input:active::-webkit-slider-thumb { cursor: grabbing; scale: calc(1 + .16 * var(--motion)); }
+.fms-range input:active::-moz-range-thumb { cursor: grabbing; scale: calc(1 + .16 * var(--motion)); }
+.fms-range input:focus-visible::-webkit-slider-thumb { outline: var(--ring) solid var(--tone); outline-offset: 2px; }
+.fms-range input:focus-visible::-moz-range-thumb { outline: var(--ring) solid var(--tone); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .fms-range, .fms-range::before, .fms-range::after,
+  .fms-range *, .fms-range ::before, .fms-range ::after { transition-duration: .01ms !important; animation: none !important; }
+}

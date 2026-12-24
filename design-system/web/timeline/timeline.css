@@ -1,0 +1,46 @@
+.fms-track {
+  --brand: var(--fms-brand, #ffb800);
+  --on-brand: var(--fms-on-brand, #2f1c00);
+  --soft: var(--fms-brand-soft, #feecce);
+  --tone: var(--fms-brand-text, #875f00);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --line: var(--fms-line, #e3ddd3);
+  --surface: var(--fms-surface, #ffffff);
+  --r: var(--fms-radius, 14px);
+  --dot: calc(var(--check) - 2px);
+  --rail: calc(var(--line-w) * 2);
+  --text: var(--fms-text, 16px);
+  --bold: var(--fms-bold, 700);
+  --check: var(--fms-check, 28px);
+  --line-w: var(--fms-line-w, 2px);
+  --motion: var(--fms-motion, 1);
+  width: min(100% - 40px, 320px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink);
+}
+.fms-track li { position: relative; padding: 0 0 22px calc(var(--dot) + 20px); color: var(--muted); animation: fms-track-in .4s calc(var(--i, 0) * .16s) ease-out backwards; }
+.fms-track li:nth-child(2) { --i: 1; }
+.fms-track li:nth-child(3) { --i: 2; }
+.fms-track li:nth-child(4) { --i: 3; }
+.fms-track li:last-child { padding-bottom: 0; }
+.fms-track b, .fms-track span { display: block; line-height: 1.4; }
+.fms-track span { font-size: calc(var(--text) - 1px); }
+.fms-track li:is([data-done], [aria-current]) b { color: var(--ink); }
+.fms-track li::before { content: ""; position: absolute; z-index: 1; left: 0; top: 0; box-sizing: border-box; width: var(--dot); height: var(--dot); border: var(--rail) solid var(--line); border-radius: max(4px, min(calc(var(--dot) / 2), var(--r))); background: var(--surface); }
+.fms-track li:not(:last-child) { background: linear-gradient(var(--line), var(--line)) calc((var(--dot) - var(--rail)) / 2) var(--dot) / var(--rail) calc(100% - var(--dot)) no-repeat; }
+.fms-track li[data-done]::before { border-color: var(--brand); background: var(--brand); }
+.fms-track li[data-done]::after { content: ""; position: absolute; z-index: 1; left: var(--rail); top: var(--rail); width: calc(var(--dot) - var(--rail) * 2); height: calc(var(--dot) - var(--rail) * 2); background: var(--on-brand); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat; }
+/* The finished part of the line pours down from step to step. */
+.fms-track li[data-done]:not(:last-child) { background: linear-gradient(var(--brand), var(--brand)) calc((var(--dot) - var(--rail)) / 2) var(--dot) / var(--rail) calc(100% - var(--dot)) no-repeat, linear-gradient(var(--line), var(--line)) calc((var(--dot) - var(--rail)) / 2) var(--dot) / var(--rail) calc(100% - var(--dot)) no-repeat; animation: fms-track-in .4s calc(var(--i, 0) * .16s) ease-out backwards, fms-track-pour .5s calc(var(--i, 0) * .4s + .3s) ease-in-out backwards; }
+.fms-track li[aria-current]::before { border-color: var(--brand); border-width: calc(var(--dot) * .31); animation: fms-track-pulse 1.8s ease-out infinite; }
+.fms-track li[aria-current] span { color: var(--tone); font-weight: var(--bold); }
+@keyframes fms-track-in { from { opacity: 0; transform: translateX(-12px); } }
+@keyframes fms-track-pour { from { background-size: var(--rail) 0, var(--rail) calc(100% - var(--dot)); } }
+@keyframes fms-track-pulse { from { box-shadow: 0 0 0 0 color-mix(in oklab, var(--brand) 60%, transparent); } 70%, to { box-shadow: 0 0 0 calc(16px * var(--motion)) transparent; } }
+@media (prefers-reduced-motion: reduce) {
+  .fms-track, .fms-track::before, .fms-track::after,
+  .fms-track *, .fms-track ::before, .fms-track ::after { transition-duration: .01ms !important; animation: none !important; }
+}

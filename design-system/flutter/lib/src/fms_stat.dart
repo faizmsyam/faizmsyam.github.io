@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'fms_theme.dart';
+
 /// Headline number with a trend line. Touch the line to read one point.
 class FmsStatCard extends StatefulWidget {
   const FmsStatCard({
@@ -11,7 +13,7 @@ class FmsStatCard extends StatefulWidget {
     required this.labels,
     required this.format,
     this.delta,
-    this.radius = 14,
+    this.radius,
   });
 
   final String label;
@@ -19,7 +21,7 @@ class FmsStatCard extends StatefulWidget {
   final List<String> labels;
   final String Function(double value) format;
   final String? delta;
-  final double radius;
+  final double? radius;
 
   @override
   State<FmsStatCard> createState() => _FmsStatCardState();
@@ -27,6 +29,9 @@ class FmsStatCard extends StatefulWidget {
 
 class _FmsStatCardState extends State<FmsStatCard>
     with SingleTickerProviderStateMixin {
+  FmsTokens get _fms => FmsTokens.of(context);
+  double get _radius => widget.radius ?? _fms.radius;
+
   static const Color _success = Color(0xFF16794A);
 
   late final AnimationController _draw = AnimationController(
@@ -66,15 +71,20 @@ class _FmsStatCardState extends State<FmsStatCard>
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           color: c.surface,
-          borderRadius: BorderRadius.circular(widget.radius + 8),
-          border: Border.all(color: c.outlineVariant, width: 2),
+          borderRadius: BorderRadius.circular(_radius + 8),
+          border: Border.all(color: c.outlineVariant, width: _fms.line),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+              padding: EdgeInsets.fromLTRB(
+                _fms.boxPad + _fms.by(2, 0),
+                _fms.boxPad,
+                _fms.boxPad + _fms.by(2, 0),
+                0,
+              ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -83,8 +93,8 @@ class _FmsStatCardState extends State<FmsStatCard>
                     picked == null ? widget.label : widget.labels[picked],
                     style: TextStyle(
                       color: c.onSurfaceVariant,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
+                      fontSize: _fms.font(15),
+                      fontWeight: _fms.semi,
                     ),
                   ),
                   AnimatedBuilder(
@@ -101,8 +111,8 @@ class _FmsStatCardState extends State<FmsStatCard>
                           ),
                           style: TextStyle(
                             color: c.onSurface,
-                            fontSize: 38,
-                            fontWeight: FontWeight.w800,
+                            fontSize: _fms.font(38),
+                            fontWeight: _fms.heavy,
                             letterSpacing: -1.2,
                           ),
                         ),
@@ -118,8 +128,8 @@ class _FmsStatCardState extends State<FmsStatCard>
                           delta,
                           style: TextStyle(
                             color: up,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
+                            fontSize: _fms.font(15),
+                            fontWeight: _fms.bold,
                           ),
                         ),
                       ],

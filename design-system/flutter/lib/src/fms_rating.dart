@@ -1,4 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+
+import 'fms_theme.dart';
+
 import 'package:flutter/services.dart';
 
 /// Star rating. Stars pop one after another and the meaning is spelled out.
@@ -20,7 +23,8 @@ class FmsRating extends StatefulWidget {
 
 class _FmsRatingState extends State<FmsRating>
     with SingleTickerProviderStateMixin {
-  static const Curve _spring = Cubic(0.34, 1.55, 0.64, 1);
+  FmsTokens get _fms => FmsTokens.of(context);
+
   static const List<String> _words = [
     'Ketuk bintangnya',
     'Kecewa',
@@ -70,7 +74,7 @@ class _FmsRatingState extends State<FmsRating>
                   ? Interval(
                       start,
                       start + 0.6,
-                      curve: _spring,
+                      curve: _fms.spring,
                     ).transform(_pop.value)
                   : 1;
               return Transform.rotate(
@@ -80,7 +84,7 @@ class _FmsRatingState extends State<FmsRating>
             },
             child: Icon(
               Icons.star_rounded,
-              size: 48,
+              size: _fms.by(48, 28),
               color: on ? c.primary : c.outlineVariant,
             ),
           ),
@@ -100,8 +104,8 @@ class _FmsRatingState extends State<FmsRating>
           widget.title,
           style: TextStyle(
             color: c.onSurface,
-            fontSize: 18,
-            fontWeight: FontWeight.w800,
+            fontSize: _fms.font(18),
+            fontWeight: _fms.heavy,
           ),
         ),
         FittedBox(
@@ -112,14 +116,14 @@ class _FmsRatingState extends State<FmsRating>
           ),
         ),
         AnimatedSwitcher(
-          duration: const Duration(milliseconds: 180),
+          duration: _fms.time(180),
           child: Text(
             _words[_value],
             key: ValueKey<int>(_value),
             style: TextStyle(
               color: c.onSurfaceVariant,
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
+              fontSize: _fms.text,
+              fontWeight: _fms.bold,
             ),
           ),
         ),

@@ -1,0 +1,13 @@
+/* names */
+.fms-upload {
+  --edge: var(--fms-field-line, var(--fms-edge, #83868b));
+  --semi: var(--fms-semi, 500);
+}
+.fms-upload-drop { padding: var(--box-pad); border: 1px dashed var(--edge); }
+.fms-upload-drop svg { width: 34px; margin-bottom: 2px; stroke: var(--muted); stroke-width: 3; }
+.fms-upload-drop b, .fms-upload li b { font-weight: var(--semi); font-size: calc(var(--text) - 1px); }
+.fms-upload-drop span, .fms-upload li small { font-size: calc(var(--text) - 2px); }
+.fms-upload li { padding: 6px 4px 8px 12px; background: var(--surface); box-shadow: inset 0 0 0 var(--line-w) var(--line); }
+.fms-upload li::after { height: 2px; }
+.fms-upload li button { width: 32px; height: 32px; }
+.fms-upload li button svg { width: 16px; }

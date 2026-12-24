@@ -1,4 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+
+import 'fms_theme.dart';
+
 import 'package:flutter/services.dart';
 
 /// Destructive action that only runs after a full press-and-hold.
@@ -10,7 +13,7 @@ class FmsHoldConfirm extends StatefulWidget {
     this.doneLabel = 'Terhapus',
     this.hold = const Duration(milliseconds: 1100),
     this.width = 236,
-    this.radius = 14,
+    this.radius,
   });
 
   final String label;
@@ -18,7 +21,7 @@ class FmsHoldConfirm extends StatefulWidget {
   final String doneLabel;
   final Duration hold;
   final double width;
-  final double radius;
+  final double? radius;
 
   @override
   State<FmsHoldConfirm> createState() => _FmsHoldConfirmState();
@@ -26,7 +29,8 @@ class FmsHoldConfirm extends StatefulWidget {
 
 class _FmsHoldConfirmState extends State<FmsHoldConfirm>
     with SingleTickerProviderStateMixin {
-  static const Curve _spring = Cubic(0.34, 1.55, 0.64, 1);
+  FmsTokens get _fms => FmsTokens.of(context);
+  double get _radius => widget.radius ?? _fms.buttonRadius;
 
   late final AnimationController _fill = AnimationController(
     vsync: this,
@@ -67,13 +71,17 @@ class _FmsHoldConfirmState extends State<FmsHoldConfirm>
 
   Widget _layer(Color background, Color ink) {
     return Container(
-      height: 60,
+      height: _fms.buttonHeight + _fms.by(12, 0),
       width: widget.width,
       color: background,
       alignment: Alignment.center,
       child: Text(
         _done ? widget.doneLabel : widget.label,
-        style: TextStyle(color: ink, fontSize: 16, fontWeight: FontWeight.w700),
+        style: TextStyle(
+          color: ink,
+          fontSize: _fms.text,
+          fontWeight: _fms.bold,
+        ),
       ),
     );
   }
@@ -102,10 +110,10 @@ class _FmsHoldConfirmState extends State<FmsHoldConfirm>
           onTapCancel: _release,
           child: AnimatedScale(
             scale: _down ? 0.96 : 1,
-            duration: const Duration(milliseconds: 450),
-            curve: _spring,
+            duration: _fms.duration,
+            curve: _fms.spring,
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(widget.radius),
+              borderRadius: BorderRadius.circular(_radius),
               child: Stack(
                 children: [
                   _layer(rest, c.error),

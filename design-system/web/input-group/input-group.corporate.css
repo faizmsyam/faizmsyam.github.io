@@ -1,0 +1,15 @@
+/* names */
+.fms-group {
+  --subtle: var(--fms-subtle, #f5f6f8);
+}
+.fms-group { gap: 6px; }
+.fms-group > label:first-child { font-size: calc(var(--text) - 1px); font-weight: var(--semi); }
+.fms-group-box input { font-weight: 400; }
+/* Fixed parts sit on a quiet background, so the editable part stands out. */
+.fms-group-box span { padding: 0 var(--field-pad); background: linear-gradient(var(--subtle), var(--subtle)) center / calc(100% - 2px) calc(100% - 2px) no-repeat; }
+.fms-group-box span:first-child { box-shadow: inset -1px 0 var(--edge); }
+.fms-group-box span:last-child { box-shadow: inset 1px 0 var(--edge); }
+.fms-group-box span + input { padding-left: var(--field-pad); }
+.fms-group-box input:has(+ span) { padding-right: var(--field-pad); }
+.fms-group-box select { font-weight: 400; }
+.fms-group-box button { height: calc(var(--field-h) - 8px); margin: 0 4px; padding: 0 12px; font-size: calc(var(--text) - 1px); }

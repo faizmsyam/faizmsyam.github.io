@@ -1,0 +1,55 @@
+.fms-area {
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --subtle: var(--fms-subtle, #f9f6f0);
+  --line: var(--fms-line, #e3ddd3);
+  --tone: var(--fms-brand-text, #875f00);
+  --warn: var(--fms-warning, #9a5700);
+  --bad: var(--fms-danger, #c8232c);
+  --r: var(--fms-field-radius, var(--fms-radius, 14px));
+  --text: var(--fms-text, 16px);
+  --bold: var(--fms-bold, 700);
+  --field-pad: var(--fms-field-pad, 17px);
+  --bg: var(--fms-field, var(--fms-subtle, #f9f6f0));
+  --edge: var(--fms-field-line, transparent);
+  --focus: var(--fms-focus, var(--fms-ink, #241a07));
+  --line-w: var(--fms-line-w, 2px);
+  --motion: var(--fms-motion, 1);
+  position: relative;
+  display: grid;
+  gap: 8px;
+  width: min(100% - 32px, 340px);
+  color: var(--ink);
+}
+.fms-area label { font-weight: var(--bold); }
+.fms-area textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 92px;
+  padding: calc(var(--field-pad) - 3px) 58px calc(var(--field-pad) - 3px) var(--field-pad);
+  border: 0;
+  border-radius: var(--r);
+  background: var(--bg);
+  box-shadow: inset 0 0 0 var(--line-w) var(--edge);
+  color: inherit;
+  font: inherit;
+  line-height: 1.5;
+  resize: none;
+  overflow: hidden;
+  outline: 0;
+  transition: height .18s ease-out, box-shadow .2s;
+}
+.fms-area textarea::placeholder { color: var(--muted); opacity: 1; }
+.fms-area textarea:focus { box-shadow: inset 0 0 0 2px var(--focus); }
+.fms-area-count { position: absolute; right: 12px; bottom: 12px; display: grid; place-items: center; width: 38px; height: 38px; font-size: calc(var(--text) - 3px); font-weight: var(--bold); color: var(--muted); }
+.fms-area-count > * { grid-area: 1 / 1; }
+.fms-area-count svg { width: 38px; rotate: -90deg; fill: none; stroke: var(--line); stroke-width: 3.5; }
+.fms-area-count circle + circle { stroke: var(--c, var(--tone)); stroke-linecap: round; stroke-dasharray: var(--p, 0) 1; opacity: var(--on, 0); transition: stroke-dasharray .2s, stroke .2s; }
+.fms-area.is-near { --c: var(--warn); }
+.fms-area.is-full { --c: var(--bad); }
+.fms-area.is-full .fms-area-count { color: var(--bad); animation: fms-area-nudge .3s; }
+@keyframes fms-area-nudge { 50% { transform: scale(calc(1 + .25 * var(--motion))); } }
+@media (prefers-reduced-motion: reduce) {
+  .fms-area, .fms-area::before, .fms-area::after,
+  .fms-area *, .fms-area ::before, .fms-area ::after { transition-duration: .01ms !important; animation: none !important; }
+}

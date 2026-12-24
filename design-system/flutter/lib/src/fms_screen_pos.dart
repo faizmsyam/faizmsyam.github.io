@@ -1,4 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+
+import 'fms_theme.dart';
+
 import 'package:flutter/services.dart';
 
 class FmsPosItem {
@@ -16,21 +19,23 @@ class FmsPosScreen extends StatefulWidget {
     required this.cashier,
     required this.items,
     required this.onPaid,
-    this.radius = 14,
+    this.radius,
   });
 
   final String title;
   final String cashier;
   final List<FmsPosItem> items;
   final void Function(int total, Map<FmsPosItem, int> cart) onPaid;
-  final double radius;
+  final double? radius;
 
   @override
   State<FmsPosScreen> createState() => _FmsPosScreenState();
 }
 
 class _FmsPosScreenState extends State<FmsPosScreen> {
-  static const Curve _spring = Cubic(0.34, 1.55, 0.64, 1);
+  FmsTokens get _fms => FmsTokens.of(context);
+  double get _radius => widget.radius ?? _fms.radius;
+
   static const Color _success = Color(0xFF16794A);
   static const Duration _grow = Duration(milliseconds: 550);
 
@@ -70,14 +75,20 @@ class _FmsPosScreenState extends State<FmsPosScreen> {
   Widget _tile(FmsPosItem item, ColorScheme c) {
     final int count = _cart[item] ?? 0;
     final bool on = count > 0;
-    final Color ink = on ? c.onPrimary : c.onSurface;
+    final Color ink = on ? _fms.by(c.onPrimary, c.onSurface) : c.onSurface;
 
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
+      duration: _fms.time(200),
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: on ? c.primary : c.surface,
-        borderRadius: BorderRadius.circular(widget.radius * 1.2),
+        color: on ? _fms.pick(c) : c.surface,
+        borderRadius: BorderRadius.circular(_radius * 1.2),
+        border: _fms.corporate
+            ? Border.all(
+                color: on ? c.primary : c.outlineVariant,
+                width: _fms.line,
+              )
+            : null,
       ),
       child: Material(
         type: MaterialType.transparency,
@@ -93,9 +104,9 @@ class _FmsPosScreenState extends State<FmsPosScreen> {
                   maxLines: 2,
                   style: TextStyle(
                     color: ink,
-                    fontSize: 16,
+                    fontSize: _fms.text,
                     height: 1.25,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: _fms.bold,
                   ),
                 ),
                 const Spacer(),
@@ -106,7 +117,7 @@ class _FmsPosScreenState extends State<FmsPosScreen> {
                         _rupiah(item.price),
                         style: TextStyle(
                           color: on ? ink : c.onSurfaceVariant,
-                          fontSize: 16,
+                          fontSize: _fms.text,
                         ),
                       ),
                     ),
@@ -114,8 +125,8 @@ class _FmsPosScreenState extends State<FmsPosScreen> {
                       TweenAnimationBuilder<double>(
                         key: ValueKey<int>(count),
                         tween: Tween<double>(begin: 0.3, end: 1),
-                        duration: const Duration(milliseconds: 400),
-                        curve: _spring,
+                        duration: _fms.time(400),
+                        curve: _fms.spring,
                         builder: (
                           BuildContext context,
                           double t,
@@ -126,15 +137,15 @@ class _FmsPosScreenState extends State<FmsPosScreen> {
                           height: 38,
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
-                            color: c.onPrimary,
-                            borderRadius: BorderRadius.circular(widget.radius),
+                            color: _fms.by(c.onPrimary, c.primary),
+                            borderRadius: BorderRadius.circular(_radius),
                           ),
                           child: Text(
                             '$count',
                             style: TextStyle(
-                              color: c.primary,
-                              fontSize: 17,
-                              fontWeight: FontWeight.w800,
+                              color: _fms.by(c.primary, c.onPrimary),
+                              fontSize: _fms.font(17),
+                              fontWeight: _fms.heavy,
                             ),
                           ),
                         ),
@@ -152,15 +163,13 @@ class _FmsPosScreenState extends State<FmsPosScreen> {
   }
 
   ButtonStyle _style(Color fill, Color ink) => FilledButton.styleFrom(
-    minimumSize: const Size(96, 54),
+    minimumSize: Size(96, _fms.buttonHeight + _fms.by(6, 0)),
     backgroundColor: fill,
     foregroundColor: ink,
     disabledBackgroundColor: fill.withValues(alpha: 0.4),
     disabledForegroundColor: ink,
-    textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(widget.radius),
-    ),
+    textStyle: TextStyle(fontSize: _fms.text, fontWeight: _fms.heavy),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(_radius)),
   );
 
   Widget _bar(ColorScheme c, double inset) {
@@ -175,13 +184,16 @@ class _FmsPosScreenState extends State<FmsPosScreen> {
               children: [
                 Text(
                   _count == 0 ? 'Belum ada barang' : '$_count barang',
-                  style: TextStyle(color: c.surface, fontSize: 14),
+                  style: TextStyle(
+                    color: _fms.by(c.surface, c.onSurfaceVariant),
+                    fontSize: _fms.font(14),
+                  ),
                 ),
                 TweenAnimationBuilder<double>(
                   key: ValueKey<int>(_count),
                   tween: Tween<double>(begin: 1.16, end: 1),
-                  duration: const Duration(milliseconds: 400),
-                  curve: _spring,
+                  duration: _fms.time(400),
+                  curve: _fms.spring,
                   builder: (BuildContext context, double t, Widget? child) =>
                       Transform.scale(
                         alignment: Alignment.centerLeft,
@@ -191,9 +203,9 @@ class _FmsPosScreenState extends State<FmsPosScreen> {
                   child: Text(
                     'Rp ${_rupiah(_total)}',
                     style: TextStyle(
-                      color: c.surface,
-                      fontSize: 24,
-                      fontWeight: FontWeight.w800,
+                      color: _fms.by(c.surface, c.onSurface),
+                      fontSize: _fms.font(24),
+                      fontWeight: _fms.heavy,
                     ),
                   ),
                 ),
@@ -219,8 +231,8 @@ class _FmsPosScreenState extends State<FmsPosScreen> {
           const Spacer(),
           TweenAnimationBuilder<double>(
             tween: Tween<double>(begin: 0, end: 1),
-            duration: const Duration(milliseconds: 700),
-            curve: _spring,
+            duration: _fms.time(700),
+            curve: _fms.spring,
             builder: (BuildContext context, double t, Widget? child) =>
                 Transform.scale(scale: t, child: child),
             child: const Icon(
@@ -229,19 +241,19 @@ class _FmsPosScreenState extends State<FmsPosScreen> {
               color: Colors.white,
             ),
           ),
-          const Text(
+          Text(
             'Lunas',
             textAlign: TextAlign.center,
             style: TextStyle(
               color: Colors.white,
-              fontSize: 40,
-              fontWeight: FontWeight.w800,
+              fontSize: _fms.font(40),
+              fontWeight: _fms.heavy,
             ),
           ),
           Text(
             'Rp ${_rupiah(_total)}, $_count barang',
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Colors.white, fontSize: 17),
+            style: TextStyle(color: Colors.white, fontSize: _fms.font(17)),
           ),
           const Spacer(),
           FilledButton(
@@ -278,8 +290,8 @@ class _FmsPosScreenState extends State<FmsPosScreen> {
                           widget.title,
                           style: TextStyle(
                             color: c.onSurface,
-                            fontSize: 28,
-                            fontWeight: FontWeight.w800,
+                            fontSize: _fms.font(28),
+                            fontWeight: _fms.heavy,
                           ),
                         ),
                       ),
@@ -287,8 +299,8 @@ class _FmsPosScreenState extends State<FmsPosScreen> {
                         'Kasir ${widget.cashier}',
                         style: TextStyle(
                           color: c.onSurfaceVariant,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
+                          fontSize: _fms.text,
+                          fontWeight: _fms.semi,
                         ),
                       ),
                     ],
@@ -321,13 +333,21 @@ class _FmsPosScreenState extends State<FmsPosScreen> {
                 duration: _grow,
                 clipBehavior: Clip.antiAlias,
                 decoration: BoxDecoration(
-                  color: _paid ? _success : c.onSurface,
+                  color: _paid ? _success : _fms.by(c.onSurface, c.surface),
                   borderRadius: BorderRadius.vertical(
-                    top: Radius.circular(_paid ? 0 : widget.radius * 1.8),
+                    top: Radius.circular(_paid ? 0 : _radius * _fms.by(1.8, 0)),
                   ),
+                  border: _fms.corporate && !_paid
+                      ? Border(
+                          top: BorderSide(
+                            color: c.outlineVariant,
+                            width: _fms.line,
+                          ),
+                        )
+                      : null,
                 ),
                 child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 260),
+                  duration: _fms.time(260),
                   // Each face keeps its own height while the bar is moving.
                   child: OverflowBox(
                     key: ValueKey<bool>(_paid),

@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'fms_theme.dart';
+
 /// Text field whose focus line grows from the point that was tapped.
 class FmsTextField extends StatefulWidget {
   const FmsTextField({
@@ -12,7 +14,7 @@ class FmsTextField extends StatefulWidget {
     this.validator,
     this.keyboardType,
     this.onChanged,
-    this.radius = 14,
+    this.radius,
   });
 
   final String label;
@@ -23,7 +25,7 @@ class FmsTextField extends StatefulWidget {
   final String? Function(String value)? validator;
   final TextInputType? keyboardType;
   final ValueChanged<String>? onChanged;
-  final double radius;
+  final double? radius;
 
   @override
   State<FmsTextField> createState() => _FmsTextFieldState();
@@ -31,6 +33,9 @@ class FmsTextField extends StatefulWidget {
 
 class _FmsTextFieldState extends State<FmsTextField>
     with SingleTickerProviderStateMixin {
+  FmsTokens get _fms => FmsTokens.of(context);
+  double get _radius => widget.radius ?? _fms.fieldRadius;
+
   static const Color _success = Color(0xFF16794A);
 
   late final TextEditingController _text =
@@ -77,6 +82,16 @@ class _FmsTextFieldState extends State<FmsTextField>
     final bool active = _focus.hasFocus || _error != null;
     final bool valid = _text.text.isNotEmpty && _check() == null;
     final String? note = _error ?? widget.helper;
+    final InputBorder edge = _fms.outlined
+        ? OutlineInputBorder(
+            borderRadius: BorderRadius.circular(_radius),
+            borderSide: _fms.fieldSide(
+              c,
+              active: _focus.hasFocus,
+              error: _error != null,
+            ),
+          )
+        : InputBorder.none;
 
     return AnimatedBuilder(
       animation: _shake,
@@ -89,8 +104,22 @@ class _FmsTextFieldState extends State<FmsTextField>
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (!_fms.labelInside)
+            ExcludeSemantics(
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Text(
+                  widget.label,
+                  style: TextStyle(
+                    color: c.onSurface,
+                    fontSize: _fms.text - 1,
+                    fontWeight: _fms.semi,
+                  ),
+                ),
+              ),
+            ),
           ClipRRect(
-            borderRadius: BorderRadius.circular(widget.radius),
+            borderRadius: BorderRadius.circular(_radius),
             child: Listener(
               onPointerDown: (PointerDownEvent e) {
                 final double width = context.size?.width ?? 1;
@@ -98,56 +127,72 @@ class _FmsTextFieldState extends State<FmsTextField>
               },
               child: Stack(
                 children: [
-                  TextField(
-                    cursorColor: c.onSurface,
-                    controller: _text,
-                    focusNode: _focus,
-                    keyboardType: widget.keyboardType,
-                    style: TextStyle(
-                      color: c.onSurface,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
-                    onChanged: (String value) {
-                      setState(() {
-                        if (_check() == null) _error = null;
-                      });
-                      widget.onChanged?.call(value);
-                    },
-                    decoration: InputDecoration(
-                      labelText: widget.label,
-                      labelStyle: TextStyle(
-                        color: c.onSurfaceVariant,
-                        fontWeight: FontWeight.w400,
+                  Semantics(
+                    label: _fms.labelInside ? null : widget.label,
+                    child: TextField(
+                      cursorColor: c.onSurface,
+                      controller: _text,
+                      focusNode: _focus,
+                      keyboardType: widget.keyboardType,
+                      style: TextStyle(
+                        color: c.onSurface,
+                        fontSize: _fms.text,
+                        fontWeight: _fms.by(_fms.semi, FontWeight.w400),
                       ),
-                      filled: true,
-                      fillColor: c.surfaceContainerHighest,
-                      border: InputBorder.none,
-                      contentPadding: const EdgeInsets.fromLTRB(17, 10, 8, 10),
-                      suffixIcon: AnimatedScale(
-                        scale: valid ? 1 : 0,
-                        duration: const Duration(milliseconds: 300),
-                        curve: Curves.easeOutBack,
-                        child: const Icon(Icons.check_rounded, color: _success),
+                      onChanged: (String value) {
+                        setState(() {
+                          if (_check() == null) _error = null;
+                        });
+                        widget.onChanged?.call(value);
+                      },
+                      decoration: InputDecoration(
+                        labelText: _fms.labelInside ? widget.label : null,
+                        labelStyle: TextStyle(
+                          color: c.onSurfaceVariant,
+                          fontWeight: FontWeight.w400,
+                        ),
+                        filled: true,
+                        fillColor: _fms.field(c),
+                        isDense: !_fms.labelInside,
+                        border: edge,
+                        enabledBorder: edge,
+                        focusedBorder: edge,
+                        contentPadding: _fms.labelInside
+                            ? EdgeInsets.fromLTRB(_fms.fieldPad, 10, 8, 10)
+                            : EdgeInsets.symmetric(
+                                horizontal: _fms.fieldPad,
+                                vertical:
+                                    (_fms.fieldHeight - _fms.text * 1.5) / 2,
+                              ),
+                        suffixIcon: AnimatedScale(
+                          scale: valid ? 1 : 0,
+                          duration: _fms.time(300),
+                          curve: Curves.easeOutBack,
+                          child: const Icon(
+                            Icons.check_rounded,
+                            color: _success,
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    height: 3,
-                    child: AnimatedFractionallySizedBox(
-                      duration: const Duration(milliseconds: 350),
-                      curve: Curves.easeOut,
-                      alignment: Alignment(_origin * 2 - 1, 0),
-                      widthFactor: active ? 1 : 0,
-                      heightFactor: 1,
-                      child: ColoredBox(
-                        color: _error == null ? c.onSurface : c.error,
+                  if (!_fms.outlined)
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      height: 3,
+                      child: AnimatedFractionallySizedBox(
+                        duration: _fms.time(350),
+                        curve: Curves.easeOut,
+                        alignment: Alignment(_origin * 2 - 1, 0),
+                        widthFactor: active ? 1 : 0,
+                        heightFactor: 1,
+                        child: ColoredBox(
+                          color: _error == null ? c.onSurface : c.error,
+                        ),
                       ),
                     ),
-                  ),
                 ],
               ),
             ),
@@ -156,11 +201,16 @@ class _FmsTextFieldState extends State<FmsTextField>
             Semantics(
               liveRegion: _error != null,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(17, 6, 17, 0),
+                padding: EdgeInsets.fromLTRB(
+                  _fms.by(_fms.fieldPad, 0),
+                  6,
+                  _fms.by(_fms.fieldPad, 0),
+                  0,
+                ),
                 child: Text(
                   note,
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: _fms.font(14),
                     color: _error == null ? c.onSurfaceVariant : c.error,
                   ),
                 ),

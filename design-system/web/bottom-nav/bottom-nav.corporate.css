@@ -1,0 +1,8 @@
+/* names */
+.fms-nav {
+  --rx: var(--fms-box-radius, calc(var(--fms-radius, 6px) * 1.5));
+  --semi: var(--fms-semi, 500);
+}
+.fms-nav { padding: 4px; border-radius: var(--rx); box-shadow: 0 0 0 var(--line-w) var(--line); }
+.fms-nav a { height: var(--btn-h); border-radius: var(--r); font-size: calc(var(--text) - 2px); font-weight: var(--semi); }
+.fms-nav svg { width: 20px; }

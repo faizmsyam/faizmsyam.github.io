@@ -1,0 +1,9 @@
+.fms-cascade { gap: 6px; }
+.fms-cascade > span:first-child { font-size: calc(var(--text) - 1px); font-weight: var(--semi); }
+.fms-cascade-open b { font-weight: 400; }
+.fms-cascade svg { width: 18px; stroke-width: 1.9; }
+.fms-cascade-path button { font-weight: var(--semi); }
+.fms-cascade-path i { height: 2px; background: var(--tone); }
+.fms-cascade-view li button { font-weight: 400; }
+.fms-cascade-view li [aria-pressed="true"] { font-weight: var(--semi); }
+.fms-cascade-view li svg { width: 15px; }

@@ -1,21 +1,26 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+
+import 'fms_theme.dart';
+
 import 'package:flutter/services.dart';
 
 /// Shows a code with a button that copies it and confirms in place.
 class FmsCopyField extends StatefulWidget {
-  const FmsCopyField({super.key, required this.text, this.radius = 14});
+  const FmsCopyField({super.key, required this.text, this.radius});
 
   final String text;
-  final double radius;
+  final double? radius;
 
   @override
   State<FmsCopyField> createState() => _FmsCopyFieldState();
 }
 
 class _FmsCopyFieldState extends State<FmsCopyField> {
-  static const Curve _spring = Cubic(0.34, 1.55, 0.64, 1);
+  FmsTokens get _fms => FmsTokens.of(context);
+  double get _radius => widget.radius ?? _fms.buttonRadius;
+
   static const Color _success = Color(0xFF16794A);
 
   Timer? _timer;
@@ -51,8 +56,8 @@ class _FmsCopyFieldState extends State<FmsCopyField> {
         padding: const EdgeInsets.fromLTRB(20, 7, 7, 7),
         decoration: BoxDecoration(
           color: c.surface,
-          borderRadius: BorderRadius.circular(widget.radius + 7),
-          border: Border.all(color: c.outlineVariant, width: 2),
+          borderRadius: BorderRadius.circular(_radius + 7),
+          border: Border.all(color: c.outlineVariant, width: _fms.line),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -64,8 +69,8 @@ class _FmsCopyFieldState extends State<FmsCopyField> {
                 style: TextStyle(
                   color: c.onSurface,
                   fontFamily: 'monospace',
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
+                  fontSize: _fms.text,
+                  fontWeight: _fms.semi,
                 ),
               ),
             ),
@@ -74,25 +79,25 @@ class _FmsCopyFieldState extends State<FmsCopyField> {
               button: true,
               liveRegion: true,
               child: AnimatedContainer(
-                duration: const Duration(milliseconds: 250),
+                duration: _fms.time(250),
                 clipBehavior: Clip.antiAlias,
                 decoration: BoxDecoration(
                   color: _done ? _success : c.primary,
-                  borderRadius: BorderRadius.circular(widget.radius),
+                  borderRadius: BorderRadius.circular(_radius),
                 ),
                 child: Material(
                   type: MaterialType.transparency,
                   child: InkWell(
                     onTap: _copy,
                     child: SizedBox(
-                      height: 48,
+                      height: _fms.buttonHeight - _fms.by(0, 6),
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(14, 0, 18, 0),
                         child: Row(
                           children: [
                             AnimatedSwitcher(
-                              duration: const Duration(milliseconds: 320),
-                              switchInCurve: _spring,
+                              duration: _fms.time(320),
+                              switchInCurve: _fms.spring,
                               transitionBuilder: (
                                 Widget child,
                                 Animation<double> a,
@@ -111,8 +116,8 @@ class _FmsCopyFieldState extends State<FmsCopyField> {
                               _done ? 'Tersalin' : 'Salin',
                               style: TextStyle(
                                 color: ink,
-                                fontSize: 15,
-                                fontWeight: FontWeight.w700,
+                                fontSize: _fms.font(15),
+                                fontWeight: _fms.bold,
                               ),
                             ),
                           ],

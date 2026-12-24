@@ -1,6 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+
+import 'fms_theme.dart';
+
 import 'package:flutter/services.dart';
 
 /// Pull to refresh. The list slides down and uncovers a turning arrow.
@@ -9,14 +12,14 @@ class FmsPullRefresh extends StatefulWidget {
     super.key,
     required this.onRefresh,
     required this.child,
-    this.radius = 14,
+    this.radius,
   });
 
   final Future<void> Function() onRefresh;
 
   /// A vertical scroll view, for example a ListView.
   final Widget child;
-  final double radius;
+  final double? radius;
 
   @override
   State<FmsPullRefresh> createState() => _FmsPullRefreshState();
@@ -24,6 +27,9 @@ class FmsPullRefresh extends StatefulWidget {
 
 class _FmsPullRefreshState extends State<FmsPullRefresh>
     with TickerProviderStateMixin {
+  FmsTokens get _fms => FmsTokens.of(context);
+  double get _radius => widget.radius ?? _fms.radius;
+
   static const double _trigger = 74;
 
   late final AnimationController _back = AnimationController(
@@ -103,7 +109,7 @@ class _FmsPullRefreshState extends State<FmsPullRefresh>
     final double ready = (offset / _trigger).clamp(0.0, 1.0);
 
     return ClipRRect(
-      borderRadius: BorderRadius.circular(widget.radius + 6),
+      borderRadius: BorderRadius.circular(_radius + 6),
       child: ColoredBox(
         // Plain while closed, so no color shows through the corners.
         color: offset > 0 ? c.primary : c.surface,
@@ -135,7 +141,7 @@ class _FmsPullRefreshState extends State<FmsPullRefresh>
               offset: Offset(0, offset),
               child: Material(
                 color: c.surface,
-                borderRadius: BorderRadius.circular(widget.radius + 6),
+                borderRadius: BorderRadius.circular(_radius + 6),
                 clipBehavior: Clip.antiAlias,
                 child: NotificationListener<ScrollNotification>(
                   onNotification: _onScroll,

@@ -1,0 +1,10 @@
+/* names */
+.fms-editor {
+  --semi: var(--fms-semi, 500);
+  --subtle: var(--fms-subtle, #f5f6f8);
+}
+.fms-editor { gap: 6px; }
+.fms-editor > label { font-size: calc(var(--text) - 1px); font-weight: var(--semi); }
+.fms-editor-bar { padding: 4px; }
+.fms-editor svg { width: 17px; stroke-width: 1.9; }
+.fms-editor-bar button:hover { background: var(--subtle); }

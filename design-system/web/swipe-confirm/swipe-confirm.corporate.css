@@ -1,0 +1,3 @@
+.fms-swipe { --size: calc(var(--btn-h) + 8px); border-radius: calc(var(--r) + 4px); }
+.fms-swipe-thumb { left: 4px; top: 4px; width: calc(var(--size) - 8px); height: calc(var(--size) - 8px); }
+.fms-swipe svg { width: 20px; stroke-width: 2; }

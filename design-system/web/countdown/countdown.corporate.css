@@ -1,0 +1,8 @@
+/* names */
+.fms-flip {
+  --subtle: var(--fms-subtle, #f5f6f8);
+}
+.fms-flip { --h: 58px; gap: 8px; }
+.fms-flip p { width: 62px; margin-bottom: 6px; }
+.fms-flip small { font-size: calc(var(--text) - 2px); font-weight: 400; color: var(--muted); }
+.fms-flip i { background: var(--subtle); color: var(--ink); font-size: 32px; font-weight: 600; letter-spacing: -.02em; }

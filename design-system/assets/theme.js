@@ -1,4 +1,4 @@
-/*! FMS Design System v1.0.0 | MIT License | (c) 2026 FMS Projects */
+/*! FMS Design System | MIT License | (c) 2026 FMS Projects */
 /* Theme engine: turns one brand color + radius + spring into tokens for Web, Tailwind, Flutter and JSON. */
 (function (global) {
   'use strict';
@@ -74,12 +74,88 @@
     { id: 'jambu', name: 'Jambu', brand: '#d3245c', bright: '#ff86a5', deep: '#43081e' },
     { id: 'manggis', name: 'Manggis', brand: '#9b1f8c', bright: '#ef93dd', deep: '#380833' },
     { id: 'nila', name: 'Nila', brand: '#3f3fd4', bright: '#a5b0ff', deep: '#14124a' },
+    { id: 'laut', name: 'Laut', brand: '#1b4b91', bright: '#8bb8f5', deep: '#0b2145' },
     { id: 'banda', name: 'Banda', brand: '#00718f', bright: '#4fd0f2', deep: '#032a38' },
     { id: 'pandan', name: 'Pandan', brand: '#1f7a37', bright: '#8fdf6a', deep: '#0c2f14' },
     { id: 'kunyit', name: 'Kunyit', brand: '#ffb800', bright: '#ffc527', deep: '#2f1c00' },
   ];
 
-  const DEFAULTS = { palette: 'kunyit', brand: null, radius: 14, bounce: 0.4, duration: 450 };
+  /* ---------- two styles, one set of settings ---------- */
+  const STYLES = {
+    global: {
+      palette: 'kunyit', brand: null,
+      radius: 14, buttonRadius: null, fieldRadius: null, boxRadius: null, smallRadius: null,
+      buttonHeight: 48, buttonPad: 22,
+      fieldHeight: 56, fieldPad: 17, field: 'filled', label: 'inside',
+      boxPad: 18, line: 2, shadow: 100,
+      cellHeight: 50, cellPad: 16,
+      control: 28, chipHeight: 44,
+      text: 16, gap: 10,
+      motion: 'full', bounce: 0.4, duration: 450,
+    },
+    corporate: {
+      palette: 'laut', brand: null,
+      radius: 6, buttonRadius: null, fieldRadius: null, boxRadius: null, smallRadius: null,
+      buttonHeight: 40, buttonPad: 16,
+      fieldHeight: 40, fieldPad: 12, field: 'outlined', label: 'top',
+      boxPad: 16, line: 1, shadow: 60,
+      cellHeight: 40, cellPad: 12,
+      control: 18, chipHeight: 32,
+      text: 15, gap: 8,
+      motion: 'calm', bounce: 0.4, duration: 450,
+    },
+  };
+  const DEFAULTS = STYLES.global;
+
+  /* What each style adds that is not a setting: font weights, and which color marks a selected item or a focused field. */
+  const TRAITS = {
+    global: { heavy: 800, bold: 700, semi: 600, ring: 3, pick: ['brand', 'on-brand'], focus: 'ink', tint: 1 },
+    corporate: { heavy: 600, bold: 600, semi: 500, ring: 2, pick: ['brand-soft', 'brand-text'], focus: 'brand-text', tint: 0.4 },
+  };
+
+  /* Every setting with its limits. `css` is the custom property, `from` fills a value that is left empty. */
+  const SETTINGS = [
+    { key: 'buttonHeight', css: 'button-h', group: 'button', name: 'Tinggi', min: 28, max: 64 },
+    { key: 'buttonPad', css: 'button-pad', group: 'button', name: 'Padding', min: 6, max: 48 },
+    { key: 'buttonRadius', css: 'button-radius', group: 'button', name: 'Rounded', min: 0, max: 32, from: s => s.radius },
+    { key: 'fieldHeight', css: 'field-h', group: 'field', name: 'Tinggi', min: 30, max: 72 },
+    { key: 'fieldPad', css: 'field-pad', group: 'field', name: 'Padding', min: 6, max: 32 },
+    { key: 'fieldRadius', css: 'field-radius', group: 'field', name: 'Rounded', min: 0, max: 36, from: s => s.radius },
+    { key: 'boxPad', css: 'box-pad', group: 'box', name: 'Padding', min: 8, max: 40 },
+    { key: 'boxRadius', css: 'box-radius', group: 'box', name: 'Rounded', min: 0, max: 44, from: s => Math.round(s.radius * 1.5) },
+    { key: 'cellHeight', css: 'cell-h', group: 'cell', name: 'Tinggi baris', min: 28, max: 72 },
+    { key: 'cellPad', css: 'cell-pad', group: 'cell', name: 'Padding', min: 4, max: 32 },
+    { key: 'control', css: 'check', group: 'small', name: 'Ukuran checkbox', min: 16, max: 36 },
+    { key: 'chipHeight', css: 'chip-h', group: 'small', name: 'Tinggi chip', min: 24, max: 52 },
+    { key: 'smallRadius', css: 'small-radius', group: 'small', name: 'Rounded', min: 0, max: 18, from: s => Math.round(s.radius * 0.6) },
+    { key: 'text', css: 'text', group: 'base', name: 'Ukuran huruf', min: 13, max: 20 },
+    { key: 'gap', css: 'gap', group: 'base', name: 'Jarak', min: 4, max: 24 },
+    { key: 'line', css: 'line-w', group: 'base', name: 'Tebal garis', min: 0, max: 4 },
+    { key: 'radius', css: 'radius', group: 'base', name: 'Rounded dasar', min: 0, max: 28 },
+  ];
+  const CHOICES = { field: ['filled', 'outlined'], label: ['inside', 'top'], motion: ['full', 'calm'] };
+
+  /* Compact, normal and roomy are only shortcuts: they write the settings above. */
+  const DENSITY = { compact: 0.86, normal: 1, roomy: 1.14 };
+  function density(style, id) {
+    const sized = ['buttonHeight', 'buttonPad', 'fieldHeight', 'fieldPad', 'boxPad', 'cellHeight', 'cellPad', 'chipHeight', 'gap'];
+    return Object.fromEntries(sized.map(key => [key, Math.round((STYLES[style][key] * DENSITY[id]) / 2) * 2 || 1]).map(([key, v]) => [key, id === 'normal' ? STYLES[style][key] : v]));
+  }
+
+  /* Keeps only known settings, inside their limits. Anything else falls back to the style. */
+  function clean(input, style = 'global') {
+    input ??= {};
+    const out = {};
+    for (const { key, min, max, from } of SETTINGS) {
+      if (Number.isFinite(input[key])) out[key] = clamp(input[key], min, max);
+      else if (from && input[key] === null) out[key] = null;
+    }
+    for (const [key, list] of Object.entries(CHOICES)) if (list.includes(input[key])) out[key] = input[key];
+    for (const [key, min, max] of [['shadow', 0, 200], ['bounce', 0, 0.7], ['duration', 200, 900]]) if (Number.isFinite(input[key])) out[key] = clamp(input[key], min, max);
+    if (PALETTES.some(p => p.id === input.palette)) out.palette = input.palette;
+    if (input.brand && parseHex(input.brand)) out.brand = toHex(parseHex(input.brand));
+    return { ...STYLES[style], ...out };
+  }
 
   /* Lightness where a hue looks most vivid: yellow peaks high, blue peaks low. */
   const vividLightness = h => 0.74 + 0.1 * Math.cos(((h - 95) * Math.PI) / 180);
@@ -156,12 +232,29 @@
     };
   }
 
+  /* Value of cubic-bezier(x1, y1, x2, y2) at time x. */
+  function bezier(x1, y1, x2, y2) {
+    const axis = (a, b, t) => 3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3;
+    return x => {
+      let [lo, hi] = [0, 1];
+      for (let i = 0; i < 30; i++) {
+        const mid = (lo + hi) / 2;
+        if (axis(x1, x2, mid) < x) lo = mid;
+        else hi = mid;
+      }
+      return axis(y1, y2, hi);
+    };
+  }
+
   /* ---------- tokens ---------- */
-  function build(state) {
-    const s = { ...DEFAULTS, ...state };
+  const CALM = [0.2, 0, 0, 1];
+  function build(state = {}) {
+    const style = STYLES[state.style] ? state.style : 'global';
+    const s = { ...STYLES[style], ...state, style };
+    const trait = TRAITS[style];
     const p = resolveBrand(s);
     const { c, h } = hexToLch(p.brand);
-    const tint = Math.min(c, 0.2) / 0.2;
+    const tint = (Math.min(c, 0.2) / 0.2) * trait.tint;
     const steps = ramp(p.brand);
     const step = n => steps.find(x => x.step === n).hex;
     const on = bg => (contrast('#ffffff', bg) >= 4.5 ? '#ffffff' : p.deep);
@@ -177,6 +270,7 @@
       surface: '#ffffff',
       subtle: neutral(0.974, 0.01),
       line: neutral(0.9, 0.018),
+      edge: neutral(0.62, 0.03),
       success: '#16794a',
       warning: '#9a5700',
       danger: '#c8232c',
@@ -184,13 +278,14 @@
     const dark = {
       brand: p.bright,
       'on-brand': p.deep,
-      'brand-soft': neutral(0.335, 0.075),
+      'brand-soft': lchToHex(0.335, 0.075 * (Math.min(c, 0.2) / 0.2), h),
       'brand-text': readable(p.bright, neutral(0.335, 0.075), 4.8, 1),
       ink: neutral(0.965, 0.012),
       muted: neutral(0.76, 0.028),
       surface: neutral(0.215, 0.03),
       subtle: neutral(0.265, 0.036),
       line: neutral(0.37, 0.04),
+      edge: neutral(0.6, 0.04),
       success: '#5fd697',
       warning: '#ffc65c',
       danger: '#ff8f87',
@@ -205,16 +300,68 @@
       ink: p.deep,
       muted: readable(p.deep, p.bright, 4.6, 0),
       line: lchToHex(hexToLch(p.bright).l - 0.12, hexToLch(p.bright).c * 0.8, h),
+      edge: p.deep,
     };
+    /* Calm keeps every change visible but short, and turns the decoration off. */
     const motion = spring(s.bounce, s.duration);
-    return { state: s, palette: p, ramp: steps, light, dark, bright, motion, radius: s.radius, font: '"Plus Jakarta Sans", system-ui, sans-serif' };
+    motion.curve = [0.34, motion.overshoot, 0.64, 1];
+    if (s.motion === 'calm') {
+      const settle = Math.round(s.duration * 0.4);
+      const ease = bezier(...CALM);
+      Object.assign(motion, { settle, css: 'cubic-bezier(.2, 0, 0, 1)', curve: CALM, at: t => ease(clamp(t / (settle / 1000), 0, 1)) });
+    }
+    return { state: s, style, trait, palette: p, ramp: steps, light, dark, bright, motion, radius: s.radius, font: '"Plus Jakarta Sans", system-ui, sans-serif', size: sizes(s, trait, motion), links: links(s, trait) };
+  }
+
+  const px = v => `${+v.toFixed(2)}px`;
+  const shade = v => (v ? `0 ${Math.round(0.18 * v)}px ${Math.round(0.4 * v)}px rgb(0 0 0 / ${Math.round(16 * Math.min(1, 0.4 + v / 160))}%)` : '0 0 #0000');
+
+  /* Sizes and motion. A radius that follows the base stays out, so --fms-radius alone still moves everything. */
+  function sizes(s, trait, motion) {
+    const out = {};
+    for (const { key, css } of SETTINGS) if (s[key] !== null) out[css] = px(s[key]);
+    return {
+      ...out,
+      heavy: trait.heavy,
+      bold: trait.bold,
+      semi: trait.semi,
+      ring: px(trait.ring),
+      shadow: shade(s.shadow),
+      label: s.label === 'inside' ? 'absolute' : 'static',
+      inside: s.label === 'inside' ? 1 : 0,
+      motion: s.motion === 'full' ? 1 : 0,
+      dur: `${motion.settle}ms`,
+      spring: motion.css,
+    };
+  }
+
+  /* Tokens that point at another color, so they follow light and dark by themselves. */
+  function links(s, trait) {
+    return {
+      field: s.field === 'outlined' ? 'surface' : 'subtle',
+      'field-line': s.field === 'outlined' ? 'edge' : null,
+      focus: trait.focus,
+      pick: trait.pick[0],
+      'on-pick': trait.pick[1],
+    };
   }
 
   /* ---------- exports ---------- */
-  const HEAD = '/*! FMS Design System v1.0.0 | MIT License | (c) 2026 FMS Projects */';
-  const DART_HEAD = '// FMS Design System v1.0.0 | MIT License | (c) 2026 FMS Projects';
+  const VERSION = '2.0.0-beta.2';
+  const NOTICE = `FMS Design System v${VERSION} | MIT License | (c) 2026 FMS Projects`;
+  const HEAD = `/*! ${NOTICE} */`;
+  const DART_HEAD = `// ${NOTICE}`;
   const dart = hex => `Color(0xFF${hex.slice(1).toUpperCase()})`;
   const declare = (set, pad) => Object.entries(set).map(([k, v]) => `${pad}--fms-${k}: ${v};`).join('\n');
+  const linked = t => Object.fromEntries(Object.entries(t.links).map(([k, v]) => [k, v ? `var(--fms-${v})` : 'transparent']));
+
+  /* A compact style still needs targets a finger can hit, and 16px stops iPhones from zooming into a field. */
+  const touch = t => {
+    const s = t.state;
+    const up = { text: Math.max(s.text, 16), 'button-h': Math.max(s.buttonHeight, 44), 'field-h': Math.max(s.fieldHeight, 44), 'cell-h': Math.max(s.cellHeight, 46), 'chip-h': Math.max(s.chipHeight, 38), check: Math.max(s.control, 22) };
+    const changed = Object.entries(up).filter(([k, v]) => t.size[k] !== px(v)).map(([k, v]) => [k, px(v)]);
+    return changed.length ? `\n@media (pointer: coarse) {\n  :root {\n${declare(Object.fromEntries(changed), '    ')}\n  }\n}\n` : '';
+  };
 
   function toCss(t) {
     return `${HEAD}
@@ -223,9 +370,8 @@
 :root {
   color-scheme: light;
 ${declare(t.light, '  ')}
-  --fms-radius: ${t.radius}px;
-  --fms-dur: ${t.motion.settle}ms;
-  --fms-spring: ${t.motion.css};
+${declare(linked(t), '  ')}
+${declare(t.size, '  ')}
   --fms-font: ${t.font};
 }
 
@@ -240,11 +386,12 @@ ${declare(t.dark, '  ')}
 ${declare(t.dark, '    ')}
   }
 }
-
+${touch(t)}
 body {
   background: var(--fms-surface);
   color: var(--fms-ink);
   font-family: var(--fms-font);
+  font-size: var(--fms-text);
 }
 `;
   }
@@ -255,11 +402,15 @@ body {
 @theme inline {
 ${Object.keys(t.light).map(k => `  --color-${k}: var(--fms-${k});`).join('\n')}
   --radius-fms: var(--fms-radius);
+  --spacing-button: var(--fms-button-pad);
+  --spacing-field: var(--fms-field-pad);
+  --spacing-box: var(--fms-box-pad);
+  --spacing-gap: var(--fms-gap);
   --ease-spring: var(--fms-spring);
   --font-sans: var(--fms-font);
 }
 
-/* Contoh: class="bg-brand text-on-brand rounded-fms duration-500 ease-spring" */
+/* Contoh: class="bg-brand text-on-brand rounded-fms px-button ease-spring" */
 `;
   }
 
@@ -284,33 +435,283 @@ ${Object.keys(t.light).map(k => `  --color-${k}: var(--fms-${k});`).join('\n')}
     return `ColorScheme(\n${Object.entries(rows).map(([k, v]) => `${pad}  ${k}: ${v},`).join('\n')}\n${pad})`;
   }
 
-  function toFlutter(t) {
+  /* Numbers a Flutter widget can read, in the order they are written. null follows the base radius. */
+  const dartNumber = v => (Number.isInteger(v) ? `${v}` : `${v}`);
+  function dartTokens(t) {
+    const s = t.state;
+    const cubic = c => `Cubic(${c.map(v => (Number.isInteger(v) ? v : +v.toFixed(2))).join(', ')})`;
+    return {
+      style: `FmsStyle.${t.style}`,
+      radius: dartNumber(s.radius),
+      ...Object.fromEntries(['buttonRadius', 'fieldRadius', 'boxRadius', 'smallRadius'].filter(k => s[k] !== null).map(k => [k, dartNumber(s[k])])),
+      buttonHeight: s.buttonHeight,
+      buttonPad: s.buttonPad,
+      fieldHeight: s.fieldHeight,
+      fieldPad: s.fieldPad,
+      outlined: s.field === 'outlined',
+      labelInside: s.label === 'inside',
+      boxPad: s.boxPad,
+      line: s.line,
+      shadow: s.shadow / 100,
+      cellHeight: s.cellHeight,
+      cellPad: s.cellPad,
+      control: s.control,
+      chipHeight: s.chipHeight,
+      text: s.text,
+      gap: s.gap,
+      lively: s.motion === 'full',
+      duration: `Duration(milliseconds: ${s.motion === 'full' ? s.duration : Math.round(s.duration * 0.4)})`,
+      spring: cubic(t.motion.curve),
+      heavy: `FontWeight.w${t.trait.heavy}`,
+      bold: `FontWeight.w${t.trait.bold}`,
+      semi: `FontWeight.w${t.trait.semi}`,
+      edgeLight: dart(t.light.edge),
+      edgeDark: dart(t.dark.edge),
+      english: false,
+    };
+  }
+
+  function toFlutter(t, corporate) {
+    const plain = corporate ?? (t.style === 'corporate' ? t : build({ style: 'corporate' }));
+    const main = t.style === 'global' ? t : build({ style: 'global' });
+    const a = dartTokens(main);
+    const b = dartTokens(plain);
+    const kind = v => (v.startsWith('FmsStyle') ? 'FmsStyle' : v.startsWith('Duration') ? 'Duration' : v.startsWith('Cubic') ? 'Curve' : v.startsWith('FontWeight') ? 'FontWeight' : v.startsWith('Color') ? 'Color' : /^(true|false)$/.test(v) ? 'bool' : 'double');
+    const corner = ['buttonRadius', 'fieldRadius', 'boxRadius', 'smallRadius'];
+    const plainKeys = Object.keys(a).filter(k => !corner.includes(k));
+    const note = {
+      style: 'Global atau Corporate.',
+      radius: 'Sudut dasar. Sudut tombol, kolom, kotak, dan chip mengikutinya kalau tidak diisi.',
+      buttonHeight: 'Tinggi dan padding tombol.',
+      fieldHeight: 'Tinggi dan padding kolom isian.',
+      outlined: 'Kolom isian bergaris, bukan terisi warna.',
+      labelInside: 'Label di dalam kolom, bukan di atasnya.',
+      boxPad: 'Padding kartu dan dialog.',
+      line: 'Tebal garis.',
+      shadow: 'Kekuatan bayangan, 0 sampai 2.',
+      cellHeight: 'Tinggi baris tabel dan daftar.',
+      control: 'Ukuran checkbox dan radio.',
+      text: 'Ukuran huruf dasar.',
+      lively: 'Gerak penuh dengan pantulan dan hiasan. false berarti singkat dan tenang.',
+      heavy: 'Tebal huruf judul, tombol, dan label.',
+      edgeLight: 'Garis kolom isian di mode terang dan gelap.',
+      english: 'Teks bawaan, nama bulan, dan format angka dalam bahasa Inggris.',
+    };
+    const literal = v => (/^[A-Z]\w+\(/.test(v) ? `const ${v}` : v);
+    const args = set => Object.entries(set).map(([k, v]) => `${k}: ${literal(v)}`);
     return `${DART_HEAD}
+import 'dart:math' as math;
+import 'dart:ui' show lerpDouble;
+
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+/// Dua gaya: Global yang penuh warna dan bergerak lincah, Corporate yang bersih dan padat.
+enum FmsStyle { global, corporate }
+
+/// Ukuran, sudut, garis, dan gerak yang dipakai semua widget FMS.
+///
+/// Seluruh aplikasi: \`FmsTheme.light(tokens: const FmsTokens(buttonPad: 28))\`.
+/// Satu bagian: bungkus dengan \`FmsScope(tokens: ..., child: ...)\`.
+@immutable
+class FmsTokens extends ThemeExtension<FmsTokens> {
+  const FmsTokens({
+${plainKeys.map(k => `    this.${k} = ${literal(a[k])},`).join('\n')}
+${corner.map(k => `    double? ${k}${a[k] ? ` = ${a[k]}` : ''},`).join('\n')}
+  }) : ${corner.map(k => `_${k} = ${k}`).join(',\n       ')};
+
+  /// Gaya Corporate. Ubah sebagian nilainya lewat \`.copyWith()\`.
+  const FmsTokens.corporate()
+    : this(
+        ${args(b).join(',\n        ')},
+      );
+
+  /// Token yang berlaku di [context]. Tanpa tema FMS, nilainya gaya Global.
+  static FmsTokens of(BuildContext context) =>
+      Theme.of(context).extension<FmsTokens>() ?? const FmsTokens();
+
+${plainKeys.map(k => `${note[k] ? `  /// ${note[k]}\n` : ''}  final ${kind(String(a[k]))} ${k};`).join('\n')}
+${corner.map(k => `  final double? _${k};`).join('\n')}
+
+  double get buttonRadius => _buttonRadius ?? radius;
+  double get fieldRadius => _fieldRadius ?? radius;
+  double get boxRadius => _boxRadius ?? radius * 1.5;
+  double get smallRadius => _smallRadius ?? radius * 0.6;
+
+  bool get corporate => style == FmsStyle.corporate;
+
+  /// Teks bawaan widget dalam bahasa yang dipilih.
+  String say(String indonesia, String english) =>
+      this.english ? english : indonesia;
+
+  /// Angka dengan pemisah ribuan: 1.250,5 atau 1,250.5.
+  String number(num value, {int decimals = 0}) {
+    final List<String> parts = value.abs().toStringAsFixed(decimals).split('.');
+    final String whole = parts.first.replaceAllMapped(
+      RegExp(r'\\B(?=(\\d{3})+(?!\\d))'),
+      (_) => english ? ',' : '.',
+    );
+    final String rest = parts.length > 1
+        ? parts.last.replaceFirst(RegExp(r'0+$'), '')
+        : '';
+    return '\${value < 0 ? '-' : ''}$whole'
+        '\${rest.isEmpty ? '' : (english ? '.' : ',')}$rest';
+  }
+
+  /// Nilai yang berbeda antara dua gaya, tapi bukan setelan.
+  T by<T>(T global, T corporate) => this.corporate ? corporate : global;
+
+  /// Ukuran huruf [size] di gaya Global. Judul besar mengecil di Corporate.
+  double font(double size) {
+    final double more = size - 16;
+    return text + (corporate && more > 0 ? more * 0.4 : more);
+  }
+
+  /// Lama gerak: [ms] saat penuh, sekitar setengahnya saat tenang.
+  Duration time(int ms) =>
+      Duration(milliseconds: lively ? ms : (ms * 0.45).round());
+
+  /// Skala saat ditekan. Gerak tenang tidak mengecil.
+  double press(double scale) => lively ? scale : 1;
+
+  Color edge(ColorScheme c) =>
+      c.brightness == Brightness.dark ? edgeDark : edgeLight;
+
+  /// Latar dan teks pilihan yang aktif: penuh di Global, lembut di Corporate.
+  Color pick(ColorScheme c) => by(c.primary, c.primaryContainer);
+  Color onPick(ColorScheme c) => by(c.onPrimary, c.onPrimaryContainer);
+
+  /// Latar kolom isian.
+  Color field(ColorScheme c) => outlined ? c.surface : c.surfaceContainerHighest;
+
+  /// Garis kolom isian: samar saat diam, tegas saat [active] atau [error].
+  BorderSide fieldSide(
+    ColorScheme c, {
+    bool active = false,
+    bool error = false,
+  }) {
+    if (error) return BorderSide(color: c.error, width: 2);
+    if (active) return BorderSide(color: by(c.onSurface, c.primary), width: 2);
+    return outlined ? BorderSide(color: edge(c), width: line) : BorderSide.none;
+  }
+
+  /// Ukuran yang cukup untuk jari. Dipakai otomatis di Android dan iOS.
+  FmsTokens touch() => copyWith(
+    text: math.max(text, 16),
+    buttonHeight: math.max(buttonHeight, 44),
+    fieldHeight: math.max(fieldHeight, 44),
+    cellHeight: math.max(cellHeight, 46),
+    chipHeight: math.max(chipHeight, 38),
+    control: math.max(control, 22),
+  );
+
+  /// Bayangan kotak yang melayang, misalnya menu dan dialog.
+  List<BoxShadow> lift([double level = 1]) => shadow == 0
+      ? const <BoxShadow>[]
+      : <BoxShadow>[
+          BoxShadow(
+            color: Color.fromRGBO(0, 0, 0, 0.16 * (0.4 + shadow * 0.6).clamp(0, 1)),
+            blurRadius: 40 * shadow * level,
+            offset: Offset(0, 18 * shadow * level),
+          ),
+        ];
+
+  @override
+  FmsTokens copyWith({
+${plainKeys.map(k => `    ${kind(String(a[k]))}? ${k},`).join('\n')}
+${corner.map(k => `    double? ${k},`).join('\n')}
+  }) => FmsTokens(
+${plainKeys.map(k => `    ${k}: ${k} ?? this.${k},`).join('\n')}
+${corner.map(k => `    ${k}: ${k} ?? _${k},`).join('\n')}
+  );
+
+  @override
+  FmsTokens lerp(FmsTokens? other, double t) {
+    if (other == null) return this;
+    return (t < 0.5 ? this : other).copyWith(
+      radius: lerpDouble(radius, other.radius, t),
+      text: lerpDouble(text, other.text, t),
+    );
+  }
+}
+
+/// Memakai token lain untuk satu bagian layar saja.
+class FmsScope extends StatelessWidget {
+  const FmsScope({super.key, required this.tokens, required this.child});
+
+  final FmsTokens tokens;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final List<ThemeExtension<dynamic>> all = theme.extensions.values.toList()
+      ..removeWhere((ThemeExtension<dynamic> x) => x is FmsTokens)
+      ..add(tokens);
+    return Theme(data: theme.copyWith(extensions: all), child: child);
+  }
+}
 
 /// Tema FMS. Pakai di MaterialApp:
-/// \`MaterialApp(theme: FmsTheme.light(), darkTheme: FmsTheme.dark())\`
+/// \`MaterialApp(theme: FmsTheme.light(), darkTheme: FmsTheme.dark())\`, atau
+/// \`FmsTheme.corporate()\` dan \`FmsTheme.corporate(Brightness.dark)\`.
 abstract final class FmsTheme {
-  static const double radius = ${t.radius};
-  static const Duration duration = Duration(milliseconds: ${t.state.duration});
-  static const Curve spring = Cubic(0.34, ${t.motion.overshoot}, 0.64, 1);
-
   /// Daftarkan font-nya di pubspec.yaml. Tanpa itu Flutter memakai font bawaan.
   static const String fontFamily = 'Plus Jakarta Sans';
 
-  static const Color success = ${dart(t.light.success)};
-  static const Color warning = ${dart(t.light.warning)};
+  static const Color success = ${dart(main.light.success)};
+  static const Color warning = ${dart(main.light.warning)};
 
-  static const ColorScheme lightScheme = ${toScheme(t.light, 'light')};
+  static const ColorScheme lightScheme = ${toScheme(main.light, 'light')};
 
-  static const ColorScheme darkScheme = ${toScheme(t.dark, 'dark')};
+  static const ColorScheme darkScheme = ${toScheme(main.dark, 'dark')};
 
-  static ThemeData light() => _build(lightScheme);
-  static ThemeData dark() => _build(darkScheme);
+  static const ColorScheme corporateLight = ${toScheme(plain.light, 'light')};
 
-  static ThemeData _build(ColorScheme scheme) {
-    final RoundedRectangleBorder shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(radius),
+  static const ColorScheme corporateDark = ${toScheme(plain.dark, 'dark')};
+
+  /// [touch] kosong berarti mengikuti perangkat: Android dan iOS memakai target sentuh 44 px.
+  static ThemeData light({
+    FmsTokens tokens = const FmsTokens(),
+    bool? touch,
+  }) => _build(lightScheme, tokens, touch);
+
+  static ThemeData dark({FmsTokens tokens = const FmsTokens(), bool? touch}) =>
+      _build(darkScheme, tokens, touch);
+
+  static ThemeData corporate([
+    Brightness brightness = Brightness.light,
+    FmsTokens tokens = const FmsTokens.corporate(),
+    bool? touch,
+  ]) => _build(
+    brightness == Brightness.dark ? corporateDark : corporateLight,
+    tokens,
+    touch,
+  );
+
+  static bool get _onPhone =>
+      defaultTargetPlatform == TargetPlatform.android ||
+      defaultTargetPlatform == TargetPlatform.iOS;
+
+  static ThemeData _build(ColorScheme scheme, FmsTokens tokens, bool? touch) {
+    final FmsTokens t = touch ?? _onPhone ? tokens.touch() : tokens;
+    OutlinedBorder shape(double radius, [BorderSide side = BorderSide.none]) =>
+        RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(radius),
+          side: side,
+        );
+    final BorderSide line = BorderSide(
+      color: scheme.outlineVariant,
+      width: t.line,
+    );
+    OutlineInputBorder field(BorderSide side) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(t.fieldRadius),
+      borderSide: side,
+    );
+    final TextStyle label = TextStyle(
+      fontWeight: t.bold,
+      fontSize: t.text - 1,
     );
     return ThemeData(
       useMaterial3: true,
@@ -318,25 +719,42 @@ abstract final class FmsTheme {
       fontFamily: fontFamily,
       scaffoldBackgroundColor: scheme.surface,
       dividerColor: scheme.outlineVariant,
+      extensions: <ThemeExtension<dynamic>>[t],
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          minimumSize: const Size(64, 48),
-          shape: shape,
-          textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+          minimumSize: Size(64, t.buttonHeight),
+          padding: EdgeInsets.symmetric(horizontal: t.buttonPad),
+          shape: shape(t.buttonRadius),
+          textStyle: label,
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          minimumSize: Size(64, t.buttonHeight),
+          padding: EdgeInsets.symmetric(horizontal: t.buttonPad),
+          foregroundColor: scheme.onSurface,
+          shape: shape(t.buttonRadius),
+          side: line,
+          textStyle: label,
         ),
       ),
       cardTheme: CardThemeData(
         elevation: 0,
         color: scheme.surface,
-        shape: shape.copyWith(side: BorderSide(color: scheme.outlineVariant)),
+        shape: shape(t.boxRadius, line),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: scheme.surfaceContainerHighest,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(radius),
-          borderSide: BorderSide.none,
+        fillColor: t.field(scheme),
+        contentPadding: EdgeInsets.symmetric(
+          horizontal: t.fieldPad,
+          vertical: ((t.fieldHeight - t.text * 1.5) / 2).clamp(4, 40),
         ),
+        border: field(t.fieldSide(scheme)),
+        enabledBorder: field(t.fieldSide(scheme)),
+        focusedBorder: field(t.fieldSide(scheme, active: true)),
+        errorBorder: field(t.fieldSide(scheme, error: true)),
+        focusedErrorBorder: field(t.fieldSide(scheme, error: true)),
       ),
     );
   }
@@ -349,15 +767,18 @@ abstract final class FmsTheme {
     return (
       JSON.stringify(
         {
-          $description: 'FMS Design System v1.0.0 | MIT License | (c) 2026 FMS Projects',
+          $description: NOTICE,
+          style: { $type: 'string', $value: t.style },
           palette: Object.fromEntries(t.ramp.map(s => [s.step, { $type: 'color', $value: s.hex }])),
           light: color(t.light),
           dark: color(t.dark),
-          radius: { base: { $type: 'dimension', $value: `${t.radius}px` } },
+          size: Object.fromEntries(SETTINGS.map(x => [x.css, { $type: 'dimension', $value: px(t.state[x.key] ?? x.from(t.state)) }])),
+          weight: { heavy: { $type: 'fontWeight', $value: t.trait.heavy }, bold: { $type: 'fontWeight', $value: t.trait.bold }, semi: { $type: 'fontWeight', $value: t.trait.semi } },
           motion: {
+            style: { $type: 'string', $value: t.state.motion },
             duration: { $type: 'duration', $value: `${t.state.duration}ms` },
             bounce: { $type: 'number', $value: t.state.bounce },
-            curve: { $type: 'cubicBezier', $value: [0.34, t.motion.overshoot, 0.64, 1] },
+            curve: { $type: 'cubicBezier', $value: t.motion.curve },
           },
           font: { sans: { $type: 'fontFamily', $value: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'] } },
         },
@@ -369,16 +790,145 @@ abstract final class FmsTheme {
 
   /* ---------- bake the active theme into copied snippets ---------- */
   function bakeWeb(code, t) {
-    const values = { ...t.light, radius: `${t.radius}px`, dur: `${t.motion.settle}ms`, spring: t.motion.css, font: t.font };
-    return code.replace(/var\(--fms-([a-z-]+),\s*((?:[^()]|\([^()]*\))+)\)/g, (all, name) => (name in values ? `var(--fms-${name}, ${values[name]})` : all));
+    const values = { ...t.light, ...t.size, font: t.font };
+    for (const [k, v] of Object.entries(t.links)) values[k] = v ? `var(--fms-${v}, ${t.light[v]})` : 'transparent';
+    const bake = text => {
+      let out = '';
+      let from = 0;
+      for (;;) {
+        const at = text.indexOf('var(--fms-', from);
+        if (at < 0) return out + text.slice(from);
+        let end = at + 3;
+        for (let depth = 0; ; end++) {
+          if (text[end] === '(') depth++;
+          else if (text[end] === ')' && !--depth) break;
+        }
+        const [, name, fallback] = text.slice(at, end + 1).match(/^var\(--fms-([\w-]+)(?:,\s*([\s\S]*))?\)$/);
+        out += text.slice(from, at) + (fallback === undefined ? `var(--fms-${name})` : `var(--fms-${name}, ${name in values ? values[name] : bake(fallback)})`);
+        from = end + 1;
+      }
+    };
+    return bake(code);
   }
 
+  /* ---------- one stylesheet out of base + Corporate rules ---------- */
+  function parseCss(text) {
+    const nodes = [];
+    for (let i = 0; i < text.length; ) {
+      const rest = text.slice(i);
+      const gap = rest.match(/^\s+/)?.[0];
+      if (gap) i += gap.length;
+      else if (rest.startsWith('/*')) {
+        const end = rest.indexOf('*/') + 2;
+        nodes.push({ raw: rest.slice(0, end) });
+        i += end;
+      } else {
+        const open = rest.indexOf('{');
+        let end = open;
+        for (let depth = 0; ; end++) {
+          if (rest[end] === '{') depth++;
+          else if (rest[end] === '}' && !--depth) break;
+        }
+        const selector = rest.slice(0, open).trim();
+        const body = rest.slice(open + 1, end);
+        nodes.push(selector.startsWith('@') ? { raw: rest.slice(0, end + 1), inner: /^@(media|container|supports)/.test(selector) ? parseCss(body) : [] } : { selector, lines: body.includes('\n'), rows: declarations(body) });
+        i += end + 1;
+      }
+    }
+    return nodes;
+  }
+  function declarations(body) {
+    const rows = [];
+    let depth = 0;
+    let from = 0;
+    const text = `${body.replace(/\/\*[\s\S]*?\*\//g, '').trim().replace(/;$/, '')};`;
+    for (let i = 0; i < text.length; i++) {
+      if (text[i] === '(') depth++;
+      else if (text[i] === ')') depth--;
+      else if (text[i] === ';' && !depth) {
+        const row = text.slice(from, i).trim();
+        const colon = row.indexOf(':');
+        if (row) rows.push([row.slice(0, colon).trim(), row.slice(colon + 1).trim()]);
+        from = i + 1;
+      }
+    }
+    return rows;
+  }
+  const KIN = { 'line-height': 'font', top: 'inset', right: 'inset', bottom: 'inset', left: 'inset', align: 'place', justify: 'place', row: 'gap', column: 'gap' };
+  const kin = name => (name.startsWith('--') ? name : KIN[name] ?? KIN[name.split('-')[0]] ?? name.split('-')[0]);
+  const targets = selector =>
+    selector.split(/,(?![^(]*\))/).map(one => {
+      const plain = one.trim().replace(/::[\w-]+/g, '');
+      const mid = (plain.match(/\.[\w-]+|\[[^\]]*\]|:(?!not|is|has|where)[\w-]+/g) || []).length;
+      const tags = plain.replace(/\.[\w-]+|\[[^\]]*\]|:[\w-]+/g, ' ').match(/(?<![\w-])[a-z][\w-]*/gi) || [];
+      const pseudo = one.match(/::[\w-]+/)?.[0] ?? '';
+      return { weight: mid * 100 + tags.length + (pseudo ? 1 : 0), pseudo, tag: plain.split(/[\s>+~]+(?![^(]*\))/).at(-1).match(/^[a-z][\w-]*/i)?.[0] ?? '' };
+    });
+
+  /* Folds each Corporate rule into the base rule with the same selector. A rule that could lose to a later one stays at the end. */
+  function mergeCss(base, over) {
+    if (!over) return base;
+    const nodes = parseCss(base);
+    const tail = [];
+    // Two rules can only compete for one element when their weight is equal and their last tag and pseudo-element agree.
+    const meet = (a, b) => targets(a).some(x => targets(b).some(y => x.weight === y.weight && x.pseudo === y.pseudo && (!x.tag || !y.tag || x.tag === y.tag)));
+    const clashes = (rule, list) => list.some(node => (node.inner ? clashes(rule, node.inner) : node.rows && meet(node.selector, rule.selector) && node.rows.some(([a]) => rule.rows.some(([b]) => kin(a) === kin(b)))));
+    for (const rule of parseCss(over)) {
+      if (rule.raw && !rule.inner) continue;
+      const at = rule.rows ? nodes.findLastIndex(node => node.selector === rule.selector) : -1;
+      if (at < 0 || clashes(rule, [...nodes.slice(at + 1), ...tail])) {
+        tail.push(rule);
+        continue;
+      }
+      const rows = nodes[at].rows;
+      for (const [name, value] of rule.rows) {
+        const place = rows.findIndex(row => row[0] === name);
+        const last = place >= 0 && !rows.slice(place + 1).some(row => kin(row[0]) === kin(name));
+        if (last) rows[place][1] = value;
+        else {
+          for (let i = rows.length; i--; ) if (rows[i][0] === name) rows.splice(i, 1);
+          const names = rows.findLastIndex(row => row[0].startsWith('--'));
+          rows.splice(name.startsWith('--') ? names + 1 : rows.length, 0, [name, value]);
+        }
+      }
+    }
+    const print = node => {
+      if (node.raw) return node.raw;
+      const rows = node.rows.map(([name, value]) => `${name}: ${value};`);
+      return node.lines ? `${node.selector} {\n  ${rows.join('\n  ')}\n}` : `${node.selector} { ${rows.join(' ')} }`;
+    };
+    // The reduced-motion block stays last.
+    const calm = nodes.findLastIndex(node => node.raw?.startsWith('@media (prefers-reduced-motion'));
+    nodes.splice(calm < 0 ? nodes.length : calm, 0, ...tail);
+    return nodes.map(print).join('\n');
+  }
+  const sheetOf = (item, style) => (style === 'corporate' ? mergeCss(item.css, item.corporate) : item.css);
+
+  /* Only what differs from the style itself, as custom properties. */
+  function toChanges(t) {
+    const base = build({ ...STYLES[t.style], style: t.style });
+    const diff = (a, b) => Object.fromEntries(Object.entries(a).filter(([k, v]) => b[k] !== v));
+    const light = diff({ ...t.light, ...linked(t), ...t.size }, { ...base.light, ...linked(base), ...base.size });
+    const dark = diff(t.dark, base.dark);
+    if (!Object.keys(light).length) return `/* Semua masih bawaan gaya ${t.style === 'global' ? 'Global' : 'Corporate'}. Geser satu setelan, nilainya muncul di sini. */\n`;
+    return `/* Taruh setelah ${t.style === 'global' ? 'fms.css' : 'fms-corporate.css'}.
+   Satu bagian saja: ganti :root dengan .kelas. Satu elemen: pindahkan ke style="". */
+:root {
+${declare(light, '  ')}
+}
+${Object.keys(dark).length ? `:root[data-theme="dark"] {\n${declare(dark, '  ')}\n}\n@media (prefers-color-scheme: dark) {\n  :root:not([data-theme="light"]) {\n${declare(dark, '    ')}\n  }\n}\n` : ''}`;
+  }
+
+  /* The settings of the active style, ready for fms.config.json. Only what differs from the style itself. */
+  function toConfig(t) {
+    const base = STYLES[t.style];
+    const changed = Object.fromEntries(Object.keys(base).filter(key => t.state[key] !== base[key]).map(key => [key, t.state[key]]));
+    return JSON.stringify({ [t.style]: { palette: t.state.palette, ...changed } }, null, 2) + '\n';
+  }
+
+  /* Sizes and colors live in fms_theme.dart, so a widget only needs the right Material import. */
   function bakeDart(code, t, materialUi) {
-    let out = code
-      .replace(/this\.radius = [\d.]+/g, `this.radius = ${t.radius}`)
-      .replace(/Cubic\(0\.34, [\d.]+, 0\.64, 1\)/g, `Cubic(0.34, ${t.motion.overshoot}, 0.64, 1)`);
-    if (materialUi) out = out.replace("import 'package:flutter/material.dart';", "import 'package:material_ui/material_ui.dart';");
-    return out;
+    return materialUi ? code.replace("import 'package:flutter/material.dart';", "import 'package:material_ui/material_ui.dart';") : code;
   }
 
   /* Joins several Dart files into one: imports first and only once. */
@@ -388,7 +938,7 @@ abstract final class FmsTheme {
       source
         .replace(DART_HEAD, '')
         .replace(/^import .*;\n/gm, line => {
-          imports.add(line.trim());
+          if (!line.includes("'fms_")) imports.add(line.trim());
           return '';
         })
         .trim()
@@ -399,7 +949,48 @@ abstract final class FmsTheme {
     return `${DART_HEAD}\n${core}\n\n${packages}\n\n${bodies.join('\n\n')}\n`;
   }
 
-  const api = { PALETTES, DEFAULTS, HEAD, DART_HEAD, build, ramp, spring, contrast, parseHex, toHex, hexToLch, lchToHex, toCss, toTailwind, toScheme, toFlutter, toJson, bakeWeb, bakeDart, bundleDart, dart };
+  /* One script for all components. Each stays a function, so it can start again on elements added later. */
+  function bundleJs(parts) {
+    return `${HEAD}
+/* Starts every component on the page. After adding elements, call FMS.mount() or FMS.mount(element). */
+(() => {
+const parts = {
+${parts.map(part => `
+/* ${part.name} */
+'${part.id}': document => {
+${part.js}
+},`).join('\n')}
+};
+
+/* Component scripts only touch document. This stand-in keeps them inside root and skips elements they already have. */
+const seen = {};
+const scope = (id, root) => ({
+  createElement: tag => document.createElement(tag),
+  querySelectorAll(selector) {
+    const done = (seen[id + selector] ??= new WeakSet());
+    const found = [...(root.matches?.(selector) ? [root] : []), ...root.querySelectorAll(selector)].filter(el => !done.has(el));
+    for (const el of found) done.add(el);
+    return found;
+  },
+});
+
+window.FMS = {
+  mount(root = document) {
+    for (const [id, start] of Object.entries(parts)) {
+      try {
+        start(scope(id, root));
+      } catch (error) {
+        console.error(\`FMS \${id}:\`, error); // one broken markup must not stop the others
+      }
+    }
+  },
+};
+FMS.mount();
+})();
+`;
+  }
+
+  const api = { VERSION, NOTICE, PALETTES, STYLES, TRAITS, SETTINGS, CHOICES, DENSITY, DEFAULTS, HEAD, DART_HEAD, build, clean, density, linked, declare, toConfig, toChanges, mergeCss, sheetOf, touch, sizes, ramp, spring, contrast, parseHex, toHex, hexToLch, lchToHex, toCss, toTailwind, toScheme, toFlutter, toJson, bakeWeb, bakeDart, bundleJs, bundleDart, dart };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else global.FmsTheme = api;
 })(typeof window === 'undefined' ? globalThis : window);

@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'fms_theme.dart';
+
 /// Empty state with a box that opens once when it appears.
 class FmsEmptyState extends StatefulWidget {
   const FmsEmptyState({
@@ -10,14 +12,14 @@ class FmsEmptyState extends StatefulWidget {
     required this.message,
     this.actionLabel,
     this.onAction,
-    this.radius = 14,
+    this.radius,
   });
 
   final String title;
   final String message;
   final String? actionLabel;
   final VoidCallback? onAction;
-  final double radius;
+  final double? radius;
 
   @override
   State<FmsEmptyState> createState() => _FmsEmptyStateState();
@@ -25,7 +27,8 @@ class FmsEmptyState extends StatefulWidget {
 
 class _FmsEmptyStateState extends State<FmsEmptyState>
     with SingleTickerProviderStateMixin {
-  static const Curve _spring = Cubic(0.34, 1.55, 0.64, 1);
+  FmsTokens get _fms => FmsTokens.of(context);
+  double get _radius => widget.radius ?? _fms.buttonRadius;
 
   late final AnimationController _open = AnimationController(
     vsync: this,
@@ -33,7 +36,7 @@ class _FmsEmptyStateState extends State<FmsEmptyState>
   );
   late final Animation<double> _lid = CurvedAnimation(
     parent: _open,
-    curve: _spring,
+    curve: _fms.spring,
   );
 
   @override
@@ -69,24 +72,24 @@ class _FmsEmptyStateState extends State<FmsEmptyState>
           textAlign: TextAlign.center,
           style: TextStyle(
             color: c.onSurface,
-            fontSize: 19,
-            fontWeight: FontWeight.w800,
+            fontSize: _fms.font(19),
+            fontWeight: _fms.heavy,
           ),
         ),
         const SizedBox(height: 4),
         Text(
           widget.message,
           textAlign: TextAlign.center,
-          style: TextStyle(color: c.onSurfaceVariant, fontSize: 15),
+          style: TextStyle(color: c.onSurfaceVariant, fontSize: _fms.font(15)),
         ),
         if (action != null) ...[
           const SizedBox(height: 16),
           FilledButton(
             onPressed: widget.onAction,
             style: FilledButton.styleFrom(
-              minimumSize: const Size(64, 48),
+              minimumSize: Size(64, _fms.buttonHeight),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(widget.radius),
+                borderRadius: BorderRadius.circular(_radius),
               ),
             ),
             child: Text(action),

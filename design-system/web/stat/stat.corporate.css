@@ -1,0 +1,7 @@
+.fms-stat { width: min(100% - 32px, 300px); padding: var(--box-pad) var(--box-pad) 84px; }
+.fms-stat h3 { font-size: calc(var(--text) - 2px); font-weight: var(--semi); }
+.fms-stat-value { font-size: 27px; letter-spacing: -.02em; }
+.fms-stat-note { font-size: calc(var(--text) - 2px); }
+.fms-stat-note svg { width: 14px; }
+.fms-stat-line { height: 72px; }
+.fms-stat .fms-stat-stroke { stroke-width: 1.75; }

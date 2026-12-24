@@ -1,0 +1,5 @@
+.fms-skel-face { width: 42px; height: 42px; border-radius: 50%; font-size: calc(var(--text) - 1px); }
+.fms-skel[aria-busy="true"] .fms-skel-face { border-radius: 50%; }
+.fms-skel small { font-size: calc(var(--text) - 2px); }
+.fms-skel b { font-weight: var(--bold); }
+.fms-skel p { font-size: calc(var(--text) - 1px); }

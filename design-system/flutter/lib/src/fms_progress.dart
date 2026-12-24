@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'fms_theme.dart';
+
 /// Progress ring. The percentage turns into a check mark at 100%.
 class FmsProgressRing extends StatelessWidget {
   const FmsProgressRing({super.key, required this.value, this.size = 132});
@@ -9,12 +11,11 @@ class FmsProgressRing extends StatelessWidget {
   /// From 0 to 1.
   final double value;
   final double size;
-
-  static const Curve _spring = Cubic(0.34, 1.55, 0.64, 1);
   static const Color _success = Color(0xFF16794A);
 
   @override
   Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
     final ColorScheme c = Theme.of(context).colorScheme;
     final double progress = value.clamp(0.0, 1.0);
     final bool done = progress >= 1;
@@ -40,8 +41,8 @@ class FmsProgressRing extends StatelessWidget {
             ),
             child: Center(
               child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 420),
-                switchInCurve: _spring,
+                duration: fms.time(420),
+                switchInCurve: fms.spring,
                 switchOutCurve: Curves.easeIn,
                 transitionBuilder: (Widget child, Animation<double> a) =>
                     ScaleTransition(scale: a, child: child),
@@ -58,7 +59,7 @@ class FmsProgressRing extends StatelessWidget {
                         style: TextStyle(
                           color: c.onSurface,
                           fontSize: size * 0.21,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: fms.heavy,
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),

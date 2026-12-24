@@ -1,0 +1,5 @@
+.fms-rate legend { font-size: var(--text); }
+.fms-rate label { padding: 3px; }
+.fms-rate svg { width: calc(var(--check) + 8px); }
+.fms-rate .is-on svg { stroke: var(--brand); }
+.fms-rate p { font-size: calc(var(--text) - 1px); font-weight: 400; }

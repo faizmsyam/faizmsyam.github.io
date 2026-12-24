@@ -1,0 +1,7 @@
+/* names */
+.fms-receipt {
+  --rx: var(--fms-box-radius, calc(var(--fms-radius, 6px) * 1.5));
+}
+.fms-printer { height: 68px; border-radius: var(--rx); }
+.fms-printer i { width: 8px; height: 8px; }
+.fms-paper-slot { top: 54px; }

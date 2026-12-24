@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'fms_theme.dart';
+
 class FmsCell {
   const FmsCell(this.text, {this.sort});
 
@@ -18,20 +20,22 @@ class FmsSortableTable extends StatefulWidget {
     required this.columns,
     required this.rows,
     this.sortColumn,
-    this.radius = 14,
+    this.radius,
   });
 
   final List<String> columns;
   final List<List<FmsCell>> rows;
   final int? sortColumn;
-  final double radius;
+  final double? radius;
 
   @override
   State<FmsSortableTable> createState() => _FmsSortableTableState();
 }
 
 class _FmsSortableTableState extends State<FmsSortableTable> {
-  static const Curve _spring = Cubic(0.34, 1.55, 0.64, 1);
+  FmsTokens get _fms => FmsTokens.of(context);
+  double get _radius => widget.radius ?? _fms.radius;
+
   static const double _height = 50;
 
   late int? _column = widget.sortColumn;
@@ -88,7 +92,7 @@ class _FmsSortableTableState extends State<FmsSortableTable> {
     double measure(String text, FontWeight weight) {
       painter.text = TextSpan(
         text: text,
-        style: base.copyWith(fontSize: 15, fontWeight: weight),
+        style: base.copyWith(fontSize: _fms.font(15), fontWeight: weight),
       );
       painter.layout();
       return painter.width;
@@ -98,7 +102,7 @@ class _FmsSortableTableState extends State<FmsSortableTable> {
       for (int i = 0; i < widget.columns.length; i++)
         widget.rows.fold(
               // The head keeps room for the sort arrow.
-              measure(widget.columns[i], FontWeight.w700) + 20,
+              measure(widget.columns[i], _fms.bold) + 20,
               (double widest, List<FmsCell> row) =>
                   math.max(widest, measure(row[i].text, FontWeight.w400)),
             ) +
@@ -126,7 +130,9 @@ class _FmsSortableTableState extends State<FmsSortableTable> {
         child: InkWell(
           onTap: () => _sort(i),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10),
+            padding: EdgeInsets.symmetric(
+              horizontal: _fms.by(10, _fms.cellPad),
+            ),
             child: Row(
               mainAxisAlignment: _isNumber(i)
                   ? MainAxisAlignment.end
@@ -139,17 +145,17 @@ class _FmsSortableTableState extends State<FmsSortableTable> {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: ink,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
+                      fontSize: _fms.font(15),
+                      fontWeight: _fms.bold,
                     ),
                   ),
                 ),
                 AnimatedOpacity(
                   opacity: on ? 1 : 0,
-                  duration: const Duration(milliseconds: 200),
+                  duration: _fms.time(200),
                   child: AnimatedRotation(
                     turns: _ascending ? 0.5 : 0,
-                    duration: const Duration(milliseconds: 300),
+                    duration: _fms.time(300),
                     child: Icon(
                       Icons.expand_more_rounded,
                       size: 20,
@@ -177,7 +183,9 @@ class _FmsSortableTableState extends State<FmsSortableTable> {
             Expanded(
               flex: _flex(i),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
+                padding: EdgeInsets.symmetric(
+                  horizontal: _fms.by(10, _fms.cellPad),
+                ),
                 child: Text(
                   cell.text,
                   maxLines: 1,
@@ -187,7 +195,7 @@ class _FmsSortableTableState extends State<FmsSortableTable> {
                       : TextAlign.start,
                   style: TextStyle(
                     color: i == 0 ? c.onSurfaceVariant : c.onSurface,
-                    fontSize: 15,
+                    fontSize: _fms.font(15),
                   ),
                 ),
               ),
@@ -206,8 +214,8 @@ class _FmsSortableTableState extends State<FmsSortableTable> {
       color: c.surface,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(widget.radius + 4),
-        side: BorderSide(color: c.outlineVariant, width: 2),
+        borderRadius: BorderRadius.circular(_radius + 4),
+        side: BorderSide(color: c.outlineVariant, width: _fms.line),
       ),
       child: LayoutBuilder(
         builder: (BuildContext context, BoxConstraints box) {
@@ -240,8 +248,8 @@ class _FmsSortableTableState extends State<FmsSortableTable> {
                         for (int i = 0; i < widget.rows.length; i++)
                           AnimatedPositioned(
                             key: ValueKey<int>(i),
-                            duration: const Duration(milliseconds: 450),
-                            curve: _spring,
+                            duration: _fms.duration,
+                            curve: _fms.spring,
                             top: places[i] * _height,
                             left: 0,
                             right: 0,

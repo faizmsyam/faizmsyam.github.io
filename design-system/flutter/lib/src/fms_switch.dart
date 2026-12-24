@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'fms_theme.dart';
+
 /// Switch row. The thumb stretches while pressed and lands with a check mark.
 class FmsSwitch extends StatefulWidget {
   const FmsSwitch({
@@ -8,21 +10,23 @@ class FmsSwitch extends StatefulWidget {
     required this.value,
     required this.onChanged,
     this.caption,
-    this.radius = 14,
+    this.radius,
   });
 
   final String label;
   final String? caption;
   final bool value;
   final ValueChanged<bool> onChanged;
-  final double radius;
+  final double? radius;
 
   @override
   State<FmsSwitch> createState() => _FmsSwitchState();
 }
 
 class _FmsSwitchState extends State<FmsSwitch> {
-  static const Curve _spring = Cubic(0.34, 1.55, 0.64, 1);
+  FmsTokens get _fms => FmsTokens.of(context);
+  double get _radius => widget.radius ?? _fms.radius;
+
   bool _down = false;
 
   void _press(bool down) => setState(() => _down = down);
@@ -44,7 +48,7 @@ class _FmsSwitchState extends State<FmsSwitch> {
           onTapCancel: () => _press(false),
           onTap: _toggle,
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
+            padding: EdgeInsets.symmetric(vertical: _fms.by(10, 8)),
             child: Row(
               children: [
                 Expanded(
@@ -56,8 +60,8 @@ class _FmsSwitchState extends State<FmsSwitch> {
                         widget.label,
                         style: TextStyle(
                           color: c.onSurface,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
+                          fontSize: _fms.text,
+                          fontWeight: _fms.bold,
                         ),
                       ),
                       if (caption != null)
@@ -65,7 +69,7 @@ class _FmsSwitchState extends State<FmsSwitch> {
                           caption,
                           style: TextStyle(
                             color: c.onSurfaceVariant,
-                            fontSize: 14,
+                            fontSize: _fms.font(14),
                           ),
                         ),
                     ],
@@ -73,39 +77,44 @@ class _FmsSwitchState extends State<FmsSwitch> {
                 ),
                 const SizedBox(width: 16),
                 AnimatedContainer(
-                  duration: const Duration(milliseconds: 250),
-                  width: 68,
-                  height: 40,
-                  padding: const EdgeInsets.all(5),
+                  duration: _fms.time(250),
+                  width: _fms.by(68, 40),
+                  height: _fms.by(40, 24),
+                  padding: EdgeInsets.all(_fms.by(5, 3)),
                   decoration: BoxDecoration(
-                    color: widget.value ? c.primary : c.outlineVariant,
+                    color: widget.value
+                        ? c.primary
+                        : _fms.by(
+                            c.outlineVariant,
+                            c.onSurfaceVariant.withValues(alpha: 0.55),
+                          ),
                     borderRadius: BorderRadius.circular(
-                      (widget.radius * 1.4).clamp(8.0, 20.0),
+                      _fms.by((_radius * 1.4).clamp(8.0, 20.0), 99),
                     ),
                   ),
                   child: AnimatedAlign(
-                    duration: const Duration(milliseconds: 450),
-                    curve: _spring,
+                    duration: _fms.duration,
+                    curve: _fms.spring,
                     alignment: widget.value
                         ? Alignment.centerRight
                         : Alignment.centerLeft,
                     child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 180),
-                      width: _down ? 39 : 30,
-                      height: 30,
+                      duration: _fms.time(180),
+                      width: _down ? _fms.by(39, 21) : _fms.by(30, 18),
+                      height: _fms.by(30, 18),
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(
-                          (widget.radius * 1.1).clamp(5.0, 15.0),
+                          _fms.by((_radius * 1.1).clamp(5.0, 15.0), 99),
                         ),
                       ),
                       child: AnimatedScale(
-                        scale: widget.value ? 1 : 0,
-                        duration: const Duration(milliseconds: 260),
-                        curve: _spring,
-                        child: const Icon(
+                        scale: widget.value && !_fms.corporate ? 1 : 0,
+                        duration: _fms.time(260),
+                        curve: _fms.spring,
+                        child: Icon(
                           Icons.check_rounded,
-                          size: 22,
+                          size: _fms.by(22, 14),
                           color: Colors.black87,
                         ),
                       ),

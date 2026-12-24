@@ -1,0 +1,43 @@
+.fms-flip {
+  --brand: var(--fms-brand, #ffb800);
+  --on-brand: var(--fms-on-brand, #2f1c00);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --surface: var(--fms-surface, #ffffff);
+  --r: var(--fms-radius, 14px);
+  --h: 92px;
+  --text: var(--fms-text, 16px);
+  --heavy: var(--fms-heavy, 800);
+  --semi: var(--fms-semi, 600);
+  display: flex;
+  gap: 14px;
+  text-align: center;
+  color: var(--ink);
+}
+.fms-flip p { position: relative; width: 94px; height: var(--h); margin: 0 0 8px; perspective: 420px; }
+.fms-flip small { font-size: calc(var(--text) - 1px); font-weight: var(--semi); }
+/* A digit is cut in two halves; the flap carries the change from top to bottom. */
+.fms-flip i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: calc(var(--h) / 2 - 1px);
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--surface);
+  font-style: normal;
+  font-size: calc(var(--text) + 42px);
+  line-height: var(--h);
+  font-weight: var(--heavy);
+  letter-spacing: -.04em;
+  font-variant-numeric: tabular-nums;
+  backface-visibility: hidden;
+}
+.fms-flip .fms-flip-top { top: 0; border-radius: var(--r) var(--r) 0 0; transform-origin: 50% 100%; }
+.fms-flip .fms-flip-low { bottom: 0; border-radius: 0 0 var(--r) var(--r); line-height: 0; transform-origin: 50% 0; }
+.fms-flip .fms-flip-top.is-flap { animation: fms-flip-down .28s ease-in forwards; }
+.fms-flip .fms-flip-low.is-flap { transform: rotateX(90deg); animation: fms-flip-land .34s .28s cubic-bezier(.3, 1.6, .5, 1) forwards; }
+.fms-flip.is-over i { background: var(--brand); color: var(--on-brand); }
+@keyframes fms-flip-down { to { transform: rotateX(-90deg); } }
+@keyframes fms-flip-land { to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .fms-flip .is-flap { animation-duration: .01ms; animation-delay: 0s; } }

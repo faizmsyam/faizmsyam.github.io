@@ -1,0 +1,4 @@
+.fms-copy { gap: 12px; padding: 4px 4px 4px 12px; border-radius: calc(var(--r) + 3px); }
+.fms-copy code { font-size: calc(var(--text) - 1px); font-weight: 500; }
+.fms-copy button { height: calc(var(--btn-h) - 8px); padding: 0 12px 0 10px; font-size: calc(var(--text) - 2px); }
+.fms-copy svg { width: 17px; }

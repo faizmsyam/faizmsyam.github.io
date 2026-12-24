@@ -1,0 +1,16 @@
+/* names */
+.fms-slider {
+  --semi: var(--fms-semi, 500);
+}
+.fms-slider { --size: var(--check); }
+.fms-slider label { font-size: calc(var(--text) - 1px); font-weight: var(--semi); }
+.fms-slider-rail { padding-top: 40px; }
+.fms-slider input { height: 32px; }
+.fms-slider input::-webkit-slider-runnable-track { height: 4px; }
+.fms-slider input::-moz-range-track { height: 4px; }
+.fms-slider input::-moz-range-progress { height: 4px; }
+.fms-slider input::-webkit-slider-thumb { margin-top: calc(2px - var(--size) / 2); border-width: 2px; border-radius: 50%; }
+.fms-slider input::-moz-range-thumb { border-width: 2px; border-radius: 50%; }
+.fms-slider output { top: 10px; padding: 3px 8px; font-size: calc(var(--text) - 2px); font-weight: var(--semi); transform: translateX(-50%); }
+.fms-slider output::after { bottom: -3px; width: 8px; height: 8px; margin-left: -4px; border-radius: 1px; }
+.fms-slider-ends { font-size: calc(var(--text) - 2px); }

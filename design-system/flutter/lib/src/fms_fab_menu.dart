@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'fms_theme.dart';
+
 class FmsFabAction {
   const FmsFabAction({
     required this.icon,
@@ -21,13 +23,13 @@ class FmsFabMenu extends StatefulWidget {
     required this.actions,
     this.label = 'Buat baru',
     this.reach = 104,
-    this.radius = 14,
+    this.radius,
   });
 
   final List<FmsFabAction> actions;
   final String label;
   final double reach;
-  final double radius;
+  final double? radius;
 
   @override
   State<FmsFabMenu> createState() => _FmsFabMenuState();
@@ -35,7 +37,8 @@ class FmsFabMenu extends StatefulWidget {
 
 class _FmsFabMenuState extends State<FmsFabMenu>
     with SingleTickerProviderStateMixin {
-  static const Curve _spring = Cubic(0.34, 1.55, 0.64, 1);
+  FmsTokens get _fms => FmsTokens.of(context);
+  double get _radius => widget.radius ?? _fms.buttonRadius;
 
   late final AnimationController _open = AnimationController(
     vsync: this,
@@ -66,7 +69,7 @@ class _FmsFabMenuState extends State<FmsFabMenu>
     final Curve enter = Interval(
       delay,
       math.min(1.0, delay + 0.7),
-      curve: _spring,
+      curve: _fms.spring,
     );
 
     return AnimatedBuilder(
@@ -88,15 +91,15 @@ class _FmsFabMenuState extends State<FmsFabMenu>
         child: Material(
           color: c.surface,
           elevation: 2,
-          borderRadius: BorderRadius.circular(widget.radius * 1.3),
+          borderRadius: BorderRadius.circular(_radius * 1.3),
           child: InkWell(
-            borderRadius: BorderRadius.circular(widget.radius * 1.3),
+            borderRadius: BorderRadius.circular(_radius * 1.3),
             onTap: () {
               _toggle();
               action.onPressed();
             },
             child: SizedBox.square(
-              dimension: 54,
+              dimension: _fms.by(54, 42),
               child: Icon(action.icon, color: c.onSurface),
             ),
           ),
@@ -125,18 +128,17 @@ class _FmsFabMenuState extends State<FmsFabMenu>
             child: AnimatedBuilder(
               animation: _open,
               builder: (BuildContext context, Widget? child) {
-                final double t = _spring.transform(_open.value);
+                final double t = _fms.spring.transform(_open.value);
                 return Material(
                   color: c.primary,
                   borderRadius: BorderRadius.circular(
-                    widget.radius * 1.6 +
-                        (34 - widget.radius * 1.6) * _open.value,
+                    _radius * 1.6 + (34 - _radius * 1.6) * _open.value,
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: InkWell(
                     onTap: _toggle,
                     child: SizedBox.square(
-                      dimension: 68,
+                      dimension: _fms.by(68, 48),
                       child: Transform.rotate(
                         angle: t * math.pi * 0.75,
                         child: child,
@@ -145,7 +147,11 @@ class _FmsFabMenuState extends State<FmsFabMenu>
                   ),
                 );
               },
-              child: Icon(Icons.add_rounded, size: 32, color: c.onPrimary),
+              child: Icon(
+                Icons.add_rounded,
+                size: _fms.by(32, 22),
+                color: c.onPrimary,
+              ),
             ),
           ),
         ],

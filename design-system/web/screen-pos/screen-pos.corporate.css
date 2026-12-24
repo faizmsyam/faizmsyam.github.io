@@ -1,0 +1,24 @@
+/* names */
+.fms-pos {
+  --rx: var(--fms-box-radius, calc(var(--fms-radius, 6px) * 1.5));
+  --line-w: var(--fms-line-w, 1px);
+}
+.fms-pos header { padding: 16px 16px 12px; }
+.fms-pos h2 { font-size: calc(var(--text) + 5px); letter-spacing: -.01em; }
+.fms-pos header span { font-size: calc(var(--text) - 1px); font-weight: 400; }
+.fms-pos-menu { grid-auto-rows: minmax(92px, 1fr); gap: 8px; padding: 0 12px 90px; }
+.fms-pos-menu button { padding: 12px; border-radius: var(--rx); box-shadow: 0 0 0 var(--line-w) var(--line); }
+.fms-pos-menu b { font-weight: var(--semi); }
+.fms-pos-menu span { font-size: calc(var(--text) - 1px); }
+.fms-pos-menu .has-items { background: var(--soft); box-shadow: 0 0 0 1.5px var(--brand); color: var(--ink); }
+.fms-pos-menu .has-items span { color: var(--muted); }
+.fms-pos-menu i { min-width: 28px; height: 28px; background: var(--brand); color: var(--on-brand); font-size: calc(var(--text) - 1px); }
+.fms-pos footer { height: 74px; padding: 0 12px 0 16px; border-radius: 0; background: var(--surface); box-shadow: 0 calc(-1 * var(--line-w)) 0 var(--line); color: var(--ink); }
+.fms-pos small { font-size: calc(var(--text) - 2px); color: var(--muted); }
+.fms-pos strong { font-size: calc(var(--text) + 4px); letter-spacing: 0; }
+.fms-pos-pay { height: var(--btn-h); font-weight: var(--bold); }
+.fms-pos.is-paid footer { color: var(--surface); }
+.fms-pos-done svg { width: 72px; stroke-width: 8; }
+.fms-pos-done h3 { font-size: calc(var(--text) + 9px); letter-spacing: -.015em; }
+.fms-pos-done p { font-size: var(--text); }
+.fms-pos-done button { height: var(--btn-h); font-weight: var(--bold); }

@@ -1,6 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+
+import 'fms_theme.dart';
+
 import 'package:flutter/services.dart';
 
 /// Large Rupiah amount with automatic dots and quick-add chips.
@@ -12,7 +15,7 @@ class FmsRupiahField extends StatefulWidget {
     this.exact,
     this.steps = const [10000, 50000],
     this.onChanged,
-    this.radius = 14,
+    this.radius,
   });
 
   final String label;
@@ -22,7 +25,7 @@ class FmsRupiahField extends StatefulWidget {
   final int? exact;
   final List<int> steps;
   final ValueChanged<int>? onChanged;
-  final double radius;
+  final double? radius;
 
   /// 1250000 becomes "1.250.000".
   static String format(int value) {
@@ -41,7 +44,9 @@ class FmsRupiahField extends StatefulWidget {
 
 class _FmsRupiahFieldState extends State<FmsRupiahField>
     with SingleTickerProviderStateMixin {
-  static const Curve _spring = Cubic(0.34, 1.55, 0.64, 1);
+  FmsTokens get _fms => FmsTokens.of(context);
+  double get _radius => widget.radius ?? _fms.buttonRadius;
+
   static const int _max = 999999999;
 
   late final TextEditingController _text = TextEditingController(
@@ -78,18 +83,21 @@ class _FmsRupiahFieldState extends State<FmsRupiahField>
   Widget _chip(String label, VoidCallback onTap, ColorScheme c) {
     return Material(
       color: c.primaryContainer,
-      borderRadius: BorderRadius.circular(widget.radius),
+      borderRadius: BorderRadius.circular(_radius),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
+          padding: EdgeInsets.symmetric(
+            horizontal: _fms.by(15, 10),
+            vertical: _fms.by(12, 6),
+          ),
           child: Text(
             label,
             style: TextStyle(
               color: c.onPrimaryContainer,
-              fontSize: 15,
-              fontWeight: FontWeight.w700,
+              fontSize: _fms.font(15),
+              fontWeight: _fms.bold,
             ),
           ),
         ),
@@ -111,11 +119,12 @@ class _FmsRupiahFieldState extends State<FmsRupiahField>
             widget.label,
             style: TextStyle(
               color: c.onSurface,
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
+              fontSize: _fms.text,
+              fontWeight: _fms.bold,
             ),
           ),
         ),
+        SizedBox(height: _fms.by(0, 6)),
         Stack(
           clipBehavior: Clip.none,
           alignment: Alignment.centerRight,
@@ -124,7 +133,7 @@ class _FmsRupiahFieldState extends State<FmsRupiahField>
               animation: _bump,
               builder: (BuildContext context, Widget? child) => Transform.scale(
                 alignment: Alignment.centerLeft,
-                scale: 1.09 - 0.09 * _spring.transform(_bump.value),
+                scale: 1.09 - 0.09 * _fms.spring.transform(_bump.value),
                 child: child,
               ),
               child: Semantics(
@@ -137,26 +146,51 @@ class _FmsRupiahFieldState extends State<FmsRupiahField>
                   onChanged: (_) => widget.onChanged?.call(_value),
                   style: TextStyle(
                     color: c.onSurface,
-                    fontSize: 42,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -1.2,
+                    fontSize: _fms.by(_fms.font(42), _fms.text),
+                    fontWeight: _fms.by(_fms.heavy, FontWeight.w400),
+                    letterSpacing: _fms.by(-1.2, 0),
                   ),
                   decoration: InputDecoration(
-                    filled: false,
+                    filled: _fms.corporate,
+                    fillColor: _fms.field(c),
+                    isDense: _fms.corporate,
+                    contentPadding: _fms.by(
+                      const EdgeInsets.symmetric(vertical: 8),
+                      EdgeInsets.symmetric(
+                        horizontal: _fms.fieldPad,
+                        vertical: (_fms.fieldHeight - _fms.text * 1.5) / 2,
+                      ),
+                    ),
                     hintText: '0',
                     hintStyle: TextStyle(color: c.outlineVariant),
                     prefixText: 'Rp ',
                     prefixStyle: TextStyle(
                       color: c.onSurfaceVariant,
-                      fontSize: 20,
-                      fontWeight: FontWeight.w700,
+                      fontSize: _fms.by(_fms.font(20), _fms.text),
+                      fontWeight: _fms.by(_fms.bold, FontWeight.w400),
                     ),
-                    enabledBorder: UnderlineInputBorder(
-                      borderSide: BorderSide(color: c.outlineVariant, width: 3),
-                    ),
-                    focusedBorder: UnderlineInputBorder(
-                      borderSide: BorderSide(color: c.onSurface, width: 3),
-                    ),
+                    enabledBorder: _fms.corporate
+                        ? OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(_radius),
+                            borderSide: _fms.fieldSide(c),
+                          )
+                        : UnderlineInputBorder(
+                            borderSide: BorderSide(
+                              color: c.outlineVariant,
+                              width: 3,
+                            ),
+                          ),
+                    focusedBorder: _fms.corporate
+                        ? OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(_radius),
+                            borderSide: _fms.fieldSide(c, active: true),
+                          )
+                        : UnderlineInputBorder(
+                            borderSide: BorderSide(
+                              color: c.onSurface,
+                              width: 3,
+                            ),
+                          ),
                   ),
                 ),
               ),
@@ -166,7 +200,7 @@ class _FmsRupiahFieldState extends State<FmsRupiahField>
                 child: TweenAnimationBuilder<double>(
                   key: ValueKey<int>(_tick),
                   tween: Tween<double>(begin: 0, end: 1),
-                  duration: const Duration(milliseconds: 800),
+                  duration: _fms.time(800),
                   builder: (BuildContext context, double t, Widget? child) {
                     return Opacity(
                       opacity: t < 0.4 ? t / 0.4 : (1 - t) / 0.6,
@@ -180,15 +214,15 @@ class _FmsRupiahFieldState extends State<FmsRupiahField>
                     '+${FmsRupiahField.format(_added)}',
                     style: TextStyle(
                       color: c.onPrimaryContainer,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
+                      fontSize: _fms.text,
+                      fontWeight: _fms.heavy,
                     ),
                   ),
                 ),
               ),
           ],
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: _fms.by(12, 8)),
         Wrap(
           spacing: 8,
           runSpacing: 8,

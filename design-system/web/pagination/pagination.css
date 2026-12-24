@@ -1,0 +1,44 @@
+.fms-pages {
+  --brand: var(--fms-brand, #ffb800);
+  --on-brand: var(--fms-on-brand, #2f1c00);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --subtle: var(--fms-subtle, #f9f6f0);
+  --tone: var(--fms-brand-text, #875f00);
+  --r: var(--fms-radius, 14px);
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  --bold: var(--fms-bold, 700);
+  --btn-h: var(--fms-button-h, 48px);
+  --pick: var(--fms-pick, var(--fms-brand, #ffb800));
+  --on-pick: var(--fms-on-pick, var(--fms-on-brand, #2f1c00));
+  --motion: var(--fms-motion, 1);
+  --s: min((100vw - 32px) / 7, calc(var(--btn-h) - 2px)); /* seven slots fit the narrowest phone */
+  position: relative;
+  display: inline-flex;
+  color: var(--ink);
+}
+.fms-pages::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--s);
+  height: var(--s);
+  border-radius: var(--r);
+  background: var(--pick);
+  transform: translateX(calc(var(--i, 1) * var(--s)));
+}
+.fms-pages.is-ready::before { transition: transform var(--dur) var(--spring); }
+.fms-pages :is(button, span) { position: relative; display: grid; place-items: center; width: var(--s); height: var(--s); padding: 0; border: 0; border-radius: var(--r); background: none; color: inherit; font: inherit; font-weight: var(--bold); font-variant-numeric: tabular-nums; }
+.fms-pages button { cursor: pointer; transition: color .2s, transform var(--dur) var(--spring); }
+.fms-pages button:active { transform: scale(calc(1 - .18 * var(--motion))); }
+.fms-pages span { color: var(--muted); }
+.fms-pages [aria-current="page"] { color: var(--on-pick); }
+.fms-pages button:disabled { opacity: .35; cursor: not-allowed; }
+.fms-pages button:focus-visible { outline: var(--fms-ring, 3px) solid var(--tone); outline-offset: 2px; }
+.fms-pages svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+@media (prefers-reduced-motion: reduce) {
+  .fms-pages, .fms-pages::before, .fms-pages::after,
+  .fms-pages *, .fms-pages ::before, .fms-pages ::after { transition-duration: .01ms !important; animation: none !important; }
+}

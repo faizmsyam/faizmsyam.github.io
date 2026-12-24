@@ -1,0 +1,48 @@
+.fms-empty {
+  --brand: var(--fms-brand, #ffb800);
+  --on-brand: var(--fms-on-brand, #2f1c00);
+  --soft: var(--fms-brand-soft, #feecce);
+  --tone: var(--fms-brand-text, #875f00);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --surface: var(--fms-surface, #ffffff);
+  --line: var(--fms-line, #e3ddd3);
+  --r: var(--fms-button-radius, var(--fms-radius, 14px));
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  --text: var(--fms-text, 16px);
+  --bold: var(--fms-bold, 700);
+  --btn-h: var(--fms-button-h, 48px);
+  --btn-pad: var(--fms-button-pad, 22px);
+  --motion: var(--fms-motion, 1);
+  display: grid;
+  justify-items: center;
+  max-width: 320px;
+  padding: 0 16px;
+  text-align: center;
+  color: var(--ink);
+}
+.fms-empty svg { width: 170px; overflow: visible; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.fms-empty .fms-empty-shade { fill: var(--line); stroke: none; }
+.fms-empty .fms-empty-front { fill: var(--brand); }
+.fms-empty .fms-empty-inside { fill: var(--ink); }
+.fms-empty .fms-empty-flap { fill: var(--soft); transition: transform var(--dur) var(--spring); }
+.fms-empty .fms-empty-flap-left { transform-origin: 44px 72px; }
+.fms-empty .fms-empty-flap-right { transform-origin: 156px 72px; }
+.fms-empty .fms-empty-sheet { fill: var(--surface); transform: translateY(38px); transition: transform var(--dur) var(--spring); }
+.fms-empty .fms-empty-sheet path { stroke: var(--line); }
+/* The sheet peeks out once on arrival, and again whenever the button is near. */
+.fms-empty .fms-empty-sheet { animation: fms-empty-peek 1.8s .5s ease-in-out; }
+.fms-empty:has(button:is(:hover, :focus-visible)) .fms-empty-sheet { transform: translateY(-10px) rotate(-4deg); }
+.fms-empty:has(button:is(:hover, :focus-visible)) .fms-empty-flap-left { transform: rotate(24deg); }
+.fms-empty:has(button:is(:hover, :focus-visible)) .fms-empty-flap-right { transform: rotate(-24deg); }
+.fms-empty h3 { margin: 8px 0 2px; font-size: calc(var(--text) + 3px); letter-spacing: -.01em; }
+.fms-empty p { margin: 0 0 14px; font-size: calc(var(--text) - 1px); color: var(--muted); }
+.fms-empty button { height: var(--btn-h); padding: 0 var(--btn-pad); border: 0; border-radius: var(--r); background: var(--brand); color: var(--on-brand); font: inherit; font-weight: var(--bold); cursor: pointer; transition: transform var(--dur) var(--spring); }
+.fms-empty button:active { transform: scale(calc(1 - .07 * var(--motion))); }
+.fms-empty button:focus-visible { outline: var(--fms-ring, 3px) solid var(--tone); outline-offset: 3px; }
+@keyframes fms-empty-peek { 40%, 60% { transform: translateY(4px) rotate(-3deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .fms-empty, .fms-empty::before, .fms-empty::after,
+  .fms-empty *, .fms-empty ::before, .fms-empty ::after { transition-duration: .01ms !important; animation: none !important; }
+}

@@ -1,4 +1,4 @@
-// FMS Design System v1.0.0 | MIT License | (c) 2026 FMS Projects
+// FMS Design System | MIT License | (c) 2026 FMS Projects
 import 'package:material_ui/material_ui.dart';
 import 'package:fms_ui/fms_ui.dart';
 
@@ -14,24 +14,35 @@ class CatalogApp extends StatefulWidget {
 
 class _CatalogAppState extends State<CatalogApp> {
   bool _dark = false;
+  bool _corporate = false;
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'FMS Design System',
       debugShowCheckedModeBanner: false,
-      theme: FmsTheme.light(),
-      darkTheme: FmsTheme.dark(),
+      theme: _corporate ? FmsTheme.corporate() : FmsTheme.light(),
+      darkTheme: _corporate
+          ? FmsTheme.corporate(Brightness.dark)
+          : FmsTheme.dark(),
       themeMode: _dark ? ThemeMode.dark : ThemeMode.light,
-      home: CatalogPage(onToggleDark: () => setState(() => _dark = !_dark)),
+      home: CatalogPage(
+        onToggleDark: () => setState(() => _dark = !_dark),
+        onToggleStyle: () => setState(() => _corporate = !_corporate),
+      ),
     );
   }
 }
 
 class CatalogPage extends StatefulWidget {
-  const CatalogPage({super.key, required this.onToggleDark});
+  const CatalogPage({
+    super.key,
+    required this.onToggleDark,
+    required this.onToggleStyle,
+  });
 
   final VoidCallback onToggleDark;
+  final VoidCallback onToggleStyle;
 
   @override
   State<CatalogPage> createState() => _CatalogPageState();
@@ -53,6 +64,9 @@ class _CatalogPageState extends State<CatalogPage> {
   @override
   Widget build(BuildContext context) {
     final ColorScheme c = Theme.of(context).colorScheme;
+    final FmsTokens fms = FmsTokens.of(context);
+    final Color bar = fms.by(c.primary, c.surface);
+    final Color ink = fms.by(c.onPrimary, c.onSurface);
     final List<Demo> shown = [
       for (final Demo demo in demos)
         if (demo.group == _group) demo,
@@ -60,13 +74,18 @@ class _CatalogPageState extends State<CatalogPage> {
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: c.primary,
-        foregroundColor: c.onPrimary,
-        title: const Text(
+        backgroundColor: bar,
+        foregroundColor: ink,
+        title: Text(
           'FMS Design System',
-          style: TextStyle(fontWeight: FontWeight.w800),
+          style: TextStyle(fontWeight: fms.heavy),
         ),
         actions: [
+          TextButton(
+            onPressed: widget.onToggleStyle,
+            style: TextButton.styleFrom(foregroundColor: ink),
+            child: Text(fms.corporate ? 'Corporate' : 'Global'),
+          ),
           IconButton(
             tooltip: 'Ganti terang atau gelap',
             onPressed: widget.onToggleDark,
@@ -77,7 +96,7 @@ class _CatalogPageState extends State<CatalogPage> {
       body: Column(
         children: [
           Material(
-            color: c.primary,
+            color: bar,
             child: SizedBox(
               height: 60,
               child: ListView.separated(
@@ -92,11 +111,15 @@ class _CatalogPageState extends State<CatalogPage> {
                     builder: (BuildContext tab) => TextButton(
                       onPressed: () => _pick(_groups[i], tab),
                       style: TextButton.styleFrom(
-                        backgroundColor: on ? c.onPrimary : Colors.transparent,
-                        foregroundColor: on ? c.primary : c.onPrimary,
+                        backgroundColor: on
+                            ? fms.by(c.onPrimary, c.primaryContainer)
+                            : Colors.transparent,
+                        foregroundColor: on
+                            ? fms.by(c.primary, c.onPrimaryContainer)
+                            : ink,
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(FmsTheme.radius),
+                          borderRadius: BorderRadius.circular(fms.radius),
                         ),
                       ),
                       child: Text(_groups[i]),

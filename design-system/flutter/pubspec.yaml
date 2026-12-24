@@ -1,6 +1,6 @@
 name: fms_ui
 description: Widget FMS Design System untuk Flutter.
-version: 1.0.0
+version: 2.0.0-beta.2
 publish_to: none
 
 environment:

@@ -1,0 +1,44 @@
+.fms-skel {
+  --brand: var(--fms-brand, #ffb800);
+  --on-brand: var(--fms-on-brand, #2f1c00);
+  --soft: var(--fms-brand-soft, #feecce);
+  --tone: var(--fms-brand-text, #875f00);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --subtle: var(--fms-subtle, #f9f6f0);
+  --line: var(--fms-line, #e3ddd3);
+  --surface: var(--fms-surface, #ffffff);
+  --r: var(--fms-radius, 14px);
+  --text: var(--fms-text, 16px);
+  --heavy: var(--fms-heavy, 800);
+  --bold: var(--fms-bold, 700);
+  --btn-h: var(--fms-button-h, 48px);
+  --btn-pad: var(--fms-button-pad, 22px);
+  width: min(100% - 32px, 330px);
+  color: var(--ink);
+}
+.fms-skel-row { display: flex; align-items: center; gap: 14px; }
+.fms-skel-face { flex: none; display: grid; place-items: center; width: 54px; height: 54px; border-radius: max(8px, min(27px, var(--r) * 1.4)); background: var(--soft); color: var(--tone); font-weight: var(--heavy); }
+.fms-skel b, .fms-skel small { display: block; width: fit-content; }
+.fms-skel small { font-size: calc(var(--text) - 2px); color: var(--muted); }
+.fms-skel p { margin: 16px 0; width: fit-content; }
+.fms-skel p span { box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.fms-skel button { height: calc(var(--btn-h) - 2px); padding: 0 calc(var(--btn-pad) - 4px); border: 0; border-radius: var(--r); background: var(--brand); color: var(--on-brand); font: inherit; font-weight: var(--bold); cursor: pointer; }
+.fms-skel button:focus-visible { outline: var(--fms-ring, 3px) solid var(--tone); outline-offset: 3px; }
+.fms-skel :is(.fms-skel-face, b, small, p span) { transition: color .3s; }
+/* The real text keeps its box, so nothing jumps when the content arrives. */
+.fms-skel[aria-busy="true"] :is(.fms-skel-face, b, small, p span) {
+  color: transparent;
+  border-radius: 7px;
+  background: linear-gradient(100deg, var(--line) 38%, var(--subtle) 50%, var(--line) 62%) 0 / 900px 100%;
+  animation: fms-skel-sweep 1.5s linear infinite;
+  user-select: none;
+}
+.fms-skel[aria-busy="true"] .fms-skel-face { border-radius: max(8px, min(27px, var(--r) * 1.4)); }
+.fms-skel[aria-busy="false"] :is(.fms-skel-row, p) { animation: fms-skel-in .4s ease-out; }
+@keyframes fms-skel-sweep { from { background-position-x: var(--x, 0px); } to { background-position-x: calc(var(--x, 0px) + 900px); } }
+@keyframes fms-skel-in { from { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) {
+  .fms-skel, .fms-skel::before, .fms-skel::after,
+  .fms-skel *, .fms-skel ::before, .fms-skel ::after { transition-duration: .01ms !important; animation: none !important; }
+}

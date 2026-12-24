@@ -2,25 +2,28 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'fms_theme.dart';
+
 /// Notification bell. It rings every time [count] goes up.
 class FmsBell extends StatefulWidget {
   const FmsBell({
     super.key,
     required this.count,
     required this.onPressed,
-    this.radius = 14,
+    this.radius,
   });
 
   final int count;
   final VoidCallback onPressed;
-  final double radius;
+  final double? radius;
 
   @override
   State<FmsBell> createState() => _FmsBellState();
 }
 
 class _FmsBellState extends State<FmsBell> with SingleTickerProviderStateMixin {
-  static const Curve _spring = Cubic(0.34, 1.55, 0.64, 1);
+  FmsTokens get _fms => FmsTokens.of(context);
+  double get _radius => widget.radius ?? _fms.radius;
 
   late final AnimationController _ring = AnimationController(
     vsync: this,
@@ -59,12 +62,12 @@ class _FmsBellState extends State<FmsBell> with SingleTickerProviderStateMixin {
         excludeSemantics: true,
         onTap: widget.onPressed,
         child: SizedBox.square(
-          dimension: 104,
+          dimension: _fms.by(104, 44),
           child: Material(
             color: c.surface,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(widget.radius * 2),
-              side: BorderSide(color: c.outlineVariant, width: 2),
+              borderRadius: BorderRadius.circular(_radius * 2),
+              side: BorderSide(color: c.outlineVariant, width: _fms.line),
             ),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
@@ -73,7 +76,7 @@ class _FmsBellState extends State<FmsBell> with SingleTickerProviderStateMixin {
                 children: [
                   Center(
                     child: SizedBox.square(
-                      dimension: 60,
+                      dimension: _fms.by(60, 26),
                       child: CustomPaint(
                         painter: _BellPainter(
                           ring: _ring,
@@ -84,29 +87,34 @@ class _FmsBellState extends State<FmsBell> with SingleTickerProviderStateMixin {
                     ),
                   ),
                   Positioned(
-                    right: 12,
-                    top: 10,
+                    right: _fms.by(12, 2),
+                    top: _fms.by(10, 2),
                     child: AnimatedScale(
                       scale: count == 0 ? 0 : 1,
-                      duration: const Duration(milliseconds: 350),
-                      curve: _spring,
+                      duration: _fms.time(350),
+                      curve: _fms.spring,
                       child: Container(
-                        constraints: const BoxConstraints(minWidth: 32),
-                        height: 32,
+                        constraints: BoxConstraints(minWidth: _fms.by(32, 18)),
+                        height: _fms.by(32, 18),
                         alignment: Alignment.center,
-                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: _fms.by(6, 4),
+                        ),
                         decoration: BoxDecoration(
                           color: c.error,
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: c.surface, width: 3),
+                          border: Border.all(
+                            color: c.surface,
+                            width: _fms.by(3, 2),
+                          ),
                         ),
                         child: Text(
                           count > 99 ? '99+' : '$count',
                           textScaler: TextScaler.noScaling,
                           style: TextStyle(
                             color: c.onError,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w800,
+                            fontSize: _fms.by(_fms.font(14), 10),
+                            fontWeight: _fms.heavy,
                           ),
                         ),
                       ),

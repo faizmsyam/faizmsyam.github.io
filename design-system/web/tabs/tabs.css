@@ -1,0 +1,39 @@
+.fms-tabs {
+  --brand: var(--fms-brand, #ffb800);
+  --soft: var(--fms-brand-soft, #feecce);
+  --tone: var(--fms-brand-text, #875f00);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --line: var(--fms-line, #e3ddd3);
+  --r: var(--fms-radius, 14px);
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  --text: var(--fms-text, 16px);
+  --bold: var(--fms-bold, 700);
+  --btn-h: var(--fms-button-h, 48px);
+  --line-w: var(--fms-line-w, 2px);
+  width: min(100% - 32px, 350px);
+  color: var(--ink);
+}
+.fms-tabs [role="tablist"] { position: relative; display: flex; box-shadow: inset 0 calc(-1 * var(--line-w)) var(--line); }
+.fms-tabs [role="tablist"]::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: var(--left, 0);
+  right: var(--right, 66%);
+  height: 5px;
+  border-radius: 5px 5px 0 0;
+  background: var(--brand);
+  transition: left var(--trail, .5s) cubic-bezier(.3, 1.2, .5, 1), right var(--lead, .28s) cubic-bezier(.3, 1.1, .5, 1);
+}
+.fms-tabs [role="tab"] { flex: 1; min-height: calc(var(--btn-h) + 4px); padding: 0 8px; border: 0; background: none; color: var(--muted); font: inherit; font-weight: var(--bold); white-space: nowrap; cursor: pointer; transition: color .2s; }
+.fms-tabs [role="tab"][aria-selected="true"] { color: var(--ink); }
+.fms-tabs [role="tab"] small { display: inline-block; min-width: 22px; margin-left: 6px; padding: 1px 0; border-radius: max(5px, min(11px, var(--r) * .8)); background: var(--soft); color: var(--tone); font-size: calc(var(--text) - 3px); }
+.fms-tabs [role="tab"]:focus-visible { outline: var(--fms-ring, 3px) solid var(--tone); outline-offset: -4px; border-radius: var(--r); }
+.fms-tabs [role="tabpanel"] { padding: 18px 4px 0; overflow: hidden; }
+.fms-tabs section { animation: fms-tabs-in .4s cubic-bezier(.2, .8, .3, 1); }
+.fms-tabs [role="tabpanel"] > section > b { font-size: calc(var(--text) + 2px); }
+.fms-tabs [role="tabpanel"] > section > p { margin: 4px 0 0; color: var(--muted); }
+@keyframes fms-tabs-in { from { transform: translateX(calc(var(--dir, 1) * 60px)); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .fms-tabs section { animation: none; } .fms-tabs [role="tablist"]::after { transition: none; } }

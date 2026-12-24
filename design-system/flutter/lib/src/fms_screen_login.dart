@@ -1,4 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+
+import 'fms_theme.dart';
+
 import 'package:flutter/services.dart';
 
 /// Phone number, one-time code and welcome in one screen.
@@ -10,7 +13,7 @@ class FmsLoginScreen extends StatefulWidget {
     required this.onVerify,
     required this.onDone,
     this.name = 'Rani',
-    this.radius = 14,
+    this.radius,
   });
 
   final Future<void> Function(String phone) onSendCode;
@@ -19,13 +22,16 @@ class FmsLoginScreen extends StatefulWidget {
   final Future<bool> Function(String code) onVerify;
   final VoidCallback onDone;
   final String name;
-  final double radius;
+  final double? radius;
 
   @override
   State<FmsLoginScreen> createState() => _FmsLoginScreenState();
 }
 
 class _FmsLoginScreenState extends State<FmsLoginScreen> {
+  FmsTokens get _fms => FmsTokens.of(context);
+  double get _radius => widget.radius ?? _fms.radius;
+
   static const Color _success = Color(0xFF16794A);
   static const Duration _time = Duration(milliseconds: 600);
 
@@ -81,10 +87,16 @@ class _FmsLoginScreenState extends State<FmsLoginScreen> {
     bool code = false,
     ValueChanged<String>? onChanged,
   }) {
-    final UnderlineInputBorder border = UnderlineInputBorder(
-      borderRadius: BorderRadius.circular(widget.radius),
-      borderSide: BorderSide.none,
-    );
+    final BorderRadius corner = BorderRadius.circular(_radius);
+    final InputBorder border = _fms.outlined
+        ? OutlineInputBorder(
+            borderRadius: corner,
+            borderSide: _fms.fieldSide(c),
+          )
+        : UnderlineInputBorder(
+            borderRadius: corner,
+            borderSide: BorderSide.none,
+          );
 
     return TextField(
       controller: controller,
@@ -101,9 +113,9 @@ class _FmsLoginScreenState extends State<FmsLoginScreen> {
       ],
       style: TextStyle(
         color: c.onSurface,
-        fontSize: code ? 26 : 18,
+        fontSize: _fms.font(code ? 26 : 18),
         letterSpacing: code ? 10 : 0,
-        fontWeight: FontWeight.w700,
+        fontWeight: _fms.bold,
       ),
       decoration: InputDecoration(
         labelText: label,
@@ -116,10 +128,15 @@ class _FmsLoginScreenState extends State<FmsLoginScreen> {
         prefixText: prefix,
         errorText: error,
         filled: true,
-        fillColor: c.surfaceContainerHighest,
+        fillColor: _fms.field(c),
+        contentPadding: _fms.by(
+          const EdgeInsets.fromLTRB(12, 8, 12, 8),
+          EdgeInsets.symmetric(horizontal: _fms.fieldPad, vertical: 14),
+        ),
         border: border,
+        enabledBorder: border,
         focusedBorder: border.copyWith(
-          borderSide: BorderSide(color: c.onSurface, width: 2),
+          borderSide: _fms.fieldSide(c, active: true),
         ),
         errorBorder: border.copyWith(
           borderSide: BorderSide(color: c.error, width: 2),
@@ -154,9 +171,17 @@ class _FmsLoginScreenState extends State<FmsLoginScreen> {
             padding: EdgeInsets.fromLTRB(26, 30, 26, 26 + inset),
             decoration: BoxDecoration(
               color: c.surface,
-              borderRadius: BorderRadius.vertical(
-                top: Radius.circular(widget.radius * 2),
-              ),
+              border: _fms.corporate
+                  ? Border(
+                      top: BorderSide(
+                        color: c.outlineVariant,
+                        width: _fms.line,
+                      ),
+                    )
+                  : null,
+              borderRadius: _fms.corporate
+                  ? null
+                  : BorderRadius.vertical(top: Radius.circular(_radius * 2)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -165,15 +190,18 @@ class _FmsLoginScreenState extends State<FmsLoginScreen> {
                   title,
                   style: TextStyle(
                     color: c.onSurface,
-                    fontSize: 28,
-                    fontWeight: FontWeight.w800,
+                    fontSize: _fms.font(28),
+                    fontWeight: _fms.heavy,
                     letterSpacing: -0.7,
                   ),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   text,
-                  style: TextStyle(color: c.onSurfaceVariant, fontSize: 16),
+                  style: TextStyle(
+                    color: c.onSurfaceVariant,
+                    fontSize: _fms.text,
+                  ),
                 ),
                 const SizedBox(height: 24),
                 ...body,
@@ -199,7 +227,7 @@ class _FmsLoginScreenState extends State<FmsLoginScreen> {
               const Spacer(),
               AnimatedScale(
                 scale: _step == 2 ? 1 : 0.4,
-                duration: const Duration(milliseconds: 900),
+                duration: _fms.time(900),
                 curve: Curves.easeOutBack,
                 child: const Icon(
                   Icons.check_circle_outline_rounded,
@@ -211,16 +239,16 @@ class _FmsLoginScreenState extends State<FmsLoginScreen> {
               Text(
                 'Halo, ${widget.name}',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   color: Colors.white,
-                  fontSize: 28,
-                  fontWeight: FontWeight.w800,
+                  fontSize: _fms.font(28),
+                  fontWeight: _fms.heavy,
                 ),
               ),
-              const Text(
+              Text(
                 'Kasir siap dipakai.',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.white, fontSize: 16),
+                style: TextStyle(color: Colors.white, fontSize: _fms.text),
               ),
               const Spacer(),
               _button('Buka kasir', widget.onDone, Colors.white, _success),
@@ -235,13 +263,13 @@ class _FmsLoginScreenState extends State<FmsLoginScreen> {
     return FilledButton(
       onPressed: onTap,
       style: FilledButton.styleFrom(
-        minimumSize: const Size.fromHeight(54),
+        minimumSize: Size.fromHeight(_fms.buttonHeight + _fms.by(6, 0)),
         backgroundColor: fill,
         foregroundColor: ink,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(widget.radius),
+          borderRadius: BorderRadius.circular(_radius),
         ),
-        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+        textStyle: TextStyle(fontSize: _fms.text, fontWeight: _fms.bold),
       ),
       child: Text(label),
     );
@@ -257,7 +285,7 @@ class _FmsLoginScreenState extends State<FmsLoginScreen> {
     };
 
     return Material(
-      color: c.primary,
+      color: _fms.by(c.primary, c.surfaceContainerHighest),
       clipBehavior: Clip.hardEdge,
       child: Stack(
         fit: StackFit.expand,
@@ -273,15 +301,17 @@ class _FmsLoginScreenState extends State<FmsLoginScreen> {
                 curve: Curves.easeInOutCubic,
                 child: AnimatedScale(
                   scale: scale,
-                  duration: const Duration(milliseconds: 700),
+                  duration: _fms.time(700),
                   curve: Curves.easeInOutCubic,
                   child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 400),
+                    duration: _fms.time(400),
                     width: 170,
                     height: 170,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: _step == 2 ? _success : c.onPrimary,
+                      color: _step == 2
+                          ? _success
+                          : _fms.by(c.onPrimary, c.surfaceContainerHighest),
                     ),
                   ),
                 ),

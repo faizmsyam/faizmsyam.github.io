@@ -1,0 +1,8 @@
+/* names */
+.fms-pages {
+  --text: var(--fms-text, 15px);
+  --semi: var(--fms-semi, 500);
+}
+.fms-pages :is(button, span) { font-size: calc(var(--text) - 1px); font-weight: var(--semi); }
+.fms-pages { --s: calc(var(--btn-h) - 6px); }
+.fms-pages svg { width: 17px; stroke-width: 2; }

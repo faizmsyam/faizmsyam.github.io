@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'fms_theme.dart';
+
 /// Search button that unfolds into a field and highlights the matches.
 class FmsSearch extends StatefulWidget {
   const FmsSearch({
@@ -7,20 +9,23 @@ class FmsSearch extends StatefulWidget {
     required this.items,
     required this.onPicked,
     this.hint = 'Cari',
-    this.radius = 14,
+    this.radius,
   });
 
   final List<String> items;
   final ValueChanged<String> onPicked;
   final String hint;
-  final double radius;
+  final double? radius;
 
   @override
   State<FmsSearch> createState() => _FmsSearchState();
 }
 
 class _FmsSearchState extends State<FmsSearch> {
-  static const double _size = 60;
+  FmsTokens get _fms => FmsTokens.of(context);
+  double get _radius => widget.radius ?? _fms.fieldRadius;
+
+  double get _size => _fms.by(60, _fms.fieldHeight);
 
   final TextEditingController _text = TextEditingController();
   final FocusNode _focus = FocusNode();
@@ -68,12 +73,12 @@ class _FmsSearchState extends State<FmsSearch> {
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
-          borderRadius: BorderRadius.circular(widget.radius),
+          borderRadius: BorderRadius.circular(_radius),
           onTap: () => _pick(item),
           child: Container(
-            height: 44,
+            height: _fms.by(44, 34),
             alignment: Alignment.centerLeft,
-            padding: const EdgeInsets.symmetric(horizontal: 17),
+            padding: EdgeInsets.symmetric(horizontal: _fms.fieldPad),
             child: Text.rich(
               TextSpan(
                 children: [
@@ -81,14 +86,14 @@ class _FmsSearchState extends State<FmsSearch> {
                   TextSpan(
                     text: item.substring(at, end),
                     style: TextStyle(
-                      color: c.onPrimary,
-                      backgroundColor: c.primary,
+                      color: _fms.by(c.onPrimary, c.onPrimaryContainer),
+                      backgroundColor: _fms.by(c.primary, c.primaryContainer),
                     ),
                   ),
                   TextSpan(text: item.substring(end)),
                 ],
               ),
-              style: TextStyle(color: c.onSurface, fontSize: 16),
+              style: TextStyle(color: c.onSurface, fontSize: _fms.text),
             ),
           ),
         ),
@@ -99,7 +104,9 @@ class _FmsSearchState extends State<FmsSearch> {
   @override
   Widget build(BuildContext context) {
     final ColorScheme c = Theme.of(context).colorScheme;
-    final Color ink = _open ? c.onSurface : c.onPrimary;
+    // Corporate always shows the whole field; Global opens it from a button.
+    final bool wide = _open || _fms.corporate;
+    final Color ink = wide ? c.onSurface : c.onPrimary;
     final String query = _text.text.trim().toLowerCase();
     final List<String> hits = widget.items
         .where((String item) => item.toLowerCase().contains(query))
@@ -110,22 +117,25 @@ class _FmsSearchState extends State<FmsSearch> {
         mainAxisSize: MainAxisSize.min,
         children: [
           AnimatedContainer(
-            duration: const Duration(milliseconds: 420),
+            duration: _fms.time(420),
             curve: Curves.easeOutQuint,
-            width: _open ? box.maxWidth : _size,
+            width: wide ? box.maxWidth : _size,
             height: _size,
             clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
-              color: _open ? c.surfaceContainerHighest : c.primary,
-              borderRadius: BorderRadius.circular(widget.radius * 1.2),
+              color: wide ? _fms.field(c) : c.primary,
+              borderRadius: BorderRadius.circular(_radius * _fms.by(1.2, 1)),
+              border: _fms.outlined && wide
+                  ? Border.fromBorderSide(_fms.fieldSide(c, active: _open))
+                  : null,
             ),
             child: Material(
               type: MaterialType.transparency,
               // Lay the row out at its final width while the box still grows.
               child: OverflowBox(
                 alignment: Alignment.centerLeft,
-                minWidth: _open ? box.maxWidth : _size,
-                maxWidth: _open ? box.maxWidth : _size,
+                minWidth: wide ? box.maxWidth : _size,
+                maxWidth: wide ? box.maxWidth : _size,
                 child: Row(
                   children: [
                     SizedBox.square(
@@ -133,34 +143,47 @@ class _FmsSearchState extends State<FmsSearch> {
                       child: IconButton(
                         tooltip: 'Buka pencarian',
                         onPressed: () => _toggle(true),
-                        icon: Icon(Icons.search_rounded, color: ink),
+                        icon: Icon(
+                          Icons.search_rounded,
+                          size: _fms.by(24, 20),
+                          color: ink,
+                        ),
                       ),
                     ),
-                    if (_open) ...[
+                    if (wide) ...[
                       Expanded(
                         child: TextField(
                           cursorColor: c.onSurface,
+                          onTap: () => _open ? null : _toggle(true),
                           controller: _text,
                           focusNode: _focus,
                           onChanged: (_) => setState(() {}),
                           style: TextStyle(
                             color: ink,
-                            fontSize: 17,
-                            fontWeight: FontWeight.w600,
+                            fontSize: _fms.by(_fms.font(17), _fms.text),
+                            fontWeight: _fms.by(_fms.semi, FontWeight.w400),
                           ),
                           decoration: InputDecoration(
                             hintText: widget.hint,
                             hintStyle: TextStyle(color: c.onSurfaceVariant),
                             border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            isCollapsed: true,
                             filled: false,
                           ),
                         ),
                       ),
-                      IconButton(
-                        tooltip: 'Tutup pencarian',
-                        onPressed: () => _toggle(false),
-                        icon: Icon(Icons.close_rounded, color: ink),
-                      ),
+                      if (_open)
+                        IconButton(
+                          tooltip: 'Tutup pencarian',
+                          onPressed: () => _toggle(false),
+                          icon: Icon(
+                            Icons.close_rounded,
+                            size: _fms.by(24, 20),
+                            color: ink,
+                          ),
+                        ),
                     ],
                   ],
                 ),
@@ -176,7 +199,10 @@ class _FmsSearchState extends State<FmsSearch> {
                 padding: const EdgeInsets.all(17),
                 child: Text(
                   'Tidak ada "${_text.text}". Coba kata lain.',
-                  style: TextStyle(color: c.onSurfaceVariant, fontSize: 16),
+                  style: TextStyle(
+                    color: c.onSurfaceVariant,
+                    fontSize: _fms.text,
+                  ),
                 ),
               ),
           ],

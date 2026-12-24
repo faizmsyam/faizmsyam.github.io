@@ -1,0 +1,12 @@
+/* names */
+.fms-slides {
+  --btn-h: var(--fms-button-h, 40px);
+}
+.fms-slides article { height: 148px; }
+.fms-slides h3 { font-size: calc(var(--text) + 6px); letter-spacing: -.01em; }
+.fms-slides p { font-size: calc(var(--text) - 1px); font-weight: 400; }
+.fms-slides i { opacity: .08; }
+.fms-slides-nav { gap: 8px; }
+.fms-slides-nav span { width: calc(7px + 13px * var(--on, 0)); height: 7px; }
+.fms-slides-nav button { width: calc(var(--btn-h) - 6px); height: calc(var(--btn-h) - 6px); }
+.fms-slides svg { width: 18px; }

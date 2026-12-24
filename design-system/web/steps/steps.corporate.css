@@ -1,0 +1,5 @@
+.fms-steps li { font-size: calc(var(--text) - 2px); font-weight: 400; }
+.fms-steps i { border-width: 1.5px; border-radius: 50%; font-size: calc(var(--text) - 2px); }
+.fms-steps svg { width: 16px; stroke-width: 3; }
+.fms-steps li + li::before { height: 1.5px; top: calc(var(--dot) / 2 - .75px); }
+.fms-steps [aria-current] { font-weight: var(--semi); }

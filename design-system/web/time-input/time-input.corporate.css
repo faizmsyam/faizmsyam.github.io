@@ -1,0 +1,7 @@
+.fms-time { gap: 6px; }
+.fms-time > label:first-child { font-size: calc(var(--text) - 1px); font-weight: var(--semi); }
+.fms-time-box input { font-weight: 400; }
+.fms-time svg { width: 18px; stroke-width: 1.9; }
+.fms-time-pop { gap: 4px; padding: 4px; }
+.fms-time-pop [role="option"] { font-weight: 400; }
+.fms-time-pop [aria-selected="true"] { font-weight: var(--semi); }

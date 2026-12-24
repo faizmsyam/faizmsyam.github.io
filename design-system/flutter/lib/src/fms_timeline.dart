@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'fms_theme.dart';
+
 class FmsTrackStep {
   const FmsTrackStep(this.title, this.caption);
 
@@ -13,12 +15,12 @@ class FmsTimeline extends StatefulWidget {
     super.key,
     required this.steps,
     required this.current,
-    this.radius = 14,
+    this.radius,
   });
 
   final List<FmsTrackStep> steps;
   final int current;
-  final double radius;
+  final double? radius;
 
   @override
   State<FmsTimeline> createState() => _FmsTimelineState();
@@ -26,6 +28,9 @@ class FmsTimeline extends StatefulWidget {
 
 class _FmsTimelineState extends State<FmsTimeline>
     with TickerProviderStateMixin {
+  FmsTokens get _fms => FmsTokens.of(context);
+  double get _radius => widget.radius ?? _fms.radius;
+
   late final AnimationController _pour = AnimationController(
     vsync: this,
     duration: Duration(milliseconds: 400 + widget.current * 400),
@@ -52,9 +57,11 @@ class _FmsTimelineState extends State<FmsTimeline>
         final double t = _pulse.value;
         return DecoratedBox(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(widget.radius.clamp(5.0, 13.0)),
+            borderRadius: BorderRadius.circular(
+              _fms.by(_radius.clamp(5.0, 13.0), 99),
+            ),
             boxShadow: [
-              if (active)
+              if (active && _fms.lively)
                 BoxShadow(
                   color: c.primary.withValues(alpha: 0.6 * (1 - t)),
                   spreadRadius: 16 * t,
@@ -65,18 +72,24 @@ class _FmsTimelineState extends State<FmsTimeline>
         );
       },
       child: Container(
-        width: 26,
-        height: 26,
+        width: _fms.by(26, 20),
+        height: _fms.by(26, 20),
         decoration: BoxDecoration(
           color: done ? c.primary : c.surface,
           border: Border.all(
             color: done || active ? c.primary : c.outlineVariant,
-            width: active ? 8 : 4,
+            width: active ? _fms.by(8, 5) : _fms.by(4, 2),
           ),
-          borderRadius: BorderRadius.circular(widget.radius.clamp(5.0, 13.0)),
+          borderRadius: BorderRadius.circular(
+            _fms.by(_radius.clamp(5.0, 13.0), 99),
+          ),
         ),
         child: done
-            ? Icon(Icons.check_rounded, size: 17, color: c.onPrimary)
+            ? Icon(
+                Icons.check_rounded,
+                size: _fms.by(17, 13),
+                color: c.onPrimary,
+              )
             : null,
       ),
     );
@@ -95,14 +108,14 @@ class _FmsTimelineState extends State<FmsTimeline>
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             SizedBox(
-              width: 26,
+              width: _fms.by(26, 20),
               child: Column(
                 children: [
                   _node(i, c),
                   if (!last)
                     Expanded(
                       child: SizedBox(
-                        width: 4,
+                        width: _fms.by(4, 2),
                         child: ColoredBox(
                           color: c.outlineVariant,
                           child: AnimatedBuilder(
@@ -125,10 +138,10 @@ class _FmsTimelineState extends State<FmsTimeline>
                 ],
               ),
             ),
-            const SizedBox(width: 20),
+            SizedBox(width: _fms.by(20, 14)),
             Expanded(
               child: Padding(
-                padding: EdgeInsets.only(bottom: last ? 0 : 22),
+                padding: EdgeInsets.only(bottom: last ? 0 : _fms.by(22, 16)),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -136,8 +149,8 @@ class _FmsTimelineState extends State<FmsTimeline>
                       step.title,
                       style: TextStyle(
                         color: reached ? c.onSurface : c.onSurfaceVariant,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
+                        fontSize: _fms.text,
+                        fontWeight: _fms.bold,
                       ),
                     ),
                     Text(
@@ -146,8 +159,8 @@ class _FmsTimelineState extends State<FmsTimeline>
                         color: active
                             ? c.onPrimaryContainer
                             : c.onSurfaceVariant,
-                        fontSize: 15,
-                        fontWeight: active ? FontWeight.w700 : FontWeight.w400,
+                        fontSize: _fms.by(_fms.font(15), _fms.text - 2),
+                        fontWeight: active ? _fms.bold : FontWeight.w400,
                       ),
                     ),
                   ],

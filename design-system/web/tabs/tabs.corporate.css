@@ -1,0 +1,13 @@
+/* names */
+.fms-tabs {
+  --semi: var(--fms-semi, 500);
+  --subtle: var(--fms-subtle, #f5f6f8);
+}
+.fms-tabs { container-type: inline-size; }
+.fms-tabs [role="tablist"] { gap: 4px; }
+.fms-tabs [role="tablist"]::after { height: 2px; border-radius: 0; }
+.fms-tabs [role="tab"] { flex: none; min-height: var(--btn-h); padding: 0 clamp(6px, 3cqw, 12px); font-size: calc(var(--text) - 1px); font-weight: var(--semi); }
+.fms-tabs [role="tab"] small { padding: 0 6px; border-radius: 99px; background: var(--subtle); color: var(--muted); font-size: calc(var(--text) - 3px); }
+.fms-tabs [role="tabpanel"] { padding-top: 14px; }
+.fms-tabs [role="tabpanel"] > section > b { font-size: var(--text); font-weight: var(--bold); }
+.fms-tabs [role="tabpanel"] > section > p { font-size: calc(var(--text) - 1px); }

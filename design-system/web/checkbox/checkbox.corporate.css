@@ -1,0 +1,4 @@
+.fms-tick legend { padding-bottom: 6px; font-size: calc(var(--text) - 1px); font-weight: var(--semi); }
+.fms-tick label { gap: 9px; min-height: calc(var(--check) + 12px); font-weight: 400; }
+.fms-tick label:has(small) { align-items: start; padding: 5px 0; }
+.fms-tick label:has(small) input { margin-top: 2px; }

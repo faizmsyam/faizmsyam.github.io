@@ -1,0 +1,26 @@
+<form class="fms-form" novalidate>
+  <div class="fms-form-errors" tabindex="-1" hidden></div>
+  <fieldset>
+    <legend>Pemilik</legend>
+    <p>
+      <label for="fms-f-name">Nama lengkap</label>
+      <input id="fms-f-name" name="nama" autocomplete="name" required data-error="Tulis nama lengkap sesuai KTP.">
+    </p>
+    <p>
+      <label for="fms-f-email">Email</label>
+      <input id="fms-f-email" name="email" type="email" autocomplete="email" required data-error="Tulis email yang lengkap, misalnya rani@toko.id.">
+    </p>
+  </fieldset>
+  <fieldset>
+    <legend>Toko</legend>
+    <p>
+      <label for="fms-f-shop">Nama toko</label>
+      <input id="fms-f-shop" name="toko" required minlength="3" data-error="Nama toko minimal 3 huruf.">
+    </p>
+    <p>
+      <label for="fms-f-note">Catatan</label>
+      <textarea id="fms-f-note" name="catatan" rows="2"></textarea>
+    </p>
+  </fieldset>
+  <button type="submit">Daftarkan toko</button>
+</form>

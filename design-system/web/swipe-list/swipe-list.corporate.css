@@ -1,0 +1,11 @@
+/* names */
+.fms-swipe-list {
+  --semi: var(--fms-semi, 500);
+  --soft: var(--fms-brand-soft, #e5efff);
+}
+.fms-swipe-list li { height: calc(var(--cell-h) + 22px); }
+.fms-swipe-row b { font-size: calc(var(--text) - 1px); font-weight: var(--semi); }
+.fms-swipe-row span { font-size: calc(var(--text) - 2px); }
+.fms-swipe-list button { font-size: calc(var(--text) - 3px); font-weight: var(--semi); }
+.fms-swipe-list button[data-do="archive"], .fms-swipe-list li.is-moved { background: var(--soft); color: var(--tone); }
+.fms-swipe-list svg { width: 19px; }

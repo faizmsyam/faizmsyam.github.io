@@ -4,13 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FMS Design System</title>
-<meta name="claude:search" content="Design system FMS Projects: galeri komponen UI interaktif untuk Web (HTML/CSS/JS) dan Flutter yang bisa langsung disalin. Pengunjung menggeser huruf F, M, dan S untuk mengatur bentuk, gerak, dan warna, lalu menyalin tema dan kode komponen. Tampilannya berupa bidang warna datar satu nada. Mirip situs dokumentasi design system dan UI gallery.">
-<meta name="description" content="Komponen interaktif untuk Web dan Flutter dari FMS Projects. Atur temanya, salin kodenya, langsung pakai.">
+<meta name="claude:search" content="Design system FMS Projects: galeri komponen UI interaktif untuk Web (HTML/CSS/JS) dan Flutter yang bisa langsung disalin, dalam dua gaya: Global yang penuh warna dan Corporate yang bersih. Pengunjung mengatur ukuran tombol, kolom isian, sudut, warna, dan gerak, lalu menyalin tema dan kode komponen. Mirip situs dokumentasi design system dan UI gallery.">
+<meta name="description" content="Komponen interaktif untuk Web dan Flutter dari FMS Projects, dalam gaya Global dan Corporate. Atur temanya, salin kodenya, langsung pakai.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ffc527'/%3E%3Cpath d='M9 25V7h15M9 16h10' fill='none' stroke='%232f1c00' stroke-width='5'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400..800&display=swap">
 <link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/site.corporate.css">
 <script src="assets/theme.js"></script>
 <script src="assets/boot.js"></script>
 </head>
@@ -34,10 +35,14 @@
   <div class="hero-text">
     <h1 id="judul">FMS Design System</h1>
     <div>
-      <p><span data-count="all">57</span> komponen dan layar interaktif untuk Web dan Flutter. Geser titik putih di setiap huruf untuk membentuk temanya, lalu salin kodenya.</p>
+      <p><span data-count="all">57</span> komponen dan layar interaktif untuk Web dan Flutter, dalam dua gaya. Pilih gayanya, geser titik putih di setiap huruf untuk membentuk temanya, lalu salin kodenya.</p>
       <div class="hero-cta">
+        <div class="seg looks" id="style" role="radiogroup" aria-label="Gaya">
+          <button type="button" role="radio" data-look="global">Global</button>
+          <button type="button" role="radio" data-look="corporate">Corporate</button>
+        </div>
         <a class="btn" href="#komponen">Lihat komponen</a>
-        <button class="btn btn-line" type="button" data-panel>Salin tema</button>
+        <button class="btn btn-line" type="button" data-panel>Atur ukuran</button>
       </div>
     </div>
   </div>
@@ -71,10 +76,13 @@
       <button type="button" role="radio" data-platform="html" aria-checked="true">HTML</button>
       <button type="button" role="radio" data-platform="dart" aria-checked="false">Flutter</button>
     </div>
-    <button class="theme-btn" type="button" data-panel><i></i>Tema</button>
+    <button class="theme-btn" type="button" data-panel><i></i>Setelan</button>
   </div>
   <p class="sr" id="found" role="status"></p>
-  <div class="quilt" id="quilt"></div>
+  <div class="shelf">
+    <nav class="index" id="index" aria-label="Daftar komponen"></nav>
+    <div class="quilt" id="quilt"></div>
+  </div>
   <div class="none" id="none" hidden>
     <p>Tidak ada komponen yang cocok dengan <b id="none-q"></b>.</p>
     <button class="btn" type="button" id="reset">Tampilkan semua</button>
@@ -83,7 +91,7 @@
 
 <section class="band" id="fondasi" aria-labelledby="h-fondasi">
   <h2 id="h-fondasi">Fondasi</h2>
-  <p class="lead">Semua nilai di bawah berasal dari tiga huruf di atas. Klik nilai mana pun untuk menyalinnya.</p>
+  <p class="lead">Semua nilai di bawah mengikuti gaya dan setelan yang sedang aktif. Klik nilai mana pun untuk menyalinnya.</p>
 
   <h3>Warna</h3>
   <div class="ramp" id="ramp"></div>
@@ -91,6 +99,20 @@
 
   <h3>Tipografi</h3>
   <div class="type" id="type"></div>
+
+  <h3 id="setelan">Setelan ukuran</h3>
+  <p class="lead">Satu nama dipakai di semua komponen, jadi mengubah satu nilai mengubah semuanya. Tulis di <code>:root</code> untuk seluruh aplikasi, di satu kelas untuk satu bagian, atau di <code>style</code> untuk satu elemen.</p>
+  <div class="scopes">
+    <pre tabindex="0"><code>/* seluruh aplikasi */
+:root { --fms-button-pad: 28px; }</code></pre>
+    <pre tabindex="0"><code>/* satu bagian saja */
+.form-ringkas { --fms-field-h: 36px; }</code></pre>
+    <pre tabindex="0"><code>&lt;!-- satu elemen --&gt;
+&lt;button class="fms-button" style="--fms-radius: 999px"&gt;</code></pre>
+  </div>
+  <div class="sizes" tabindex="0" role="region" aria-labelledby="setelan">
+    <table id="sizes"></table>
+  </div>
 
   <div class="cols">
     <div>
@@ -131,12 +153,13 @@
   <div class="install-text">
     <h2 id="h-pasang">Pasang di project</h2>
     <ol>
-      <li><b>Salin tema.</b> Tempel CSS-nya di stylesheet utama, atau simpan sebagai <code>fms_theme.dart</code> di Flutter.</li>
-      <li><b>Salin komponen.</b> Setiap kode berdiri sendiri: tanpa npm install, tanpa package pihak ketiga.</li>
+      <li><b>Pilih satu gaya.</b> <code>fms.css</code> untuk Global, <code>fms-corporate.css</code> untuk Corporate. <code>fms.js</code> sama untuk keduanya, jadi pindah gaya cukup mengganti satu <code>&lt;link&gt;</code>.</li>
+      <li><b>Salin komponen.</b> HTML, CSS, dan JavaScript-nya terpisah, masing-masing berdiri sendiri: tanpa npm install, tanpa package pihak ketiga.</li>
+      <li><b>Atur ukurannya.</b> Buka Setelan, geser nilainya, lalu salin tab "Yang berubah" ke stylesheet kamu.</li>
       <li><b>Sambungkan data.</b> Isi teks, lalu tangani event atau callback yang tercantum di tab Panduan.</li>
     </ol>
-    <p>Tanpa tema pun komponen tetap jalan, karena warna, radius, dan kurva yang sedang aktif ikut ditulis di kode yang kamu salin.</p>
-    <p>Mau semuanya sekaligus? Berkas di bawah berisi tema dan seluruh komponen, <code>fms.css</code> dan <code>fms.js</code> untuk Web, <code>fms_ui.dart</code> untuk Flutter.</p>
+    <p>Tanpa tema pun komponen tetap jalan, karena warna, ukuran, dan kurva yang sedang aktif ikut ditulis di kode yang kamu salin.</p>
+    <p>Mau semuanya sekaligus? Berkas di bawah berisi tema dan seluruh komponen. Untuk elemen yang ditambahkan belakangan, panggil <code>FMS.mount()</code>.</p>
     <div class="saves" id="saves"></div>
   </div>
   <div class="code" id="theme-code"></div>
@@ -168,7 +191,13 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
         <button type="button" role="radio" data-tone="ink">Gelap</button>
         <button type="button" role="radio" data-tone="bright">Cerah</button>
       </div>
-      <button class="icon-btn" type="button" id="d-reload" aria-label="Muat ulang pratinjau"></button>
+      <div class="d-more">
+        <div class="seg" id="d-lang" role="radiogroup" aria-label="Bahasa pratinjau" hidden>
+          <button type="button" role="radio" data-lang="id" aria-label="Indonesia">ID</button>
+          <button type="button" role="radio" data-lang="en" aria-label="Inggris">EN</button>
+        </div>
+        <button class="icon-btn" type="button" id="d-reload" aria-label="Muat ulang pratinjau"></button>
+      </div>
     </div>
     <div class="stage" id="d-host"></div>
   </div>
@@ -196,26 +225,35 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 <dialog id="panel" aria-labelledby="p-title">
   <div class="p-head">
-    <h2 id="p-title">Tema</h2>
-    <button class="icon-btn" type="button" id="p-close" aria-label="Tutup panel tema"></button>
+    <h2 id="p-title">Setelan</h2>
+    <button class="icon-btn" type="button" id="p-close" aria-label="Tutup setelan"></button>
   </div>
+  <div class="p-sample" id="p-sample" role="group" aria-label="Contoh hasil"></div>
   <div class="p-body">
+    <div class="pick"><span>Gaya</span><div class="seg" id="p-style" role="radiogroup" aria-label="Gaya">
+      <button type="button" role="radio" data-look="global">Global</button>
+      <button type="button" role="radio" data-look="corporate">Corporate</button>
+    </div></div>
+    <div class="pick"><span>Kerapatan</span><div class="seg" id="density" role="radiogroup" aria-label="Kerapatan">
+      <button type="button" role="radio" data-density="compact">Rapat</button>
+      <button type="button" role="radio" data-density="normal">Sedang</button>
+      <button type="button" role="radio" data-density="roomy">Lega</button>
+    </div></div>
     <fieldset>
       <legend>Warna brand</legend>
       <div class="swatches" id="swatches"></div>
       <label class="hex"><input type="color" id="brand-pick" aria-label="Pilih warna brand"><input type="text" id="brand-hex" spellcheck="false" maxlength="7" aria-label="Kode hex warna brand" placeholder="#3f3fd4"></label>
       <p class="hint" id="brand-note"></p>
     </fieldset>
-    <label class="range">Radius <output id="o-radius"></output><input type="range" id="r-radius" min="0" max="28" step="1"></label>
-    <label class="range">Pantulan <output id="o-bounce"></output><input type="range" id="r-bounce" min="0" max="0.7" step="0.05"></label>
-    <label class="range">Durasi <output id="o-duration"></output><input type="range" id="r-duration" min="200" max="900" step="50"></label>
-    <div class="p-actions">
-      <button class="btn" type="button" data-export="css">Salin CSS</button>
-      <button class="btn" type="button" data-export="flutter">Salin Flutter</button>
-      <button class="btn btn-line" type="button" data-export="tailwind">Tailwind v4</button>
-      <button class="btn btn-line" type="button" data-export="json">JSON</button>
-    </div>
-    <button class="link" type="button" id="theme-reset">Kembalikan ke bawaan</button>
+    <div class="knobs" id="knobs"></div>
+  </div>
+  <div class="p-actions">
+    <button class="btn" type="button" data-export="changes">Salin yang berubah</button>
+    <button class="btn btn-line" type="button" data-export="css">CSS</button>
+    <button class="btn btn-line" type="button" data-export="tailwind">Tailwind</button>
+    <button class="btn btn-line" type="button" data-export="config">Config</button>
+    <button class="btn btn-line" type="button" data-export="flutter">Flutter</button>
+    <button class="link" type="button" id="theme-reset">Kembalikan semua ke bawaan</button>
   </div>
 </dialog>
 

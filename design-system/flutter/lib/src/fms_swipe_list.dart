@@ -1,4 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+
+import 'fms_theme.dart';
+
 import 'package:flutter/services.dart';
 
 class FmsSwipeItem {
@@ -15,19 +18,22 @@ class FmsSwipeList extends StatefulWidget {
     required this.items,
     required this.onArchive,
     required this.onDelete,
-    this.radius = 14,
+    this.radius,
   });
 
   final List<FmsSwipeItem> items;
   final ValueChanged<FmsSwipeItem> onArchive;
   final ValueChanged<FmsSwipeItem> onDelete;
-  final double radius;
+  final double? radius;
 
   @override
   State<FmsSwipeList> createState() => _FmsSwipeListState();
 }
 
 class _FmsSwipeListState extends State<FmsSwipeList> {
+  FmsTokens get _fms => FmsTokens.of(context);
+  double get _radius => widget.radius ?? _fms.radius;
+
   late final List<FmsSwipeItem> _items = [...widget.items];
   FmsSwipeItem? _opened;
 
@@ -44,8 +50,8 @@ class _FmsSwipeListState extends State<FmsSwipeList> {
       color: c.surface,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(widget.radius + 4),
-        side: BorderSide(color: c.outlineVariant, width: 2),
+        borderRadius: BorderRadius.circular(_radius + 4),
+        side: BorderSide(color: c.outlineVariant, width: _fms.line),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -88,7 +94,8 @@ class _SwipeRow extends StatefulWidget {
 
 class _SwipeRowState extends State<_SwipeRow>
     with SingleTickerProviderStateMixin {
-  static const Curve _spring = Cubic(0.34, 1.55, 0.64, 1);
+  FmsTokens get _fms => FmsTokens.of(context);
+
   static const double _open = -164;
   static const double _height = 76;
 
@@ -118,7 +125,7 @@ class _SwipeRowState extends State<_SwipeRow>
 
   Future<void> _leave(double width, VoidCallback report) async {
     setState(() => _x = -width);
-    await Future<void>.delayed(const Duration(milliseconds: 160));
+    await Future<void>.delayed(_fms.time(160));
     if (!mounted) return;
     await _fold.reverse();
     report();
@@ -159,8 +166,8 @@ class _SwipeRowState extends State<_SwipeRow>
                 label,
                 style: TextStyle(
                   color: ink,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
+                  fontSize: _fms.font(14),
+                  fontWeight: _fms.bold,
                 ),
               ),
             ],
@@ -218,7 +225,7 @@ class _SwipeRowState extends State<_SwipeRow>
                 ),
                 AnimatedPositioned(
                   duration: Duration(milliseconds: _dragging ? 0 : 420),
-                  curve: _spring,
+                  curve: _fms.spring,
                   left: _x,
                   width: width,
                   top: 0,
@@ -254,8 +261,8 @@ class _SwipeRowState extends State<_SwipeRow>
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: c.onSurface,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
+                              fontSize: _fms.text,
+                              fontWeight: _fms.bold,
                             ),
                           ),
                           Text(
@@ -264,7 +271,7 @@ class _SwipeRowState extends State<_SwipeRow>
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: c.onSurfaceVariant,
-                              fontSize: 15,
+                              fontSize: _fms.font(15),
                             ),
                           ),
                         ],

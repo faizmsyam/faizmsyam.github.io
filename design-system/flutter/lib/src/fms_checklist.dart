@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'fms_theme.dart';
+
 /// Task list with drawn check marks, strike-through and a progress bar.
 class FmsChecklist extends StatefulWidget {
   const FmsChecklist({
@@ -8,21 +10,23 @@ class FmsChecklist extends StatefulWidget {
     required this.items,
     this.initial = const {},
     this.onChanged,
-    this.radius = 14,
+    this.radius,
   });
 
   final String title;
   final List<String> items;
   final Set<int> initial;
   final ValueChanged<Set<int>>? onChanged;
-  final double radius;
+  final double? radius;
 
   @override
   State<FmsChecklist> createState() => _FmsChecklistState();
 }
 
 class _FmsChecklistState extends State<FmsChecklist> {
-  static const Curve _spring = Cubic(0.34, 1.55, 0.64, 1);
+  FmsTokens get _fms => FmsTokens.of(context);
+  double get _radius => widget.radius ?? _fms.radius;
+
   late final Set<int> _done = {...widget.initial};
 
   void _toggle(int i) {
@@ -44,17 +48,17 @@ class _FmsChecklistState extends State<FmsChecklist> {
         behavior: HitTestBehavior.opaque,
         onTap: () => _toggle(i),
         child: SizedBox(
-          height: 46,
+          height: _fms.by(46, 34),
           child: Row(
             children: [
               AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                width: 28,
-                height: 28,
+                duration: _fms.time(200),
+                width: _fms.control,
+                height: _fms.control,
                 decoration: BoxDecoration(
                   color: on ? c.primary : c.primary.withValues(alpha: 0),
                   borderRadius: BorderRadius.circular(
-                    (widget.radius * 0.6).clamp(4.0, 14.0),
+                    (_radius * 0.6).clamp(4.0, 14.0),
                   ),
                   border: Border.all(
                     color: on ? c.primary : c.outlineVariant,
@@ -63,26 +67,26 @@ class _FmsChecklistState extends State<FmsChecklist> {
                 ),
                 child: AnimatedScale(
                   scale: on ? 1 : 0,
-                  duration: const Duration(milliseconds: 320),
-                  curve: _spring,
+                  duration: _fms.time(320),
+                  curve: _fms.spring,
                   child: Icon(
                     Icons.check_rounded,
-                    size: 20,
+                    size: _fms.control * 20 / 28,
                     color: c.onPrimary,
                   ),
                 ),
               ),
-              const SizedBox(width: 13),
+              SizedBox(width: _fms.by(13, 10)),
               Flexible(
                 child: Stack(
                   alignment: Alignment.centerLeft,
                   children: [
                     AnimatedDefaultTextStyle(
-                      duration: const Duration(milliseconds: 300),
+                      duration: _fms.time(300),
                       style: TextStyle(
                         color: on ? c.onSurfaceVariant : c.onSurface,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
+                        fontSize: _fms.text,
+                        fontWeight: _fms.semi,
                       ),
                       child: Text(
                         widget.items[i],
@@ -94,7 +98,7 @@ class _FmsChecklistState extends State<FmsChecklist> {
                       child: Align(
                         alignment: Alignment.centerLeft,
                         child: AnimatedFractionallySizedBox(
-                          duration: const Duration(milliseconds: 350),
+                          duration: _fms.time(350),
                           curve: Curves.easeOut,
                           alignment: Alignment.centerLeft,
                           widthFactor: on ? 1 : 0,
@@ -132,8 +136,8 @@ class _FmsChecklistState extends State<FmsChecklist> {
                 widget.title,
                 style: TextStyle(
                   color: c.onSurface,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
+                  fontSize: _fms.font(18),
+                  fontWeight: _fms.heavy,
                 ),
               ),
             ),
@@ -143,8 +147,8 @@ class _FmsChecklistState extends State<FmsChecklist> {
                 finished ? 'Selesai' : '${_done.length} dari $total',
                 style: TextStyle(
                   color: c.onSurfaceVariant,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
+                  fontSize: _fms.font(15),
+                  fontWeight: _fms.semi,
                 ),
               ),
             ),
@@ -157,7 +161,7 @@ class _FmsChecklistState extends State<FmsChecklist> {
             color: c.outlineVariant,
             child: TweenAnimationBuilder<double>(
               tween: Tween<double>(end: total == 0 ? 0 : _done.length / total),
-              duration: const Duration(milliseconds: 450),
+              duration: _fms.duration,
               curve: Curves.easeOutCubic,
               builder: (BuildContext context, double t, Widget? child) =>
                   Transform.scale(

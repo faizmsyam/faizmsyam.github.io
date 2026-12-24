@@ -1,0 +1,47 @@
+.fms-sheet-open { height: calc(var(--fms-button-h, 48px) + 4px); padding: 0 calc(var(--fms-button-pad, 22px) + 2px); border: 0; border-radius: var(--fms-button-radius, var(--fms-radius, 14px)); background: var(--fms-brand, #ffb800); color: var(--fms-on-brand, #2f1c00); font: inherit; font-weight: var(--fms-bold, 700); cursor: pointer; }
+.fms-sheet {
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --surface: var(--fms-surface, #ffffff);
+  --subtle: var(--fms-subtle, #f9f6f0);
+  --line: var(--fms-line, #e3ddd3);
+  --tone: var(--fms-brand-text, #875f00);
+  --r: var(--fms-radius, 14px);
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, cubic-bezier(.34, 1.56, .64, 1));
+  --text: var(--fms-text, 16px);
+  --semi: var(--fms-semi, 600);
+  --btn-h: var(--fms-button-h, 48px);
+  position: fixed;
+  inset: auto 0 0;
+  box-sizing: border-box;
+  width: min(100%, 460px);
+  max-width: none;
+  margin: 0 auto;
+  /* Extra room below hides the edge while the spring overshoots. */
+  padding: 0 12px 62px;
+  margin-bottom: -48px;
+  border: 0;
+  border-radius: calc(var(--r) * 1.8) calc(var(--r) * 1.8) 0 0;
+  background: var(--surface);
+  color: var(--ink);
+  transform: translateY(100%);
+  transition: transform .26s ease-in, overlay .26s allow-discrete, display .26s allow-discrete;
+}
+.fms-sheet::backdrop { background: rgb(0 0 0 / .55); opacity: 0; transition: opacity .26s, overlay .26s allow-discrete, display .26s allow-discrete; }
+.fms-sheet[open] { transform: translateY(var(--drag, 0px)); }
+.fms-sheet[open]:not(.is-dragging) { transition: transform var(--dur) var(--spring); }
+.fms-sheet[open]::backdrop { opacity: 1; }
+@starting-style {
+  .fms-sheet[open] { transform: translateY(100%); }
+  .fms-sheet[open]::backdrop { opacity: 0; }
+}
+.fms-sheet-grip { padding: 12px 12px 14px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.fms-sheet-grip::before { content: ""; display: block; width: 46px; height: 5px; margin: 0 auto 14px; border-radius: 3px; background: var(--line); }
+.fms-sheet h2 { margin: 0; font-size: calc(var(--text) + 6px); letter-spacing: -.02em; }
+.fms-sheet ul { margin: 0; padding: 0; list-style: none; }
+.fms-sheet li button { display: flex; align-items: center; gap: 14px; width: 100%; height: calc(var(--btn-h) + 8px); padding: 0 12px; border: 0; border-radius: var(--r); background: none; color: inherit; font: inherit; font-weight: var(--semi); text-align: left; cursor: pointer; }
+.fms-sheet li button:hover { background: var(--subtle); }
+.fms-sheet svg { width: 25px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.fms-sheet button:focus-visible, .fms-sheet-open:focus-visible { outline: var(--fms-ring, 3px) solid var(--fms-brand-text, #875f00); outline-offset: -3px; }
+@media (prefers-reduced-motion: reduce) { .fms-sheet, .fms-sheet::backdrop { transition: none !important; } }
