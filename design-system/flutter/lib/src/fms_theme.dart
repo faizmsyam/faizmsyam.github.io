@@ -1,4 +1,4 @@
-// FMS Design System v2.0.0 | MIT License | (c) 2026 FMS Projects
+// FMS Design System v2.1.0 | MIT License | (c) 2026 FMS Projects
 import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
@@ -1612,6 +1612,148 @@ class FmsPlainInput extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Kolom isian untuk layar akun. Labelnya ikut setelan, galatnya di bawah,
+/// dan kata sandi punya tombol untuk melihat isinya.
+class FmsEntry extends StatefulWidget {
+  const FmsEntry({
+    super.key,
+    required this.label,
+    required this.controller,
+    this.focusNode,
+    this.error,
+    this.secret = false,
+    this.autofill,
+    this.keyboardType,
+    this.formatters,
+    this.style,
+    this.onChanged,
+    this.onSubmitted,
+  });
+
+  final String label;
+  final TextEditingController controller;
+  final FocusNode? focusNode;
+
+  /// Pesan galat. Kalau diisi, kotaknya merah dan pesannya dibacakan.
+  final String? error;
+  final bool secret;
+
+  /// Salah satu [AutofillHints], supaya pengelola kata sandi bisa mengisi.
+  final String? autofill;
+  final TextInputType? keyboardType;
+  final List<TextInputFormatter>? formatters;
+  final TextStyle? style;
+  final ValueChanged<String>? onChanged;
+
+  /// Kalau diisi, tombol di papan ketik menyelesaikan form, bukan pindah kolom.
+  final VoidCallback? onSubmitted;
+
+  @override
+  State<FmsEntry> createState() => _FmsEntryState();
+}
+
+class _FmsEntryState extends State<FmsEntry> {
+  bool _hidden = true;
+
+  @override
+  Widget build(BuildContext context) {
+    final FmsTokens fms = FmsTokens.of(context);
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final bool wrong = widget.error != null;
+    InputBorder edge(BorderSide side) => fms.outlined || !fms.labelInside
+        ? OutlineInputBorder(
+            borderRadius: BorderRadius.circular(fms.fieldRadius),
+            borderSide: side,
+          )
+        : UnderlineInputBorder(
+            borderRadius: BorderRadius.circular(fms.fieldRadius),
+            borderSide: side,
+          );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (!fms.labelInside) ExcludeSemantics(child: FmsLabel(widget.label)),
+        Semantics(
+          label: fms.labelInside ? null : widget.label,
+          child: TextField(
+            controller: widget.controller,
+            focusNode: widget.focusNode,
+            obscureText: widget.secret && _hidden,
+            autocorrect: false,
+            enableSuggestions: !widget.secret,
+            autofillHints: [if (widget.autofill != null) widget.autofill!],
+            keyboardType: widget.keyboardType,
+            inputFormatters: widget.formatters,
+            textInputAction: widget.onSubmitted == null
+                ? TextInputAction.next
+                : TextInputAction.done,
+            cursorColor: c.onSurface,
+            style: FmsPlainInput.styleOf(context).merge(widget.style),
+            onChanged: widget.onChanged,
+            onSubmitted: widget.onSubmitted == null
+                ? null
+                : (_) => widget.onSubmitted!(),
+            decoration: InputDecoration(
+              labelText: fms.labelInside ? widget.label : null,
+              labelStyle: TextStyle(
+                color: c.onSurfaceVariant,
+                fontWeight: FontWeight.w400,
+                letterSpacing: 0,
+              ),
+              filled: true,
+              fillColor: fms.field(c),
+              isDense: !fms.labelInside,
+              contentPadding: fms.labelInside
+                  ? EdgeInsets.fromLTRB(fms.fieldPad, 8, 8, 8)
+                  : EdgeInsets.symmetric(
+                      horizontal: fms.fieldPad,
+                      vertical: (fms.fieldHeight - fms.text * 1.5) / 2,
+                    ),
+              border: edge(fms.fieldSide(c, error: wrong)),
+              enabledBorder: edge(fms.fieldSide(c, error: wrong)),
+              focusedBorder: edge(
+                fms.fieldSide(c, active: true, error: wrong),
+              ),
+              suffixIcon: widget.secret
+                  ? IconButton(
+                      tooltip: _hidden
+                          ? 'Tampilkan kata sandi'
+                          : 'Sembunyikan kata sandi',
+                      onPressed: () => setState(() => _hidden = !_hidden),
+                      icon: Icon(
+                        _hidden
+                            ? Icons.visibility_off_outlined
+                            : Icons.visibility_outlined,
+                        size: fms.by(24, 20),
+                        color: c.onSurfaceVariant,
+                      ),
+                    )
+                  : null,
+            ),
+          ),
+        ),
+        if (wrong)
+          Padding(
+            padding: const EdgeInsets.only(top: 5),
+            child: Semantics(
+              liveRegion: true,
+              child: Text(
+                widget.error!,
+                style: TextStyle(
+                  color: c.error,
+                  fontSize: fms.text - 2,
+                  fontWeight: fms.by(fms.semi, FontWeight.w400),
+                  height: 1.35,
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

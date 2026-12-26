@@ -553,13 +553,30 @@ ${source(item, prefs.platform).trimEnd()}
     { rootMargin: '500px 0px' }
   );
 
+  /* A component is new as long as the major and minor version still match. */
+  const fresh = item => item.since?.replace(/\.\d+$/, '') === T.VERSION.replace(/\.\d+$/, '');
+
+  function buildReleases() {
+    const text = line => esc(line).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, (_, name, url) => `<a href="${url.replace(/^https:\/\/faizmsyam\.github\.io\/design-system\/(?=#)/, '')}">${name}</a>`);
+    const day = date => new Date(`${date}T00:00`).toLocaleDateString('id', { day: 'numeric', month: 'long', year: 'numeric' });
+    $('releases').innerHTML = (window.FMS_RELEASES || []).map(release => `
+<article>
+  <header><h3>${esc(release.version)}</h3><time datetime="${release.date}">${day(release.date)}</time></header>
+  <div>
+    <p>${text(release.note)}</p>
+    ${release.groups.map(group => `<h4>${esc(group.name)}</h4><ul>${group.items.map(item => `<li>${text(item)}</li>`).join('')}</ul>`).join('')}
+  </div>
+</article>`).join('');
+    document.querySelectorAll('[data-version]').forEach(el => (el.textContent = T.VERSION));
+  }
+
   function buildGallery() {
     for (const c of SHOWN) {
       const cell = Object.assign(document.createElement('article'), {
         innerHTML: `
   <div class="stage ${c.place === 'top' ? 'top-placed' : ''}"></div>
   <footer>
-    <button class="name" type="button" data-open aria-haspopup="dialog">${esc(c.name)}<span>${esc(c.hint)}</span></button>
+    <button class="name" type="button" data-open aria-haspopup="dialog">${esc(c.name)}${fresh(c) ? '<i>Baru</i>' : ''}<span>${esc(c.hint)}</span></button>
     <button class="copy" type="button" data-copy>${ICON.svg('copy')}<b></b><span class="sr">${esc(c.name)}</span></button>
   </footer>`,
       });
@@ -1343,6 +1360,7 @@ ${current.web ? `<section><h3>Di Flutter</h3><p>${esc(current.instead)}</p></sec
 
   /* ---------- start ---------- */
   buildGallery();
+  buildReleases();
   syncPlatform();
   syncPanel();
   paintMode();

@@ -39,8 +39,8 @@
 /* The visitor works the product instead of looking at a picture of it. */
 .fms-hero .fms-hero-try > p { margin: 0 0 10px; font-size: calc(var(--text) - 1px); font-weight: var(--semi); }
 .fms-hero-try > div { display: flex; flex-wrap: wrap; gap: 8px; }
-.fms-hero button { min-height: 44px; padding: 0 14px; border: 0; border-radius: var(--r); background: color-mix(in oklab, var(--on-brand) 12%, var(--brand)); color: inherit; font: inherit; font-weight: var(--semi); cursor: pointer; transition: transform var(--dur) var(--spring), background .15s; }
-.fms-hero button:hover { background: color-mix(in oklab, var(--on-brand) 20%, var(--brand)); }
+.fms-hero button { min-height: 44px; padding: 0 14px; border: 0; border-radius: var(--r); background: color-mix(in oklab, var(--ink) 12%, var(--brand)); color: inherit; font: inherit; font-weight: var(--semi); cursor: pointer; transition: transform var(--dur) var(--spring), background .15s; }
+.fms-hero button:hover { background: color-mix(in oklab, var(--ink) 20%, var(--brand)); }
 .fms-hero output { position: relative; display: block; height: 232px; margin: 16px 0 0; overflow: clip; }
 .fms-hero output::before { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: 14px; border-radius: 9px; background: var(--on-brand); }
 .fms-hero-paper { position: absolute; left: 18px; right: 18px; top: 7px; padding: 20px 16px 22px; background: var(--surface); color: var(--ink); font-size: calc(var(--text) - 1px); font-variant-numeric: tabular-nums; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), 95% 100%, 90% calc(100% - 7px), 85% 100%, 80% calc(100% - 7px), 75% 100%, 70% calc(100% - 7px), 65% 100%, 60% calc(100% - 7px), 55% 100%, 50% calc(100% - 7px), 45% 100%, 40% calc(100% - 7px), 35% 100%, 30% calc(100% - 7px), 25% 100%, 20% calc(100% - 7px), 15% 100%, 10% calc(100% - 7px), 5% 100%, 0 calc(100% - 7px)); }

@@ -1,4 +1,4 @@
-/*! FMS Design System v2.0.0 | MIT License | (c) 2026 FMS Projects */
+/*! FMS Design System v2.1.0 | MIT License | (c) 2026 FMS Projects */
 /* Font, opsional. Pasang di <head>:
    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&display=swap"> */
 :root {
@@ -6195,6 +6195,8 @@ a.fms-panel:hover { transform: translateY(calc(-4px * var(--motion))); box-shado
   /* Stays dark in both themes, so the colors of the code keep their contrast. */
   --ground: light-dark(var(--ink), var(--subtle));
   --glyph: light-dark(var(--surface), var(--ink));
+  /* The brand can be dark too, so keywords and focus rings take a lighter step of it. */
+  --key: color-mix(in oklab, var(--brand) 45%, var(--glyph));
   background: var(--ground);
   color: var(--glyph);
   font-size: calc(var(--text) - 2px);
@@ -6205,7 +6207,7 @@ a.fms-panel:hover { transform: translateY(calc(-4px * var(--motion))); box-shado
 .fms-code button { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 12px; border: 0; border-radius: var(--rb); background: none; color: inherit; font: inherit; font-weight: var(--bold); cursor: pointer; transition: background .15s, color .15s; }
 .fms-code button:hover { background: color-mix(in oklab, var(--glyph) 14%, transparent); }
 .fms-code button.is-copied { background: var(--brand); color: var(--on-brand); }
-.fms-code :is(button, pre):focus-visible { outline: var(--ring) solid var(--brand); outline-offset: calc(var(--ring) * -1); }
+.fms-code :is(button, pre):focus-visible { outline: var(--ring) solid var(--key); outline-offset: calc(var(--ring) * -1); }
 .fms-code svg { width: 17px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
 .fms-code pre { margin: 0; padding: 14px 0; overflow-x: auto; scrollbar-width: thin; }
 .fms-code code { display: grid; width: max-content; min-width: 100%; font: 500 calc(var(--text) - 3px)/1.75 var(--fms-mono, ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace); }
@@ -6214,7 +6216,7 @@ a.fms-panel:hover { transform: translateY(calc(-4px * var(--motion))); box-shado
 /* Added and removed lines keep their sign, so the color is only a bonus. */
 .fms-code .is-plus { background: color-mix(in oklab, #37c978 24%, transparent); }
 .fms-code .is-minus { background: color-mix(in oklab, #ff5a52 24%, transparent); }
-.fms-code b { font-weight: var(--bold); color: var(--brand); }
+.fms-code b { font-weight: var(--bold); color: var(--key); }
 .fms-code i { font-style: normal; color: color-mix(in oklab, var(--glyph) 68%, var(--ground)); }
 .fms-code u { text-decoration: none; color: #8be3ae; }
 @media (prefers-reduced-motion: reduce) {
@@ -6599,7 +6601,7 @@ a.fms-panel:hover { transform: translateY(calc(-4px * var(--motion))); box-shado
 .fms-agenda-grid button.is-out > b { font-weight: 400; }
 .fms-agenda-grid button > b { align-self: flex-start; display: grid; place-items: center; min-width: 26px; height: 26px; margin-left: 4px; border-radius: min(var(--rb), 13px); font-size: calc(var(--text) - 2px); font-weight: var(--bold); }
 .fms-agenda-grid .is-today > b { background: var(--brand); color: var(--on-brand); }
-.fms-agenda-grid i { --hue: var(--tone); overflow: hidden; box-sizing: border-box; height: 20px; margin: 0 4px; padding: 0 6px; border-radius: 6px; background: color-mix(in oklab, var(--hue) 17%, var(--surface)); color: var(--hue); font-size: calc(var(--text) - 5px); font-style: normal; font-weight: var(--bold); line-height: 20px; text-overflow: ellipsis; white-space: nowrap; }
+.fms-agenda-grid i { --hue: var(--tone); overflow: hidden; box-sizing: border-box; height: 20px; margin: 0 4px; padding: 0 6px; border-radius: 6px; background: color-mix(in oklab, var(--hue) 17%, var(--surface)); color: color-mix(in oklab, var(--hue) 80%, var(--ink)); font-size: calc(var(--text) - 5px); font-style: normal; font-weight: var(--bold); line-height: 20px; text-overflow: ellipsis; white-space: nowrap; }
 .fms-agenda [data-tone="ok"] { --hue: var(--ok); }
 .fms-agenda [data-tone="warn"] { --hue: var(--warn); }
 .fms-agenda [data-tone="bad"] { --hue: var(--bad); }
@@ -7142,6 +7144,219 @@ a.fms-panel:hover { transform: translateY(calc(-4px * var(--motion))); box-shado
 @media (prefers-reduced-motion: reduce) {
   .fms-login, .fms-login::before, .fms-login::after,
   .fms-login *, .fms-login ::before, .fms-login ::after { transition-duration: .01ms !important; animation: none !important; }
+}
+
+/* Layar daftar akun */
+.fms-register {
+  --brand: var(--fms-brand, #ffb800);
+  --on-brand: var(--fms-on-brand, #2f1c00);
+  --tone: var(--fms-brand-text, #875f00);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --surface: var(--fms-surface, #ffffff);
+  --line: var(--fms-line, #e3ddd3);
+  --edge-check: var(--fms-edge, #8e8575);
+  --ok: var(--fms-success, #16794a);
+  --bad: var(--fms-danger, #c8232c);
+  --r: var(--fms-radius, 14px);
+  --rb: var(--fms-button-radius, var(--fms-radius, 14px));
+  --rf: var(--fms-field-radius, var(--fms-radius, 14px));
+  --rs: var(--fms-small-radius, calc(var(--fms-radius, 14px) * .6));
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, linear(0, 0.071, 0.236, 0.436, 0.633, 0.801, 0.93, 1.018, 1.069, 1.092, 1.093, 1.082, 1.065, 1.045, 1.028, 1.013, 1.003, 0.996, 0.992, 0.991, 0.991, 0.993, 0.995, 1));
+  --text: var(--fms-text, 16px);
+  --heavy: var(--fms-heavy, 800);
+  --bold: var(--fms-bold, 700);
+  --semi: var(--fms-semi, 600);
+  --btn-h: var(--fms-button-h, 48px);
+  --btn-pad: var(--fms-button-pad, 22px);
+  --field-h: var(--fms-field-h, 56px);
+  --field-pad: var(--fms-field-pad, 17px);
+  --bg: var(--fms-field, var(--fms-subtle, #f9f6f0));
+  --edge: var(--fms-field-line, transparent);
+  --focus: var(--fms-focus, var(--fms-ink, #241a07));
+  --inside: var(--fms-inside, 1);
+  --check: var(--fms-check, 28px);
+  --line-w: var(--fms-line-w, 2px);
+  --ring: var(--fms-ring, 3px);
+  --motion: var(--fms-motion, 1);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  box-sizing: border-box;
+  width: min(100%, 390px);
+  height: 660px; /* full screen: 100dvh */
+  max-height: 100%;
+  overflow: hidden;
+  background: var(--brand);
+  color: var(--ink);
+  font-size: var(--text);
+  line-height: 1.5;
+  text-align: left;
+  perspective: 900px;
+}
+/* The card fills in while people type, then turns over once the account exists. */
+.fms-register-card { position: absolute; left: calc(50% - 116px); top: 28px; width: 232px; height: 122px; transform-style: preserve-3d; transform: rotate(-4deg); transition: transform .8s cubic-bezier(.3, 1.1, .4, 1); }
+.fms-register[data-step="1"] .fms-register-card { transform: translateY(116px) scale(1.18) rotateY(180deg); }
+.fms-register-card.is-hop { animation: fms-register-hop .4s ease-out; }
+.fms-register-card > div { position: absolute; inset: 0; display: grid; grid-template-columns: 44px minmax(0, 1fr); align-content: start; column-gap: 12px; box-sizing: border-box; padding: 17px; border-radius: calc(var(--r) * 1.2); background: var(--on-brand); color: var(--brand); backface-visibility: hidden; }
+.fms-register-card > div + div { display: grid; grid-template-columns: 1fr; place-items: center; align-content: center; transform: rotateY(180deg); }
+.fms-register-card svg { width: 84px; fill: none; stroke: currentColor; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.fms-register[data-step="1"] .fms-register-card svg { stroke-dashoffset: 0; transition: stroke-dashoffset .4s .5s ease-out; }
+.fms-register-card [data-initials] { grid-row: span 2; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--brand); color: var(--on-brand); font-style: normal; font-weight: var(--heavy); }
+.fms-register-card [data-initials]:empty::before { content: "+"; font-size: calc(var(--text) + 8px); font-weight: 400; line-height: 1; }
+.fms-register-card [data-show] { overflow: hidden; height: 22px; line-height: 22px; text-overflow: ellipsis; white-space: nowrap; }
+.fms-register-card b { font-weight: var(--heavy); }
+.fms-register-card span { font-size: calc(var(--text) - 3px); }
+.fms-register-card [data-show]:empty::before { content: ""; display: block; width: 74%; height: 9px; margin-top: 7px; border-radius: 5px; background: color-mix(in oklab, var(--brand) 32%, var(--on-brand)); }
+.fms-register-card span:empty::before { width: 100%; }
+.fms-register-card p { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin: 20px 0 0; }
+.fms-register-card p i { height: 7px; overflow: hidden; border-radius: 4px; background: color-mix(in oklab, var(--brand) 24%, var(--on-brand)); }
+.fms-register-card p i::before { content: ""; display: block; height: 100%; border-radius: inherit; background: var(--brand); transform: translateX(-101%); transition: transform .4s cubic-bezier(.2, .9, .3, 1); }
+.fms-register-card p .is-on::before { transform: none; }
+.fms-register form { position: relative; display: flex; flex-direction: column; box-sizing: border-box; max-height: 100%; padding: 24px 26px 12px; overflow-y: auto; border-radius: calc(var(--r) * 2) calc(var(--r) * 2) 0 0; background: var(--surface); transition: transform .6s cubic-bezier(.4, 0, .1, 1); }
+.fms-register[data-step="1"] form { transform: translateY(101%); }
+.fms-register h2 { margin: 0; font-size: calc(var(--text) + 12px); font-weight: var(--heavy); line-height: 1.15; letter-spacing: -.025em; outline: 0; }
+.fms-register-field { position: relative; display: grid; margin-top: 10px; }
+.fms-register form h2 + .fms-register-field { margin-top: 16px; }
+.fms-register-field input { grid-area: 2 / 1; box-sizing: border-box; width: 100%; height: var(--field-h); padding: calc(20px * var(--inside)) var(--field-pad) calc(4px * var(--inside)); border: 0; border-radius: var(--rf); background: var(--bg); box-shadow: inset 0 0 0 var(--line-w) var(--edge); color: inherit; font: inherit; font-weight: var(--semi); outline: 0; transition: box-shadow .2s; }
+.fms-register-field input:focus { box-shadow: inset 0 0 0 2px var(--focus); }
+.fms-register input[aria-invalid] { box-shadow: inset 0 0 0 2px var(--bad); }
+.fms-register-field label { grid-area: 1 / 1; position: var(--fms-label, absolute); left: var(--field-pad); top: 16px; color: var(--muted); transform-origin: 0 0; pointer-events: none; transition: transform .2s ease-out; }
+.fms-register-field input:focus ~ label, .fms-register-field input:not(:placeholder-shown) ~ label { transform: translateY(calc(-9px * var(--inside))) scale(calc(1 - .2 * var(--inside))); }
+.fms-register-field button { grid-area: 2 / 1; place-self: center end; display: grid; place-items: center; width: 44px; height: min(44px, var(--field-h)); margin: 0 6px 0 0; padding: 0; border: 0; border-radius: var(--rb); background: none; color: var(--muted); cursor: pointer; }
+.fms-register-field input:has(~ button) { padding-right: 54px; }
+.fms-register-field svg { width: 23px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.fms-register-field svg path:last-child { stroke-dasharray: 1; transition: stroke-dashoffset .25s; }
+.fms-register-field [aria-pressed="true"] svg path:last-child { stroke-dashoffset: 1; }
+.fms-register em { grid-area: 3 / 1; margin: 5px 0 0; color: var(--bad); font-size: calc(var(--text) - 2px); font-style: normal; font-weight: var(--semi); line-height: 1.35; }
+/* One notch per character until the password is long enough. */
+.fms-register-rule { --typed: 0; display: flex; align-items: center; justify-content: space-between; margin: 7px 0 0; color: var(--muted); font-size: calc(var(--text) - 2px); }
+.fms-register-rule::after { content: ""; width: 93px; height: 6px; background: linear-gradient(var(--tone) 0 0) 0 / calc(var(--typed) * 12px) 100% no-repeat var(--line); -webkit-mask: repeating-linear-gradient(90deg, #000 0 9px, transparent 0 12px); mask: repeating-linear-gradient(90deg, #000 0 9px, transparent 0 12px); transition: background-size .15s; }
+.fms-register-rule.is-met { color: var(--ok); }
+.fms-register-rule.is-met::after { background-image: linear-gradient(var(--ok) 0 0); }
+.fms-register-agree { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 12px; min-height: 44px; margin-top: 8px; }
+.fms-register-agree input { appearance: none; display: grid; place-items: center; width: var(--check); height: var(--check); margin: 0; border-radius: max(3px, min(calc(var(--check) / 2), var(--rs))); box-shadow: inset 0 0 0 calc(var(--line-w) + .5px) var(--edge-check); cursor: pointer; transition: background .15s, box-shadow .15s; }
+.fms-register-agree input::before { content: ""; width: 64%; height: 64%; background: var(--on-brand); clip-path: polygon(6% 52%, 20% 38%, 39% 57%, 80% 14%, 95% 28%, 39% 86%); scale: 0; transition: scale var(--dur) var(--spring); }
+.fms-register-agree input:checked { background: var(--brand); box-shadow: none; }
+.fms-register-agree input:checked::before { scale: 1; }
+.fms-register-agree label { padding: 8px 0; cursor: pointer; }
+.fms-register-agree em { grid-area: 2 / 1 / 3 / -1; margin: 0 0 4px; }
+.fms-register-fail { margin: 6px 0 0; color: var(--bad); font-weight: var(--semi); }
+.fms-register-fail:empty { display: none; }
+.fms-register [type="submit"], .fms-register-done button { flex: none; min-height: calc(var(--btn-h) + 6px); margin-top: 8px; padding: 0 calc(var(--btn-pad) - 2px); border: 0; border-radius: var(--rb); background: var(--brand); color: var(--on-brand); font: inherit; font-weight: var(--bold); cursor: pointer; transition: transform var(--dur) var(--spring), opacity .2s; }
+.fms-register [type="submit"]:active, .fms-register-done button:active { transform: scale(calc(1 - .05 * var(--motion))); }
+.fms-register [type="submit"][aria-disabled] { opacity: .75; cursor: progress; }
+.fms-register-alt { margin: 4px 0 0; color: var(--muted); text-align: center; }
+.fms-register form a { display: inline-block; padding: 8px 2px; color: var(--ink); font-weight: var(--bold); text-underline-offset: 3px; }
+.fms-register-agree a { display: inline; padding: 0; }
+.fms-register :is(a, button, [type="checkbox"]):focus-visible { outline: var(--ring) solid var(--tone); outline-offset: 2px; }
+.fms-register-done { position: absolute; inset: auto 26px 26px; display: flex; flex-direction: column; color: var(--on-brand); text-align: center; opacity: 0; transform: translateY(40px); transition: opacity .3s, transform .5s cubic-bezier(.2, .9, .3, 1); }
+.fms-register[data-step="1"] .fms-register-done { opacity: 1; transform: none; transition-delay: .3s; }
+.fms-register-done p { margin: 8px 0 22px; }
+.fms-register-done p b { display: block; overflow-wrap: anywhere; }
+.fms-register-done button { background: var(--on-brand); color: var(--brand); }
+.fms-register-done button:focus-visible { outline-color: var(--on-brand); }
+.fms-register-done [aria-disabled="true"] { background: none; box-shadow: inset 0 0 0 var(--line-w) color-mix(in oklab, var(--on-brand) 40%, var(--brand)); color: inherit; cursor: default; }
+.fms-register-done [data-back] { background: none; color: inherit; }
+@keyframes fms-register-hop { 45% { translate: 0 calc(-12px * var(--motion)); } }
+@media (prefers-reduced-motion: reduce) {
+  .fms-register, .fms-register::before, .fms-register::after,
+  .fms-register *, .fms-register ::before, .fms-register ::after { transition: none !important; animation: none !important; }
+}
+
+/* Layar lupa sandi */
+.fms-reset {
+  --brand: var(--fms-brand, #ffb800);
+  --on-brand: var(--fms-on-brand, #2f1c00);
+  --tone: var(--fms-brand-text, #875f00);
+  --ink: var(--fms-ink, #241a07);
+  --muted: var(--fms-muted, #695f4e);
+  --surface: var(--fms-surface, #ffffff);
+  --line: var(--fms-line, #e3ddd3);
+  --bad: var(--fms-danger, #c8232c);
+  --r: var(--fms-radius, 14px);
+  --rb: var(--fms-button-radius, var(--fms-radius, 14px));
+  --rf: var(--fms-field-radius, var(--fms-radius, 14px));
+  --dur: var(--fms-dur, 675ms);
+  --spring: var(--fms-spring, linear(0, 0.071, 0.236, 0.436, 0.633, 0.801, 0.93, 1.018, 1.069, 1.092, 1.093, 1.082, 1.065, 1.045, 1.028, 1.013, 1.003, 0.996, 0.992, 0.991, 0.991, 0.993, 0.995, 1));
+  --text: var(--fms-text, 16px);
+  --heavy: var(--fms-heavy, 800);
+  --bold: var(--fms-bold, 700);
+  --semi: var(--fms-semi, 600);
+  --btn-h: var(--fms-button-h, 48px);
+  --btn-pad: var(--fms-button-pad, 22px);
+  --field-h: var(--fms-field-h, 56px);
+  --field-pad: var(--fms-field-pad, 17px);
+  --bg: var(--fms-field, var(--fms-subtle, #f9f6f0));
+  --edge: var(--fms-field-line, transparent);
+  --focus: var(--fms-focus, var(--fms-ink, #241a07));
+  --inside: var(--fms-inside, 1);
+  --line-w: var(--fms-line-w, 2px);
+  --ring: var(--fms-ring, 3px);
+  --motion: var(--fms-motion, 1);
+  position: relative;
+  box-sizing: border-box;
+  width: min(100%, 390px);
+  height: 600px; /* full screen: 100dvh */
+  max-height: 100%;
+  overflow: hidden;
+  background: var(--brand);
+  color: var(--ink);
+  font-size: var(--text);
+  line-height: 1.5;
+  text-align: left;
+}
+/* One light per digit. A right code opens the lock, and the new password closes it again. */
+.fms-reset-lock { --open: 0; position: absolute; left: calc(50% - 96px); top: 34px; width: 192px; overflow: visible; fill: var(--on-brand); transition: transform .7s cubic-bezier(.3, 1.2, .4, 1); }
+.fms-reset[data-step="3"] .fms-reset-lock { transform: translateY(112px) scale(1.25); }
+.fms-reset-bow { fill: none; stroke: var(--on-brand); stroke-width: 15; transform-origin: 50px 80px; transition: transform .5s cubic-bezier(.3, 1.4, .5, 1); }
+.fms-reset[data-step="2"] .fms-reset-bow { transform: translateY(-15px) rotate(calc(var(--open) * -26deg)); }
+.fms-reset-lock circle { fill: color-mix(in oklab, var(--brand) 26%, var(--on-brand)); transform-box: fill-box; transform-origin: center; transition: fill .15s, transform var(--dur) var(--spring), opacity .2s; }
+.fms-reset-lock circle.is-on { fill: var(--brand); transform: scale(calc(1 + .3 * var(--motion))); }
+.fms-reset[data-step="3"] .fms-reset-lock circle { opacity: 0; }
+.fms-reset-tick { fill: none; stroke: var(--brand); stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
+.fms-reset[data-step="3"] .fms-reset-tick { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset .4s .45s ease-out, opacity 0s .45s; }
+.fms-reset-track { position: absolute; inset: 0; display: flex; align-items: flex-end; transition: transform .55s cubic-bezier(.3, 1.1, .4, 1); }
+.fms-reset[data-step="1"] .fms-reset-track { transform: translateX(-100%); }
+.fms-reset[data-step="2"] .fms-reset-track { transform: translateX(-200%); }
+.fms-reset[data-step="3"] .fms-reset-track { transform: translateX(-300%); }
+.fms-reset-track > * { flex: none; display: flex; flex-direction: column; box-sizing: border-box; width: 100%; min-height: 348px; max-height: 100%; padding: 28px 26px 22px; overflow-y: auto; border-radius: calc(var(--r) * 2) calc(var(--r) * 2) 0 0; background: var(--surface); }
+.fms-reset h2 { margin: 0; font-size: calc(var(--text) + 12px); font-weight: var(--heavy); line-height: 1.15; letter-spacing: -.025em; outline: 0; }
+.fms-reset p { margin: 7px 0 18px; color: var(--muted); }
+.fms-reset p b { color: var(--ink); overflow-wrap: anywhere; }
+.fms-reset-field { position: relative; display: grid; margin-bottom: 14px; }
+.fms-reset-field input { grid-area: 2 / 1; box-sizing: border-box; width: 100%; height: var(--field-h); padding: calc(20px * var(--inside)) var(--field-pad) calc(4px * var(--inside)); border: 0; border-radius: var(--rf); background: var(--bg); box-shadow: inset 0 0 0 var(--line-w) var(--edge); color: inherit; font: inherit; font-weight: var(--semi); outline: 0; transition: box-shadow .2s; }
+.fms-reset-field input:focus { box-shadow: inset 0 0 0 2px var(--focus); }
+.fms-reset-field input[aria-invalid] { box-shadow: inset 0 0 0 2px var(--bad); animation: fms-reset-shake .4s; }
+.fms-reset-field label { grid-area: 1 / 1; position: var(--fms-label, absolute); left: var(--field-pad); top: 16px; color: var(--muted); transform-origin: 0 0; pointer-events: none; transition: transform .2s ease-out; }
+.fms-reset-field input:focus ~ label, .fms-reset-field input:not(:placeholder-shown) ~ label { transform: translateY(calc(-9px * var(--inside))) scale(calc(1 - .2 * var(--inside))); }
+.fms-reset-code input { font-size: calc(var(--text) + 4px); font-weight: var(--bold); letter-spacing: .3em; }
+.fms-reset-field button { grid-area: 2 / 1; place-self: center end; display: grid; place-items: center; width: 44px; height: min(44px, var(--field-h)); margin: 0 6px 0 0; padding: 0; border: 0; border-radius: var(--rb); background: none; color: var(--muted); cursor: pointer; }
+.fms-reset-field input:has(~ button) { padding-right: 54px; }
+.fms-reset-field svg { width: 23px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.fms-reset-field svg path:last-child { stroke-dasharray: 1; transition: stroke-dashoffset .25s; }
+.fms-reset-field [aria-pressed="true"] svg path:last-child { stroke-dashoffset: 1; }
+.fms-reset em { grid-area: 3 / 1; margin: 5px 0 0; color: var(--bad); font-size: calc(var(--text) - 2px); font-style: normal; font-weight: var(--semi); line-height: 1.35; }
+/* Password managers save the new password under this name. */
+.fms-reset-user { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; clip-path: inset(50%); }
+.fms-reset-track > * > button { flex: none; min-height: calc(var(--btn-h) + 6px); margin-top: 8px; padding: 0 calc(var(--btn-pad) - 2px); border: 0; border-radius: var(--rb); background: var(--brand); color: var(--on-brand); font: inherit; font-weight: var(--bold); cursor: pointer; transition: transform var(--dur) var(--spring); }
+.fms-reset-field + button { margin-top: auto; }
+.fms-reset-track > * > button:active { transform: scale(calc(1 - .05 * var(--motion))); }
+.fms-reset [data-back] { background: none; color: var(--ink); }
+.fms-reset [data-resend] { background: none; box-shadow: inset 0 0 0 var(--line-w) var(--line); color: var(--ink); }
+.fms-reset [aria-disabled="true"] { color: var(--muted); cursor: default; }
+.fms-reset a { align-self: center; margin-top: 8px; padding: 10px 4px; color: var(--ink); font-weight: var(--bold); text-underline-offset: 3px; }
+.fms-reset :is(a, button):focus-visible { outline: var(--ring) solid var(--tone); outline-offset: 2px; }
+.fms-reset-track > div { min-height: 0; padding-bottom: 26px; background: none; color: var(--on-brand); text-align: center; }
+.fms-reset-track > div p { color: inherit; }
+.fms-reset-track > div > button { background: var(--on-brand); color: var(--brand); }
+.fms-reset-track > div > button:focus-visible { outline-color: var(--on-brand); }
+@keyframes fms-reset-shake { 20%, 60% { transform: translateX(calc(-7px * var(--motion))); } 40%, 80% { transform: translateX(calc(7px * var(--motion))); } }
+@media (prefers-reduced-motion: reduce) {
+  .fms-reset, .fms-reset::before, .fms-reset::after,
+  .fms-reset *, .fms-reset ::before, .fms-reset ::after { transition-duration: .01ms !important; transition-delay: 0s !important; animation: none !important; }
 }
 
 /* Layar kasir */
@@ -8939,8 +9154,8 @@ a.fms-panel:hover { transform: translateY(calc(-4px * var(--motion))); box-shado
 /* The visitor works the product instead of looking at a picture of it. */
 .fms-hero .fms-hero-try > p { margin: 0 0 10px; font-size: calc(var(--text) - 1px); font-weight: var(--semi); }
 .fms-hero-try > div { display: flex; flex-wrap: wrap; gap: 8px; }
-.fms-hero button { min-height: 44px; padding: 0 14px; border: 0; border-radius: var(--r); background: color-mix(in oklab, var(--on-brand) 12%, var(--brand)); color: inherit; font: inherit; font-weight: var(--semi); cursor: pointer; transition: transform var(--dur) var(--spring), background .15s; }
-.fms-hero button:hover { background: color-mix(in oklab, var(--on-brand) 20%, var(--brand)); }
+.fms-hero button { min-height: 44px; padding: 0 14px; border: 0; border-radius: var(--r); background: color-mix(in oklab, var(--ink) 12%, var(--brand)); color: inherit; font: inherit; font-weight: var(--semi); cursor: pointer; transition: transform var(--dur) var(--spring), background .15s; }
+.fms-hero button:hover { background: color-mix(in oklab, var(--ink) 20%, var(--brand)); }
 .fms-hero output { position: relative; display: block; height: 232px; margin: 16px 0 0; overflow: clip; }
 .fms-hero output::before { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: 14px; border-radius: 9px; background: var(--on-brand); }
 .fms-hero-paper { position: absolute; left: 18px; right: 18px; top: 7px; padding: 20px 16px 22px; background: var(--surface); color: var(--ink); font-size: calc(var(--text) - 1px); font-variant-numeric: tabular-nums; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), 95% 100%, 90% calc(100% - 7px), 85% 100%, 80% calc(100% - 7px), 75% 100%, 70% calc(100% - 7px), 65% 100%, 60% calc(100% - 7px), 55% 100%, 50% calc(100% - 7px), 45% 100%, 40% calc(100% - 7px), 35% 100%, 30% calc(100% - 7px), 25% 100%, 20% calc(100% - 7px), 15% 100%, 10% calc(100% - 7px), 5% 100%, 0 calc(100% - 7px)); }

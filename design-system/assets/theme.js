@@ -350,7 +350,7 @@
   }
 
   /* ---------- exports ---------- */
-  const VERSION = '2.0.0';
+  const VERSION = '2.1.0';
   const NOTICE = `FMS Design System v${VERSION} | MIT License | (c) 2026 FMS Projects`;
   const HEAD = `/*! ${NOTICE} */`;
   const DART_HEAD = `// ${NOTICE}`;
@@ -965,6 +965,7 @@ ${Object.keys(dark).length ? `:root[data-theme="dark"] {\n${declare(dark, '  ')}
     return `${HEAD}
 /* Starts every component on the page. After adding elements, call FMS.mount() or FMS.mount(element). */
 (() => {
+if (typeof document === 'undefined') return; // imported on a server, where nothing can start
 const parts = {
 ${parts.map(part => `
 /* ${part.name} */

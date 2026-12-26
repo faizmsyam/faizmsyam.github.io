@@ -1,15 +1,50 @@
 {
   "name": "fms-design-system",
-  "version": "2.0.0",
-  "description": "147 komponen interaktif untuk Web dan Flutter dalam dua gaya, dari FMS Projects.",
+  "version": "2.1.0",
+  "description": "149 komponen interaktif untuk Web dan Flutter dalam dua gaya, dari FMS Projects.",
+  "keywords": [
+    "design-system",
+    "ui-components",
+    "css",
+    "html",
+    "vanilla-js",
+    "flutter",
+    "indonesia"
+  ],
+  "homepage": "https://faizmsyam.github.io/design-system/",
   "license": "MIT",
   "author": "FMS Projects",
+  "main": "dist/fms.js",
+  "types": "dist/fms.d.ts",
   "style": "dist/fms.css",
+  "unpkg": "dist/fms.min.js",
+  "jsdelivr": "dist/fms.min.js",
+  "exports": {
+    ".": {
+      "types": "./dist/fms.d.ts",
+      "style": "./dist/fms.css",
+      "default": "./dist/fms.js"
+    },
+    "./package.json": "./package.json",
+    "./dist/*": "./dist/*",
+    "./*": "./dist/*"
+  },
+  "sideEffects": true,
   "files": [
     "dist",
+    "!dist/fms_ui.dart",
+    "CHANGELOG.md",
     "LICENSE"
   ],
   "scripts": {
-    "build": "node tools/build.mjs"
+    "build": "node tools/build.mjs",
+    "minify": "node tools/minify.mjs",
+    "test": "node --test \"tests/*.test.mjs\"",
+    "prepack": "npm run build && npm run minify"
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1",
+    "esbuild": "^0.28.2",
+    "playwright": "^1.63.0"
   }
 }

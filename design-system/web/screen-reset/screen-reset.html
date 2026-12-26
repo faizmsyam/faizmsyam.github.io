@@ -1,0 +1,48 @@
+<section class="fms-reset" data-step="0" aria-label="Lupa kata sandi">
+  <svg class="fms-reset-lock" viewBox="0 0 160 160" aria-hidden="true">
+    <path class="fms-reset-bow" d="M50 84V56a30 30 0 0 1 60 0v28" />
+    <rect x="24" y="78" width="112" height="76" rx="22" />
+    <g><circle cx="42" cy="116" r="5.5" /><circle cx="57.2" cy="116" r="5.5" /><circle cx="72.4" cy="116" r="5.5" /><circle cx="87.6" cy="116" r="5.5" /><circle cx="102.8" cy="116" r="5.5" /><circle cx="118" cy="116" r="5.5" /></g>
+    <path class="fms-reset-tick" d="m62 117 13 13 24-27" pathLength="1" />
+  </svg>
+  <div class="fms-reset-track">
+    <form novalidate>
+      <h2>Lupa kata sandi?</h2>
+      <p>Tulis email akunmu. Kami kirim kode untuk membuat kata sandi baru.</p>
+      <div class="fms-reset-field">
+        <input id="fms-reset-email" type="email" autocomplete="email" pattern="[^@\s]+@[^@\s]+\.[^@\s]+" placeholder=" " required data-error="Alamatnya belum lengkap. Contoh: rani@contoh.id">
+        <label for="fms-reset-email">Email</label>
+      </div>
+      <button type="submit">Kirim kode</button>
+      <a href="#komponen">Kembali ke halaman masuk</a>
+    </form>
+    <form novalidate inert>
+      <h2>Masukkan kode</h2>
+      <p>Kalau <b data-email></b> terdaftar, kodenya sudah kami kirim.</p>
+      <div class="fms-reset-field fms-reset-code">
+        <input id="fms-reset-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder=" " data-error="Kode salah. Periksa email terakhir.">
+        <label for="fms-reset-code">Kode 6 digit</label>
+      </div>
+      <button type="button" data-resend>Kirim ulang</button>
+      <button type="button" data-back>Ganti email</button>
+    </form>
+    <form novalidate inert>
+      <h2>Kata sandi baru</h2>
+      <p id="fms-reset-rule">Minimal 8 karakter, dan beda dari yang lama.</p>
+      <input class="fms-reset-user" type="email" autocomplete="username" aria-label="Email akun" tabindex="-1" readonly>
+      <div class="fms-reset-field">
+        <input id="fms-reset-password" type="password" autocomplete="new-password" minlength="8" placeholder=" " required aria-describedby="fms-reset-rule" data-error="Kata sandinya masih kurang panjang.">
+        <label for="fms-reset-password">Kata sandi baru</label>
+        <button type="button" aria-label="Tampilkan kata sandi" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="3" /><path d="M4 4l16 16" pathLength="1" /></svg>
+        </button>
+      </div>
+      <button type="submit">Simpan kata sandi</button>
+    </form>
+    <div inert>
+      <h2 tabindex="-1">Kata sandi diganti</h2>
+      <p>Masuk lagi dengan kata sandi barumu.</p>
+      <button type="button" data-finish>Ke halaman masuk</button>
+    </div>
+  </div>
+</section>

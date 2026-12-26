@@ -1,6 +1,6 @@
 # FMS Design System
 
-147 komponen dan layar interaktif untuk **Web** (HTML, CSS, JavaScript) dan **Flutter**, dalam dua gaya:
+149 komponen dan layar interaktif untuk **Web** (HTML, CSS, JavaScript) dan **Flutter**, dalam dua gaya:
 
 | Gaya | Rasa | Web | Flutter |
 | --- | --- | --- | --- |
@@ -9,7 +9,7 @@
 
 Markup, JavaScript (`dist/fms.js`), dan nama kelasnya sama. Pindah gaya cukup mengganti satu `<link>` atau satu tema. Satu halaman memakai satu gaya.
 
-![Galeri web dalam dua gaya: Global di kiri, Corporate di kanan](docs/web.png)
+![Galeri web dalam dua gaya: Global di kiri, Corporate di kanan](https://faizmsyam.github.io/design-system/docs/web.png)
 
 | Kategori | Jumlah | Contoh |
 | --- | --- | --- |
@@ -19,7 +19,7 @@ Markup, JavaScript (`dist/fms.js`), dan nama kelasnya sama. Pindah gaya cukup me
 | Umpan balik | 21 | Modal, Drawer, Toast, Popover, Tur panduan, Halaman galat |
 | Data | 33 | Data table, Kanban, Kalender acara, Grafik, Tree view, Kode QR |
 | Tata letak | 14 | Kerangka aplikasi, Grid, Bento, Masonry, Panel geser, Header halaman |
-| Layar jadi | 10 | Dashboard, Daftar data, Form, Pengaturan, Faktur, Profil, Daftar harga, Kasir |
+| Layar jadi | 12 | Masuk, Daftar akun, Lupa sandi, Dashboard, Daftar data, Form, Pengaturan, Faktur, Profil, Kasir |
 
 Enam komponen khusus web: Navbar, Breadcrumb, Menu klik kanan, Daftar isi, Footer, dan Editor teks. Sisanya ada di Web dan Flutter.
 
@@ -263,7 +263,7 @@ Ada juga `FmsVStack`, `FmsHStack`, `FmsCluster`, `FmsContainer`, `FmsGap`, dan `
 
 **Aplikasi katalog.** Semua widget dalam satu aplikasi, dengan tombol untuk pindah gaya. Contohnya (`demos.dart`) dibuat oleh build dari sumber yang sama dengan galeri.
 
-![Layar Flutter: dashboard dan daftar harga gaya Global, faktur dan profil gaya Corporate](docs/flutter.png)
+![Layar Flutter: dashboard dan daftar harga gaya Global, faktur dan profil gaya Corporate](https://faizmsyam.github.io/design-system/docs/flutter.png)
 
 ```sh
 cd flutter/example
@@ -291,11 +291,42 @@ flutter/example/      aplikasi katalog
 dist/                 hasil build: fms.css, fms-corporate.css, fms-utilities.css, fms.js, fms_ui.dart, tokens
 tools/                build.mjs, utilities.mjs (berkas utilitas kecil), shared.dart (bagian Flutter yang dipakai bersama), dan data dokumentasi (catalog.mjs)
 fms.config.json       setelan kedua gaya, daftar komponen, dan pilihan import
+tests/                test otomatis: komponen, palet, alur akun, dan hasil build
+CHANGELOG.md          catatan versi, juga ditampilkan di situs
 ```
 
 `<id>.corporate.css` hanya berisi bedanya. Build menggabungkannya dengan `<id>.css` menjadi satu lembar yang rapi, jadi hasil akhirnya tidak punya aturan ganda.
 
 Menambah komponen: buat `web/<id>/`, `flutter/lib/src/fms_<id>.dart`, dan satu entri di `tools/catalog.mjs`, lalu build.
+
+## Test dan rilis
+
+```sh
+npm install
+npx playwright install chromium
+npm test
+```
+
+`npm test` membuka setiap komponen di Chromium, dalam dua gaya, terang dan gelap. Yang diperiksa: aksesibilitas (axe-core), galat JavaScript, muat di layar 360 px, kontras teks di semua palet, dan apakah `dist/` sudah sama dengan sumbernya. Lamanya sekitar 4 menit. GitHub Actions menjalankannya di setiap push.
+
+Merilis versi baru:
+
+1. Naikkan `VERSION` di `assets/theme.js`, tulis catatannya di `CHANGELOG.md`, lalu `npm run build`.
+2. Jalankan `npm test`.
+3. Jalankan `npm publish`. Berkas `.min` dibuat otomatis sebelum paketnya dikirim.
+
+Setelah paketnya terbit, pemakainya cukup memasang `fms-design-system`:
+
+```js
+import 'fms-design-system/fms-corporate.css'; // atau fms.css
+import 'fms-design-system'; // menjalankan komponennya
+```
+
+```html
+<!-- tanpa npm, lewat CDN -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fms-design-system@2/dist/fms-corporate.min.css">
+<script src="https://cdn.jsdelivr.net/npm/fms-design-system@2/dist/fms.min.js" defer></script>
+```
 
 ## Dukungan browser
 
@@ -319,7 +350,7 @@ Chrome dan Edge 114, Firefox 125, Safari 17, atau yang lebih baru. Diuji di Chro
 ## Aksesibilitas
 
 - Bisa dipakai dengan keyboard, dengan fokus yang selalu terlihat. Pengecualiannya kotak tanda tangan di **Layar persetujuan**: sediakan cara lain untuk menyetujui.
-- Kontras teks minimal 4,5 : 1 di semua palet, terang maupun gelap, di kedua gaya.
+- Kontras teks minimal 4,5 : 1 di semua palet, terang maupun gelap, di kedua gaya. Diperiksa otomatis lewat `npm test`.
 - Gerak dimatikan saat pengguna memilih *reduce motion*. Loader hanya diperlambat.
 - Widget Flutter mengikuti ukuran teks sistem.
 

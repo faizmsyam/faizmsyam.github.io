@@ -1,0 +1,43 @@
+<section class="fms-register" data-step="0" aria-label="Daftar akun">
+  <div class="fms-register-card" aria-hidden="true">
+    <div>
+      <i data-initials></i>
+      <b data-show="name"></b>
+      <span data-show="email"></span>
+      <p><i></i><i></i><i></i><i></i></p>
+    </div>
+    <div><svg viewBox="0 0 60 60"><path d="m16 31 10 10 19-22" pathLength="1" /></svg></div>
+  </div>
+  <form novalidate>
+    <h2>Buat akun</h2>
+    <div class="fms-register-field">
+      <input id="fms-register-name" name="name" autocomplete="name" placeholder=" " required data-error="Tulis nama lengkapmu.">
+      <label for="fms-register-name">Nama lengkap</label>
+    </div>
+    <div class="fms-register-field">
+      <input id="fms-register-email" name="email" type="email" autocomplete="email" pattern="[^@\s]+@[^@\s]+\.[^@\s]+" placeholder=" " required data-error="Alamatnya belum lengkap. Contoh: rani@contoh.id">
+      <label for="fms-register-email">Email</label>
+    </div>
+    <div class="fms-register-field">
+      <input id="fms-register-password" name="password" type="password" autocomplete="new-password" minlength="8" placeholder=" " required aria-describedby="fms-register-rule" data-error="Kata sandinya masih kurang panjang.">
+      <label for="fms-register-password">Kata sandi</label>
+      <button type="button" aria-label="Tampilkan kata sandi" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="3" /><path d="M4 4l16 16" pathLength="1" /></svg>
+      </button>
+    </div>
+    <p class="fms-register-rule" id="fms-register-rule">Minimal 8 karakter</p>
+    <div class="fms-register-agree">
+      <input id="fms-register-agree" name="agree" type="checkbox" required data-error="Centang dulu untuk lanjut.">
+      <label for="fms-register-agree">Saya setuju dengan <a href="#komponen">syarat layanan</a></label>
+    </div>
+    <p class="fms-register-fail" role="alert"></p>
+    <button type="submit">Daftar</button>
+    <p class="fms-register-alt">Sudah punya akun? <a href="#komponen">Masuk</a></p>
+  </form>
+  <div class="fms-register-done" inert>
+    <h2 tabindex="-1">Cek emailmu</h2>
+    <p>Tautan aktivasi sudah dikirim ke <b data-show="email"></b></p>
+    <button type="button" data-resend>Kirim ulang</button>
+    <button type="button" data-back>Ganti email</button>
+  </div>
+</section>

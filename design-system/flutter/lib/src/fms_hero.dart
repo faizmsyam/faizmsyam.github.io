@@ -224,7 +224,10 @@ class _FmsHeroState extends State<FmsHero> {
             for (final FmsHeroItem item in widget.items)
               Material(
                 color: fms.by(
-                  Color.alphaBlend(front.withValues(alpha: 0.12), c.primary),
+                  Color.alphaBlend(
+                    c.onSurface.withValues(alpha: 0.12),
+                    c.primary,
+                  ),
                   c.surface,
                 ),
                 clipBehavior: Clip.antiAlias,

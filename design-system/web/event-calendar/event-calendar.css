@@ -44,7 +44,7 @@
 .fms-agenda-grid button.is-out > b { font-weight: 400; }
 .fms-agenda-grid button > b { align-self: flex-start; display: grid; place-items: center; min-width: 26px; height: 26px; margin-left: 4px; border-radius: min(var(--rb), 13px); font-size: calc(var(--text) - 2px); font-weight: var(--bold); }
 .fms-agenda-grid .is-today > b { background: var(--brand); color: var(--on-brand); }
-.fms-agenda-grid i { --hue: var(--tone); overflow: hidden; box-sizing: border-box; height: 20px; margin: 0 4px; padding: 0 6px; border-radius: 6px; background: color-mix(in oklab, var(--hue) 17%, var(--surface)); color: var(--hue); font-size: calc(var(--text) - 5px); font-style: normal; font-weight: var(--bold); line-height: 20px; text-overflow: ellipsis; white-space: nowrap; }
+.fms-agenda-grid i { --hue: var(--tone); overflow: hidden; box-sizing: border-box; height: 20px; margin: 0 4px; padding: 0 6px; border-radius: 6px; background: color-mix(in oklab, var(--hue) 17%, var(--surface)); color: color-mix(in oklab, var(--hue) 80%, var(--ink)); font-size: calc(var(--text) - 5px); font-style: normal; font-weight: var(--bold); line-height: 20px; text-overflow: ellipsis; white-space: nowrap; }
 .fms-agenda [data-tone="ok"] { --hue: var(--ok); }
 .fms-agenda [data-tone="warn"] { --hue: var(--warn); }
 .fms-agenda [data-tone="bad"] { --hue: var(--bad); }

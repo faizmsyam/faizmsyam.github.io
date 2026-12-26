@@ -1,4 +1,4 @@
-// FMS Design System v2.0.0 | MIT License | (c) 2026 FMS Projects
+// FMS Design System v2.1.0 | MIT License | (c) 2026 FMS Projects
 library;
 
 export 'src/fms_accordion.dart';
@@ -105,6 +105,8 @@ export 'src/fms_screen_login.dart';
 export 'src/fms_screen_pos.dart';
 export 'src/fms_screen_price_list.dart';
 export 'src/fms_screen_profile.dart';
+export 'src/fms_screen_register.dart';
+export 'src/fms_screen_reset.dart';
 export 'src/fms_screen_settings.dart';
 export 'src/fms_search.dart';
 export 'src/fms_segmented.dart';

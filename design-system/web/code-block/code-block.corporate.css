@@ -17,6 +17,6 @@
 .fms-code code > span::before { color: var(--muted); }
 .fms-code .is-plus { background: color-mix(in oklab, var(--ok) 15%, transparent); }
 .fms-code .is-minus { background: color-mix(in oklab, var(--bad) 13%, transparent); }
-.fms-code b { color: var(--tone); font-weight: var(--semi); }
+.fms-code b { color: color-mix(in oklab, var(--tone) 78%, var(--ink)); font-weight: var(--semi); }
 .fms-code i { color: var(--muted); }
 .fms-code u { color: var(--ok); }

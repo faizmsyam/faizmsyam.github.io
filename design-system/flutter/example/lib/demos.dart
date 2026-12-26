@@ -1,5 +1,5 @@
 // dart format off
-// FMS Design System v2.0.0 | MIT License | (c) 2026 FMS Projects
+// FMS Design System v2.1.0 | MIT License | (c) 2026 FMS Projects
 // Dibuat oleh tools/build.mjs dari contoh di tools/catalog.mjs. Ubah di sana.
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -1810,6 +1810,32 @@ final List<Demo> demos = [
       onSendCode: (String phone) async {},
       onVerify: (String code) async => code == '482913',
       onDone: () {},
+    ),
+    isScreen: true,
+  ),
+  Demo(
+    'Layar',
+    'Layar daftar akun',
+    'Isi form, kartunya ikut terisi',
+    () => FmsRegisterScreen(
+      onRegister: (String name, String email, String password) async =>
+          email == 'rani@contoh.id' ? 'Email ini sudah terdaftar.' : null,
+      onResend: (String email) {},
+      onSignIn: () {},
+      onTerms: () {},
+    ),
+    isScreen: true,
+  ),
+  Demo(
+    'Layar',
+    'Layar lupa sandi',
+    'Email, kode, kata sandi baru',
+    () => FmsResetScreen(
+      onSendCode: (String email) async {},
+      onVerify: (String code) async => code == '482913',
+      onSave: (String password) async => null,
+      onDone: () {},
+      onBack: () {},
     ),
     isScreen: true,
   ),

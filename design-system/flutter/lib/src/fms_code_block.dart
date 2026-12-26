@@ -55,10 +55,19 @@ class _FmsCodeBlockState extends State<FmsCodeBlock> {
   Widget build(BuildContext context) {
     final FmsTokens fms = FmsTokens.of(context);
     final ColorScheme c = Theme.of(context).colorScheme;
-    final Color ground = fms.by(c.onSurface, c.surfaceContainerHighest);
-    final Color ink = fms.by(c.surface, c.onSurface);
+    // Stays dark in both themes, so the colors of the code keep their contrast.
+    final bool dark = c.brightness == Brightness.dark;
+    final Color ground = fms.by(
+      dark ? c.surfaceContainerHighest : c.onSurface,
+      c.surfaceContainerHighest,
+    );
+    final Color ink = fms.by(dark ? c.onSurface : c.surface, c.onSurface);
     final Color quiet = Color.lerp(ink, ground, 0.35)!;
-    final Color word = fms.by(c.primary, c.onPrimaryContainer);
+    // The brand can be dark too, so keywords take a step toward the text color.
+    final Color word = fms.by(
+      Color.lerp(c.primary, ink, 0.55)!,
+      Color.lerp(c.onPrimaryContainer, ink, 0.22)!,
+    );
     final bool darkGround =
         ThemeData.estimateBrightnessForColor(ground) == Brightness.dark;
     final Color green = darkGround

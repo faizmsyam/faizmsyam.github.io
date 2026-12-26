@@ -139,6 +139,11 @@
   .t-n { color: var(--fms-warning); }
   .t-f { color: color-mix(in oklab, var(--fms-danger) 70%, var(--fms-ink)); }
 
+  .guide h3 { margin: 0 0 8px; font-size: 15px; }
+  .releases article { border-top: var(--thin); }
+  .releases h3 { margin: 0; font-size: 22px; font-weight: 600; }
+  .releases p { font-size: 16px; }
+  .releases h4 { font-size: 15px; font-weight: 600; }
   .license { padding: 64px var(--side); border-top: var(--thin); }
   .license p { font-size: 15px; color: var(--fms-muted); }
   .license .btn { background: var(--fms-brand); color: var(--fms-on-brand); }
